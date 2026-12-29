@@ -759,16 +759,23 @@
               </div>
             </div>
 
-            <div class="p-2.5 rounded-xl bg-[#f4f3ef] border border-stone-200/80 space-y-2">
-              <label for="cp-gmaps-input" class="text-[11px] font-bold text-stone-800 inline-flex items-center gap-1.5">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
-                Import từ Google Maps (tự tính km)
-              </label>
-              <div class="flex gap-1.5 min-w-0">
-                <input id="cp-gmaps-input" type="text" placeholder="Dán link Google Maps hoặc tọa độ..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
-                <button id="btn-parse-gmaps" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">Tính km</button>
+            <div class="p-3 rounded-xl bg-[#f4f3ef] border border-stone-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cp-gmaps-input" class="text-[11px] font-bold text-stone-800 inline-flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  Import từ Google Maps (tự tách tên &amp; tính km)
+                </label>
+                <span class="text-[10px] text-stone-500">Share App / Link rút gọn / Tọa độ</span>
               </div>
-              <p id="cp-gmaps-feedback" class="text-[11px] text-stone-600 leading-relaxed">Dán link Google Maps đầy đủ hoặc tọa độ để tự tính cự ly.</p>
+              <textarea id="cp-gmaps-input" rows="2" placeholder="Dán nội dung chia sẻ từ Google Maps, link maps.app.goo.gl, URL đầy đủ hoặc tọa độ (VD: 15.1135, 108.8102)..." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500"></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <button id="btn-parse-gmaps" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                  <span>Phân tích &amp; Tính km</span>
+                </button>
+                <button id="btn-clear-cp-gmaps" type="button" class="text-[11px] font-medium text-stone-500 hover:text-stone-800 cursor-pointer">Xóa ô dán</button>
+              </div>
+              <p id="cp-gmaps-feedback" class="text-[11px] text-stone-600 leading-relaxed">Hỗ trợ dán đoạn Share từ app Google Maps, link rút gọn maps.app.goo.gl, URL đầy đủ hoặc tọa độ.</p>
             </div>
           </div>
         </details>
@@ -3648,71 +3655,115 @@
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function parseGoogleMapsInput(rawInput) {
+    async function parseGoogleMapsForCheckpoint(rawInput, onProgress) {
       const raw = String(rawInput || '').trim();
-      if (!raw) return { error: 'Vui lòng dán link Google Maps hoặc tọa độ (vĩ độ, kinh độ).' };
+      if (!raw) return { error: 'Vui lòng dán nội dung chia sẻ, link Google Maps hoặc tọa độ (vĩ độ, kinh độ).' };
 
-      // Detect shortened Google Maps links
-      if (/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(raw)) {
-        return {
-          isShortLink: true,
-          error: 'Link rút gọn maps.app.goo.gl không chứa tọa độ trực tiếp. Hãy mở link đó trên trình duyệt rồi copy URL đầy đủ (có @vĩ_độ,kinh_độ), hoặc nhấn giữ ghim trên Google Maps để copy tọa độ (VD: 15.1135, 108.8102).'
-        };
-      }
+      const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
+      let mapUrl = urlMatch ? urlMatch[0].replace(/[),.;]+$/, '') : '';
+      const isShortLink = /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(mapUrl);
 
-      let lat = null;
-      let lng = null;
+      let coords = extractCoordsFromText(raw);
+      let lat = coords ? coords.lat : null;
+      let lng = coords ? coords.lng : null;
+
+      const nonUrlText = raw.replace(/https?:\/\/[^\s]+/gi, '').trim();
+      const lines = nonUrlText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
       let placeName = '';
-      let mapUrl = '';
+      let addressLine = '';
 
-      if (/^https?:\/\//i.test(raw)) {
-        mapUrl = raw;
-        // Extract place name from /maps/place/<Name>/
-        const placeMatch = raw.match(/\/maps\/place\/([^\/@?]+)/i);
+      if (lines.length >= 1) {
+        const firstLine = lines[0];
+        const isJustCoords = /^-?\d{1,2}\.\d+\s*[,\s]\s*-?\d{1,3}\.\d+$/.test(firstLine);
+        if (!isJustCoords) {
+          if (lines.length >= 2) {
+            placeName = safeDecodeURIPart(firstLine, false);
+            const rest = safeDecodeURIPart(lines.slice(1).join(', '), false);
+            if (normalizeVN(rest) !== normalizeVN(placeName)) addressLine = rest;
+          } else {
+            const split = splitNameAndAddress(firstLine);
+            placeName = split.name;
+            if (split.address) addressLine = split.address;
+          }
+        }
+      }
+
+      const isGenericName = n => !n || /^(vinfast|tram sac vinfast|vinfast charging station)$/i.test(normalizeVN(n));
+
+      // Expand shortened maps.app.goo.gl links to recover real coordinates, place name & address
+      let workingUrl = unwrapRedirectUrl(mapUrl);
+      if (isShortLink && (lat === null || isGenericName(placeName))) {
+        if (typeof onProgress === 'function') onProgress('Đang mở rộng link Google Maps rút gọn...');
+        const expandedMeta = await expandShortMapsUrl(mapUrl);
+        if (expandedMeta) {
+          if (expandedMeta.resolvedUrl) workingUrl = unwrapRedirectUrl(expandedMeta.resolvedUrl);
+          if (expandedMeta.coords) {
+            lat = expandedMeta.coords.lat;
+            lng = expandedMeta.coords.lng;
+          } else if (workingUrl) {
+            const c2 = extractCoordsFromText(workingUrl);
+            if (c2) { lat = c2.lat; lng = c2.lng; }
+          }
+          if (expandedMeta.ogTitle) {
+            const parts = expandedMeta.ogTitle.split('·').map(s => s.trim()).filter(Boolean);
+            if (parts[0] && isGenericName(placeName)) {
+              const splitOg = splitNameAndAddress(parts[0]);
+              placeName = splitOg.name || parts[0];
+              if (splitOg.address && !addressLine) addressLine = splitOg.address;
+            }
+            if (parts.length > 1 && !addressLine) {
+              addressLine = safeDecodeURIPart(parts.slice(1).join(', '), false);
+            }
+          }
+          if (expandedMeta.ogDesc && !addressLine && !/^(★|Find local businesses)/i.test(expandedMeta.ogDesc)) {
+            addressLine = safeDecodeURIPart(expandedMeta.ogDesc, false);
+          }
+        }
+      }
+
+      // Extract place name / address from full URL (original or expanded)
+      if (workingUrl) {
+        const placeMatch = workingUrl.match(/\/maps\/(?:place|search)\/([^\/@?]+)/i);
         if (placeMatch && placeMatch[1]) {
-          try {
-            placeName = decodeURIComponent(placeMatch[1].replace(/\+/g, ' ')).trim();
-          } catch (e) {
-            placeName = placeMatch[1].replace(/\+/g, ' ').trim();
+          const decodedPlace = safeDecodeURIPart(placeMatch[1]);
+          if (decodedPlace && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(decodedPlace)) {
+            const split = splitNameAndAddress(decodedPlace);
+            if (isGenericName(placeName) && split.name) placeName = split.name;
+            if (!addressLine && split.address) addressLine = split.address;
           }
         }
-        // Highest accuracy: !3dLAT!4dLNG (actual pin coordinates)
-        const dMatch = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
-        if (dMatch) {
-          lat = parseFloat(dMatch[1]);
-          lng = parseFloat(dMatch[2]);
-        }
-        // Fallback: @LAT,LNG
-        if (lat === null) {
-          const atMatch = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-          if (atMatch) {
-            lat = parseFloat(atMatch[1]);
-            lng = parseFloat(atMatch[2]);
+        const queryMatch = workingUrl.match(/[?&](?:q|query)=([^&]+)/i);
+        if (queryMatch && queryMatch[1]) {
+          const qDec = safeDecodeURIPart(queryMatch[1]);
+          if (qDec && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qDec) && !/^https?:/i.test(qDec)) {
+            const split = splitNameAndAddress(qDec);
+            if (isGenericName(placeName) && split.name) placeName = split.name;
+            if (!addressLine && split.address) addressLine = split.address;
           }
-        }
-        // Fallback: q=LAT,LNG or ll=LAT,LNG or destination=LAT,LNG
-        if (lat === null) {
-          const qMatch = raw.match(/[?&](?:q|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/i);
-          if (qMatch) {
-            lat = parseFloat(qMatch[1]);
-            lng = parseFloat(qMatch[2]);
-          }
-        }
-      } else {
-        // Raw coordinates "15.1135, 108.8102"
-        const coordMatch = raw.match(/(-?\d{1,2}\.\d+)\s*[,\s]\s*(-?\d{1,3}\.\d+)/);
-        if (coordMatch) {
-          lat = parseFloat(coordMatch[1]);
-          lng = parseFloat(coordMatch[2]);
-          mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
         }
       }
 
-      if (lat === null || lng === null || isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
-        return { error: 'Không tìm thấy tọa độ trong nội dung vừa dán. Hãy dán URL đầy đủ (có @vĩ_độ,kinh_độ) hoặc cặp số tọa độ (VD: 15.1135, 108.8102).' };
+      const validCoords = (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180);
+      if (validCoords && !mapUrl) {
+        mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
       }
 
-      return { lat, lng, placeName, mapUrl };
+      const area = detectAreaFromText(addressLine) || detectAreaFromText(placeName) || detectAreaFromText(nonUrlText);
+
+      if (!validCoords && !placeName && !mapUrl) {
+        return { error: 'Không tìm thấy tọa độ hoặc link Google Maps hợp lệ. Hãy dán đoạn chia sẻ từ Google Maps, URL đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).' };
+      }
+
+      return {
+        lat: validCoords ? lat : null,
+        lng: validCoords ? lng : null,
+        placeName: safeDecodeURIPart(placeName, false),
+        addressLine: safeDecodeURIPart(addressLine, false),
+        area: safeDecodeURIPart(area, false),
+        mapUrl,
+        isShortLink
+      };
     }
 
     async function fetchRoadDistanceKmAndMins(lat1, lng1, lat2, lng2) {
@@ -3754,7 +3805,7 @@
       document.getElementById('cp-gmaps-input').value = cp ? (cp.mapUrl || '') : '';
       const fb = document.getElementById('cp-gmaps-feedback');
       fb.className = 'text-[11px] text-stone-600 leading-relaxed';
-      fb.innerHTML = 'Mẹo: Copy URL đầy đủ trên thanh địa chỉ Google Maps (có <code class="px-1 bg-white rounded">@lat,lng</code>) hoặc nhấn giữ ghim trên app Google Maps để copy tọa độ.';
+      fb.textContent = 'Hỗ trợ dán đoạn chia sẻ từ app Google Maps, link rút gọn maps.app.goo.gl, URL đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).';
       document.getElementById('cp-modal-title').textContent = isEdit ? cp.name : 'Thêm điểm dừng mới';
       document.getElementById('cp-modal-sub').textContent = `${leg.route} (${leg.date})`;
       document.getElementById('cp-name').value = cp ? cp.name : '';
@@ -3967,6 +4018,16 @@
         });
       });
 
+      document.getElementById('btn-clear-cp-gmaps')?.addEventListener('click', () => {
+        const inp = document.getElementById('cp-gmaps-input');
+        if (inp) inp.value = '';
+        const fb = document.getElementById('cp-gmaps-feedback');
+        if (fb) {
+          fb.className = 'text-[11px] text-stone-600 leading-relaxed';
+          fb.textContent = 'Hỗ trợ dán đoạn chia sẻ từ app Google Maps, link rút gọn maps.app.goo.gl, URL đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).';
+        }
+      });
+
       document.getElementById('btn-parse-gmaps').addEventListener('click', async () => {
         const legId = document.getElementById('cp-leg-id').value;
         const leg = state.legs.find(l => l.id === legId);
@@ -3974,41 +4035,76 @@
         const fb = document.getElementById('cp-gmaps-feedback');
         const btn = document.getElementById('btn-parse-gmaps');
 
-        const parsed = parseGoogleMapsInput(inputVal);
+        const setBtnState = (busy, label = 'Phân tích & Tính km') => {
+          btn.disabled = busy;
+          const sp = btn.querySelector('span');
+          if (sp) sp.textContent = label;
+          else btn.textContent = label;
+        };
+
+        setBtnState(true, 'Đang phân tích...');
+        const parsed = await parseGoogleMapsForCheckpoint(inputVal, (msg) => {
+          fb.className = 'text-[11px] text-amber-800 font-medium leading-relaxed';
+          fb.textContent = msg;
+        });
+
         if (parsed.error) {
+          setBtnState(false);
           fb.className = 'text-[11px] text-red-700 font-medium leading-relaxed';
           fb.textContent = parsed.error;
           return;
         }
 
-        document.getElementById('cp-lat').value = parsed.lat.toFixed(6);
-        document.getElementById('cp-lng').value = parsed.lng.toFixed(6);
-        document.getElementById('cp-mapurl').value = parsed.mapUrl;
+        if (parsed.mapUrl) document.getElementById('cp-mapurl').value = parsed.mapUrl;
         const nameInput = document.getElementById('cp-name');
         if (parsed.placeName && !nameInput.value.trim()) {
-          nameInput.value = parsed.placeName;
+          const niceLabel = (parsed.area && !normalizeVN(parsed.placeName).includes(normalizeVN(parsed.area.split(',')[0])))
+            ? `${parsed.placeName} (${parsed.area})`
+            : parsed.placeName;
+          nameInput.value = niceLabel;
         }
 
-        if (leg && leg.startCoords) {
-          btn.disabled = true;
-          btn.textContent = 'Đang tính...';
+        if (parsed.lat === null || parsed.lng === null) {
+          setBtnState(false);
+          const savedParts = [];
+          if (parsed.placeName) savedParts.push('tên điểm dừng');
+          if (parsed.mapUrl) savedParts.push('link Maps');
+          fb.className = 'text-[11px] text-amber-900 bg-[#fef4e4] border border-[#f5dfc0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
+          fb.textContent = `Đã lưu ${savedParts.join(' & ') || 'link Maps'}, nhưng chưa lấy được tọa độ từ link rút gọn để tự tính km (mạng yếu hoặc link bị chặn). Bạn nhập tay cự ly km ở trên, hoặc dán URL đầy đủ có @vĩ_độ,kinh_độ để tự tính km nhé.`;
+          document.getElementById('cp-km')?.focus();
+          return;
+        }
+
+        document.getElementById('cp-lat').value = parsed.lat.toFixed(6);
+        document.getElementById('cp-lng').value = parsed.lng.toFixed(6);
+
+        // Determine start coordinates from leg.startCoords or first checkpoint
+        const startCoords = (leg && leg.startCoords)
+          ? leg.startCoords
+          : (leg && Array.isArray(leg.checkpoints) && leg.checkpoints[0] && typeof leg.checkpoints[0].lat === 'number' && typeof leg.checkpoints[0].lng === 'number'
+              ? { lat: leg.checkpoints[0].lat, lng: leg.checkpoints[0].lng }
+              : null);
+
+        if (startCoords) {
+          setBtnState(true, 'Đang tính km...');
           fb.className = 'text-[11px] text-amber-800 font-medium leading-relaxed';
           fb.textContent = 'Đang tính khoảng cách & thời gian lái từ điểm đầu chặng...';
 
           const routeInfo = await fetchRoadDistanceKmAndMins(
-            leg.startCoords.lat, leg.startCoords.lng,
+            startCoords.lat, startCoords.lng,
             parsed.lat, parsed.lng
           );
           const clampedKm = leg.distance > 0 ? Math.min(leg.distance, routeInfo.km) : routeInfo.km;
           document.getElementById('cp-km').value = clampedKm;
 
-          btn.disabled = false;
-          btn.textContent = 'Tính km';
-          fb.className = 'text-[11px] text-emerald-800 font-medium leading-relaxed';
-          fb.textContent = `✓ Đã lấy tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)}) · Cách đầu chặng ${clampedKm} km (~${formatDuration(routeInfo.mins)}, ${routeInfo.source}). Bấm "Lưu & Tính lại ETA" để cập nhật lộ trình.`;
+          setBtnState(false);
+          const areaSuffix = parsed.area ? ` · ${parsed.area}` : '';
+          fb.className = 'text-[11px] text-emerald-900 bg-[#edf7ef] border border-[#cbe7d0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
+          fb.textContent = `✓ Đã lấy tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)})${areaSuffix} · Cách đầu chặng ${clampedKm} km (~${formatDuration(routeInfo.mins)}, ${routeInfo.source}). Bấm "Lưu" để cập nhật lộ trình.`;
         } else {
-          fb.className = 'text-[11px] text-emerald-800 font-medium leading-relaxed';
-          fb.textContent = `✓ Đã lưu link & tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)}). Chặng này là ngày nghỉ tại chỗ nên không cần tính km.`;
+          setBtnState(false);
+          fb.className = 'text-[11px] text-emerald-900 bg-[#edf7ef] border border-[#cbe7d0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
+          fb.textContent = `✓ Đã lưu link & tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)}). Chặng này không có tọa độ xuất phát nên không cần tính km.`;
         }
       });
 
@@ -4306,6 +4402,9 @@
         if (e.key === 'Escape') {
           closeRangeModal();
           closeChargerModal();
+          closeCheckpointModal();
+          closeLegModal();
+          closeTripMetaModal();
         }
       });
 
@@ -4654,7 +4753,7 @@
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.6</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.7</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -4673,7 +4772,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.1.6';
+    const APP_VERSION = '1.1.7';
 
     async function checkForAppUpdate(manual = false) {
       try {

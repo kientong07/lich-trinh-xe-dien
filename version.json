@@ -1,5 +1,5 @@
 {
-  "version": "1.1.6",
+  "version": "1.1.7",
   "updated": "2026-12-29",
-  "notes": "Vá thêm 2 lỗi biên khi tách địa chỉ: giữ nguyên Quận/Phường có số (VD: Quận 7, TP.HCM) và bảo toàn dấu + trong Plus Code (787W+66X), Km41+100, Vincom+."
+  "notes": "Áp dụng bộ phân tích link Google Maps mới (hỗ trợ Share App nhiều dòng, tự mở rộng link rút gọn maps.app.goo.gl, giải mã URL 2 lớp & tách tên sạch) vào popup thêm/sửa Checkpoint bên tab Lộ trình."
 }
