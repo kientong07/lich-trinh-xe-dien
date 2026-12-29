@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "updated": "2026-12-29",
-  "notes": "Đổi tên sang Lịch trình, bộ icon Mẫu 3 mới, xóa dữ liệu mặc định cứng để nạp từ file JSON (Xuất lưu lại đúng file đã nạp), gộp Trạm sạc vào JSON, thẻ ghim Mốc tiếp theo có nhập % pin, chọn nơi lưu khi Share Google Maps, chọn nhanh từ kho Trạm sạc trong Checkpoint và tóm tắt gửi Zalo."
+  "notes": "Xóa sạch toàn bộ dữ liệu & văn bản mặc định của chuyến đi (chặng đường, tên chuyến đi, thông số xe, bảng VETC, checklist mẫu, liên kết tài liệu), chỉ hiển thị lời chào mừng chờ nạp file JSON."
 }

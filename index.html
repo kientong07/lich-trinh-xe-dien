@@ -66,7 +66,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200/80 shadow-xs text-[11px] sm:text-xs font-semibold text-stone-700">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-              <span id="trip-meta-badge">Chưa nạp lịch trình · Bấm Nhập JSON</span>
+              <span id="trip-meta-badge">Chào mừng đến với Lịch trình</span>
             </div>
             <button id="btn-edit-trip-meta" type="button" title="Sửa tên và thông tin chuyến đi" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-stone-900 hover:text-white border border-stone-200/80 text-[11px] font-semibold text-stone-600 transition cursor-pointer active:scale-95">
               <i data-lucide="pencil" class="w-3 h-3"></i>
@@ -80,8 +80,11 @@
           <h1 id="trip-meta-title" class="text-xl sm:text-3xl font-extrabold tracking-tight leading-tight text-stone-900 cursor-pointer hover:text-stone-700 transition" title="Bấm để sửa tiêu đề chuyến đi">
             Lịch trình
           </h1>
-          <p class="text-xs sm:text-sm text-stone-500 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-            <span id="trip-meta-vehicle-wrap" class="inline-flex items-center gap-1 font-medium text-stone-600"><i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span id="trip-meta-vehicle">Xe điện (thực tế ~360 km · trừ hao 300 km)</span></span>
+          <p id="trip-welcome-line" class="text-xs sm:text-sm text-stone-500">
+            Chào mừng bạn! Hãy nạp file JSON lịch trình để bắt đầu theo dõi lộ trình, trạm sạc và chi tiêu.
+          </p>
+          <p id="trip-meta-sub-row" class="hidden text-xs sm:text-sm text-stone-500 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            <span id="trip-meta-vehicle-wrap" class="hidden inline-flex items-center gap-1 font-medium text-stone-600"><i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span id="trip-meta-vehicle"></span></span>
             <span id="trip-meta-travelers-wrap" class="hidden inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i><span id="trip-meta-travelers"></span></span>
           </p>
         </div>
@@ -120,7 +123,7 @@
               <i data-lucide="flag" class="w-3.5 h-3.5 text-emerald-700"></i>
             </span>
           </div>
-          <div id="kpi-progress-text" class="mt-1 text-lg sm:text-2xl font-extrabold text-emerald-950 tabular-nums truncate">0 / 9 chặng</div>
+          <div id="kpi-progress-text" class="mt-1 text-lg sm:text-2xl font-extrabold text-emerald-950 tabular-nums truncate">0 / 0 chặng</div>
           <div class="mt-2 h-1.5 w-full rounded-full bg-emerald-950/10 overflow-hidden">
             <div id="kpi-progress-bar" class="progress-bar h-full rounded-full bg-emerald-600" style="width: 0%"></div>
           </div>
@@ -134,7 +137,7 @@
               <i data-lucide="route" class="w-3.5 h-3.5 text-amber-700"></i>
             </span>
           </div>
-          <div id="kpi-distance-total" class="mt-1 text-lg sm:text-2xl font-extrabold text-amber-950 tabular-nums truncate">2.741 km</div>
+          <div id="kpi-distance-total" class="mt-1 text-lg sm:text-2xl font-extrabold text-amber-950 tabular-nums truncate">0 km</div>
           <div id="kpi-distance-done" class="mt-1 text-[11px] sm:text-xs font-medium text-amber-900/80 tabular-nums truncate">Đã đi: 0 km</div>
         </div>
 
@@ -158,7 +161,7 @@
               <i data-lucide="check-square" class="w-3.5 h-3.5 text-stone-700"></i>
             </span>
           </div>
-          <div id="kpi-checklist-text" class="mt-1 text-lg sm:text-2xl font-extrabold text-stone-900 tabular-nums truncate">0 / 12 mục</div>
+          <div id="kpi-checklist-text" class="mt-1 text-lg sm:text-2xl font-extrabold text-stone-900 tabular-nums truncate">0 / 0 mục</div>
           <div id="kpi-checklist-sub" class="mt-1 text-[11px] sm:text-xs font-medium text-stone-500 tabular-nums truncate">Hoàn thành 0%</div>
         </div>
       </div>
@@ -175,7 +178,7 @@
         </button>
         <button data-tab="chargers" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
           <i data-lucide="battery-charging" class="w-4 h-4 shrink-0"></i>
-          <span>Trạm sạc<span class="hidden sm:inline"> VF 6 Plus</span></span>
+          <span>Trạm sạc</span>
         </button>
         <button data-tab="expenses" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
           <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
@@ -183,7 +186,7 @@
         </button>
         <button data-tab="checklist" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
           <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
-          <span>Checklist<span class="hidden sm:inline"> & Quy tắc</span></span>
+          <span>Checklist</span>
         </button>
       </div>
     </div>
@@ -195,12 +198,9 @@
     <section id="tab-itinerary" class="space-y-4">
       <!-- Pinned Next Milestone Card -->
       <div id="next-milestone-container"></div>
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
-          <button data-phase="all" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer">Tất cả (9)</button>
-          <button data-phase="Lượt đi" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 whitespace-nowrap cursor-pointer">Lượt đi</button>
-          <button data-phase="Ở quê" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 whitespace-nowrap cursor-pointer">Ở quê ăn Tết</button>
-          <button data-phase="Lượt về" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 whitespace-nowrap cursor-pointer">Lượt về</button>
+      <div id="itinerary-controls-bar" class="hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+        <div id="phase-filter-bar" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+          <button data-phase="all" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer">Tất cả (0)</button>
         </div>
 
         <div class="flex items-center justify-end gap-2">
@@ -212,10 +212,10 @@
       </div>
 
       <!-- Overall Actual Trip Summary Bento Strip -->
-      <div id="trip-actual-summary" class="bento-card border border-stone-200/80 p-2.5 sm:p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+      <div id="trip-actual-summary" class="hidden bento-card border border-stone-200/80 p-2.5 sm:p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
         <div class="min-w-0 rounded-2xl bg-[#edf7ef] px-3 py-2">
           <div class="text-[11px] font-medium text-emerald-900/70">Tổng km thực tế</div>
-          <div id="sum-actual-km" class="text-sm sm:text-base font-extrabold text-emerald-800 tabular-nums mt-0.5">0 / 2.741 km</div>
+          <div id="sum-actual-km" class="text-sm sm:text-base font-extrabold text-emerald-800 tabular-nums mt-0.5">0 / 0 km</div>
         </div>
         <div class="min-w-0 rounded-2xl bg-[#f4f3ef] px-3 py-2">
           <div class="text-[11px] font-medium text-stone-500">Tổng TG chạy</div>
@@ -247,7 +247,7 @@
               </span>
               Ước tính nhanh tầm chạy của xe
             </h2>
-            <p class="text-xs text-stone-500">Đồng hồ xe báo 418 km/100% pin; mặc định dùng mức thực tế xe bạn (~360 km ở 90 km/h — đi Đại Ninh còn &gt;30%), có thể đổi nhanh sang Trừ hao 300 km.</p>
+            <p class="text-xs text-stone-500">Chọn mức tầm chạy 100% pin phù hợp điều kiện đường đi hoặc bấm Sửa mức km để tùy chỉnh theo xe của bạn.</p>
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
             <button id="open-range-modal-btn" type="button" class="self-end sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50 active:scale-[0.98] transition cursor-pointer shrink-0">
@@ -301,8 +301,8 @@
       <div class="flex flex-col gap-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base font-bold text-stone-900">Danh sách khu vực trạm sạc VinFast dọc tuyến</h2>
-            <span id="chargers-count-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-stone-200/80 text-[11px] font-semibold text-stone-600 tabular-nums">12 trạm</span>
+            <h2 class="text-base font-bold text-stone-900">Danh sách kho trạm sạc</h2>
+            <span id="chargers-count-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-stone-200/80 text-[11px] font-semibold text-stone-600 tabular-nums">0 trạm</span>
           </div>
           <div class="flex items-center gap-2">
             <button id="btn-open-add-charger" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
@@ -346,11 +346,11 @@
 
         <div class="rounded-3xl bg-[#fde6c4] border border-[#f5d29c] p-3.5 sm:p-4 min-w-0">
           <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-amber-950/75 gap-1">
-            <span class="truncate">VETC đã chi</span>
+            <span class="truncate">VETC / Cầu đường</span>
             <i data-lucide="car-front" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-700 shrink-0"></i>
           </div>
           <div id="exp-summary-vetc" class="mt-1 text-base sm:text-2xl font-extrabold text-amber-950 tabular-nums truncate">0 đ</div>
-          <div class="mt-0.5 text-[10px] sm:text-xs text-amber-900/75 tabular-nums leading-snug">Dự toán: ~2,64–2,81 tr</div>
+          <div class="mt-0.5 text-[10px] sm:text-xs text-amber-900/75 tabular-nums leading-snug">Tổng phí qua trạm</div>
         </div>
 
         <div class="rounded-3xl bg-[#ddf0e0] border border-[#c4e4c9] p-3.5 sm:p-4 min-w-0">
@@ -360,42 +360,6 @@
           </div>
           <div id="exp-summary-planned" class="mt-1 text-base sm:text-2xl font-extrabold text-emerald-950 tabular-nums truncate">0 đ</div>
           <div class="mt-0.5 text-[10px] sm:text-xs text-emerald-900/75 leading-snug">Tổng từ các chặng</div>
-        </div>
-      </div>
-
-      <!-- Collapsible VETC Reference Strip -->
-      <div class="bg-[#fef4e4] border border-[#f5dfc0] rounded-3xl p-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div class="space-y-0.5">
-            <div class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
-              <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0"></i>
-              <span>Tham khảo dự toán VETC toàn tuyến cao tốc (VF 6 Plus – Nhóm 1)</span>
-            </div>
-            <p class="text-xs text-amber-800/90 leading-relaxed">
-              Lượt đi/về khoảng <strong>1,32 – 1,41 tr/chiều</strong> (khứ hồi <strong>~2,64 – 2,81 tr</strong>). Nếu qua hầm Hải Vân (+110k/lượt), khuyến nghị nạp sẵn <strong>3,2 – 3,5 tr</strong>.
-            </p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="btn-toggle-vetc-ref" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold cursor-pointer">
-              Xem bảng giá
-            </button>
-            <button type="button" id="btn-prefill-vetc" class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold cursor-pointer">
-              + Ghi nhanh VETC
-            </button>
-          </div>
-        </div>
-        <div id="vetc-ref-details" class="hidden mt-3 pt-3 border-t border-amber-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs text-amber-950">
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>TP.HCM – Long Thành – DG</span><strong class="tabular-nums">86.047 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>Phan Thiết – Dầu Giây</span><strong class="tabular-nums">128.700 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>Vĩnh Hảo – Phan Thiết</span><strong class="tabular-nums">90.555 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>Cam Lâm – Vĩnh Hảo</span><strong class="tabular-nums">130.000 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>Nha Trang – Cam Lâm</span><strong class="tabular-nums">81.904 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>5 đoạn Nha Trang – Q.Ngãi</span><strong class="tabular-nums">355.320 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>Đà Nẵng – Quảng Ngãi</span><strong class="tabular-nums">216.160 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>Cam Lộ – La Sơn</span><strong class="tabular-nums text-emerald-700">0 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>5 đoạn Bãi Vọt – Cam Lộ</span><strong class="tabular-nums">~232.500 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>Diễn Châu – Bãi Vọt (hết tuyến)</span><strong class="tabular-nums">~83.800 đ</strong></div>
-          <div class="flex justify-between bg-white/70 rounded-xl px-3 py-2 border border-amber-200/60"><span>Hầm Hải Vân (nếu qua QL1A)</span><strong class="tabular-nums">110.000 đ</strong></div>
         </div>
       </div>
 
@@ -429,7 +393,7 @@
                 <label for="exp-category" class="block text-xs font-semibold text-stone-700 mb-1">Danh mục</label>
                 <select id="exp-category" class="w-full px-3 py-2.5 text-base sm:text-sm rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500">
                   <option value="VETC / Cầu đường">VETC / Cầu đường</option>
-                  <option value="Sạc điện VF 6">Sạc điện VF 6</option>
+                  <option value="Sạc điện">Sạc điện</option>
                   <option value="Ăn uống">Ăn uống</option>
                   <option value="Khách sạn">Khách sạn</option>
                   <option value="Bé & Gia đình">Bé & Gia đình</option>
@@ -454,7 +418,7 @@
 
             <div>
               <label for="exp-note" class="block text-xs font-semibold text-stone-700 mb-1">Ghi chú / Nội dung</label>
-              <input id="exp-note" type="text" placeholder="VD: Nạp ví VETC lượt đi, Phở sáng Nha Trang, Sạc 250kW Quảng Ngãi..." class="w-full px-3 py-2.5 text-base sm:text-sm rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
+              <input id="exp-note" type="text" placeholder="VD: Nạp ví VETC, Sạc nhanh DC, Ăn trưa..." class="w-full px-3 py-2.5 text-base sm:text-sm rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
             </div>
 
             <div class="flex justify-end pt-1">
@@ -493,65 +457,22 @@
       </div>
     </section>
 
-    <!-- TAB 4: CHECKLIST & RULES -->
-    <section id="tab-checklist" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Checklist column -->
-        <div class="lg:col-span-2 space-y-4">
-          <div class="bento-card border border-stone-200/80 p-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
-            <select id="new-check-group" class="px-3 py-2 text-sm rounded-xl border border-stone-200 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500">
-              <option value="Xe điện VF 6 Plus">Xe điện VF 6 Plus</option>
-              <option value="Bé 15 tháng tuổi">Bé 15 tháng tuổi</option>
-              <option value="Gia đình & Quà Tết">Gia đình & Quà Tết</option>
-            </select>
-            <input id="new-check-text" type="text" placeholder="Thêm đồ cần chuẩn bị..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
-            <button id="btn-add-check" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer whitespace-nowrap">
-              Thêm mục
-            </button>
-          </div>
-
-          <div id="checklist-groups" class="space-y-4"></div>
+    <!-- TAB 4: CHECKLIST -->
+    <section id="tab-checklist" class="hidden space-y-5">
+      <div class="max-w-3xl mx-auto space-y-4">
+        <div class="bento-card border border-stone-200/80 p-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+          <select id="new-check-group" class="px-3 py-2 text-sm rounded-xl border border-stone-200 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500">
+            <option value="Xe điện">Xe điện</option>
+            <option value="Hành lý & Gia đình">Hành lý &amp; Gia đình</option>
+            <option value="Giấy tờ & Khác">Giấy tờ &amp; Khác</option>
+          </select>
+          <input id="new-check-text" type="text" placeholder="Thêm đồ cần chuẩn bị..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
+          <button id="btn-add-check" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer whitespace-nowrap">
+            Thêm mục
+          </button>
         </div>
 
-        <!-- Rules & Tips sidebar -->
-        <aside class="space-y-4">
-          <div class="bento-card border border-stone-200/80 p-5 space-y-3">
-            <h3 class="text-sm font-bold text-stone-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-[#ddf0e0] text-emerald-700 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              </span>
-              Quy tắc vàng khi di chuyển
-            </h3>
-            <ul class="space-y-2.5 text-xs text-stone-600 leading-relaxed">
-              <li class="flex gap-2"><span class="font-bold text-emerald-600">•</span><span>Chạy tối đa <strong>2–3 tiếng</strong> là tấp vào trạm dừng nghỉ để bé duỗi chân và đổi tư thế.</span></li>
-              <li class="flex gap-2"><span class="font-bold text-emerald-600">•</span><span>Mỗi lần dừng <strong>sạc thường nghỉ 1 tiếng</strong>; riêng bữa trưa kết hợp sạc <strong>nghỉ 2 tiếng</strong>.</span></li>
-              <li class="flex gap-2"><span class="font-bold text-emerald-600">•</span><span>Ưu tiên bám <strong>cao tốc Bắc – Nam</strong>, duy trì chế độ Normal ~90 km/h với phanh tái sinh thấp.</span></li>
-              <li class="flex gap-2"><span class="font-bold text-emerald-600">•</span><span>Chặng <strong>Phú Yên – Hội An</strong> (30/01) xuất phát <strong>08:00</strong>, ghé sạc đầy tại <strong>Vincom Plaza Quảng Ngãi (250kW)</strong>, tới nơi khoảng 16:00–16:30.</span></li>
-              <li class="flex gap-2"><span class="font-bold text-emerald-600">•</span><span><strong>Mùng 5 Tết (10/02)</strong> nghỉ trọn ngày tại Đà Nẵng, không di chuyển đường dài.</span></li>
-              <li class="flex gap-2"><span class="font-bold text-emerald-600">•</span><span>Trước mỗi trạm ~30 phút, mở app VinFast kiểm tra trụ trống (màu xanh) để tránh xếp hàng dịp Tết.</span></li>
-            </ul>
-          </div>
-
-          <div class="bg-stone-900 text-stone-100 rounded-3xl p-5 space-y-2.5 border border-stone-800 shadow-sm">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-              </span>
-              Liên kết tài liệu gốc
-            </h3>
-            <p class="text-xs text-stone-400 leading-relaxed">Dữ liệu khởi tạo trong app được đồng bộ từ bản kế hoạch bạn đã chốt trên Google Drive. Các chỉnh sửa trong app sẽ lưu riêng trên trình duyệt thiết bị này.</p>
-            <div class="pt-1 flex flex-col gap-2">
-              <a href="https://docs.google.com/spreadsheets/d/1iDsrxKHk4DlxP3KyHY0QcCIoongCGzbgc-48UFAuJQY/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition">
-                <span>Mở bảng tính Google Sheets</span>
-                <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-400"></i>
-              </a>
-              <a href="https://docs.google.com/document/d/1jStjiwXg4UeU0L91zxmy7gukXmryoClb884RXaWfGfE/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition">
-                <span>Mở bản Google Docs</span>
-                <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-400"></i>
-              </a>
-            </div>
-          </div>
-        </aside>
+        <div id="checklist-groups" class="space-y-4"></div>
       </div>
     </section>
   </main>
@@ -846,7 +767,7 @@
         </div>
         <div>
           <label for="input-trip-vehicle" class="block text-xs font-semibold text-stone-600 mb-1">Phương tiện / Ghi chú pin</label>
-          <input id="input-trip-vehicle" type="text" placeholder="VD: VF 6 Plus (thực tế ~360 km)" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+          <input id="input-trip-vehicle" type="text" placeholder="VD: Xe điện (thực tế ~360 km)" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
         </div>
         <div>
           <label for="input-trip-travelers" class="block text-xs font-semibold text-stone-600 mb-1">Thành viên chuyến đi</label>
@@ -1161,9 +1082,9 @@
     const DEFAULT_CHECKLIST = [];
 
     const DEFAULT_TRIP_META = {
-      badge: 'Chưa nạp lịch trình · Bấm Nhập JSON',
-      title: 'Lịch trình',
-      vehicle: 'Xe điện (thực tế ~360 km · trừ hao 300 km)',
+      badge: '',
+      title: '',
+      vehicle: '',
       travelers: ''
     };
 
@@ -1187,7 +1108,7 @@
 
     const EXPENSE_CATEGORIES = [
       { id: 'VETC / Cầu đường', icon: 'car-front', bar: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
-      { id: 'Sạc điện VF 6', icon: 'zap', bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      { id: 'Sạc điện', icon: 'zap', bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
       { id: 'Ăn uống', icon: 'utensils', bar: 'bg-orange-500', badge: 'bg-orange-100 text-orange-800 border-orange-200' },
       { id: 'Khách sạn', icon: 'bed-double', bar: 'bg-sky-500', badge: 'bg-sky-100 text-sky-800 border-sky-200' },
       { id: 'Bé & Gia đình', icon: 'baby', bar: 'bg-pink-500', badge: 'bg-pink-100 text-pink-800 border-pink-200' },
@@ -1195,126 +1116,15 @@
     ];
 
     function ensureLegCheckpoints(leg) {
-      const defRef = DEFAULT_LEGS.find(d => d.id === leg.id);
-      if (defRef) {
-        if (!leg.startCoords && defRef.startCoords) leg.startCoords = defRef.startCoords;
-        if (!leg.endCoords && defRef.endCoords) leg.endCoords = defRef.endCoords;
-        if (leg.id === 'leg-5' && leg.notes && leg.notes.includes('8 ngày trọn vẹn ở quê (Giao thừa tối 05/02')) {
-          leg.notes = defRef.notes;
-        }
-        if (
-          leg.id === 'leg-1' &&
-          Array.isArray(leg.checkpoints) &&
-          leg.checkpoints.every(c => c.status === 'pending') &&
-          (
-            (leg.checkpoints.length === 4 && leg.checkpoints[1] && leg.checkpoints[1].name && leg.checkpoints[1].name.includes('TTC Châu Thành')) ||
-            (leg.checkpoints.length === 5 && leg.checkpoints[3] && leg.checkpoints[3].name && leg.checkpoints[3].name.includes('Vincom Ninh Hòa'))
-          )
-        ) {
-          leg.distance = defRef.distance;
-          leg.depart = defRef.depart;
-          leg.arrive = defRef.arrive;
-          leg.charge = defRef.charge;
-          leg.notes = defRef.notes;
-          leg.mapUrl = defRef.mapUrl;
-          leg.plannedStartMins = defRef.plannedStartMins;
-          leg.checkpoints = JSON.parse(JSON.stringify(defRef.checkpoints));
-        }
-        if (
-          leg.id === 'leg-2' &&
-          Array.isArray(leg.checkpoints) &&
-          leg.checkpoints.every(c => c.status === 'pending') &&
-          leg.checkpoints.length === 4 &&
-          leg.checkpoints[1] && leg.checkpoints[1].name && leg.checkpoints[1].name.includes('MM Mega Market Quy Nhơn')
-        ) {
-          leg.distance = defRef.distance;
-          leg.depart = defRef.depart;
-          leg.arrive = defRef.arrive;
-          leg.charge = defRef.charge;
-          leg.notes = defRef.notes;
-          leg.mapUrl = defRef.mapUrl;
-          leg.plannedStartMins = defRef.plannedStartMins;
-          leg.checkpoints = JSON.parse(JSON.stringify(defRef.checkpoints));
-        }
-        if (
-          leg.id === 'leg-4' &&
-          Array.isArray(leg.checkpoints) &&
-          leg.checkpoints.every(c => c.status === 'pending') &&
-          (
-            (leg.checkpoints.length === 3 && leg.distance === 350) ||
-            (leg.notes && !leg.notes.includes('Bạch Hà'))
-          )
-        ) {
-          leg.distance = defRef.distance;
-          leg.depart = defRef.depart;
-          leg.arrive = defRef.arrive;
-          leg.charge = defRef.charge;
-          leg.notes = defRef.notes;
-          leg.mapUrl = defRef.mapUrl;
-          leg.plannedStartMins = defRef.plannedStartMins;
-          leg.checkpoints = JSON.parse(JSON.stringify(defRef.checkpoints));
-        }
-        if (
-          (leg.id === 'leg-6' || leg.id === 'leg-8' || leg.id === 'leg-9') &&
-          Array.isArray(leg.checkpoints) &&
-          leg.checkpoints.every(c => c.status === 'pending') &&
-          (
-            (leg.id === 'leg-6' && leg.checkpoints.length === 3 && leg.distance === 431) ||
-            (leg.id === 'leg-8' && leg.distance === 408) ||
-            (leg.id === 'leg-9' && leg.checkpoints.length === 4 && leg.distance === 508)
-          )
-        ) {
-          leg.distance = defRef.distance;
-          leg.depart = defRef.depart;
-          leg.arrive = defRef.arrive;
-          leg.charge = defRef.charge;
-          leg.notes = defRef.notes;
-          leg.mapUrl = defRef.mapUrl;
-          leg.plannedStartMins = defRef.plannedStartMins;
-          leg.checkpoints = JSON.parse(JSON.stringify(defRef.checkpoints));
-        }
-      }
-      if (Array.isArray(leg.checkpoints)) {
-        if (defRef && Array.isArray(defRef.checkpoints)) {
-          leg.checkpoints.forEach(cp => {
-            if (typeof cp.lat !== 'number' || typeof cp.lng !== 'number') {
-              const defCp = defRef.checkpoints.find(dc => dc.id === cp.id);
-              if (defCp && typeof defCp.lat === 'number' && typeof defCp.lng === 'number') {
-                cp.lat = defCp.lat;
-                cp.lng = defCp.lng;
-              }
-            }
-            if (!cp.mapUrl) {
-              const defCp2 = defRef.checkpoints.find(dc => dc.id === cp.id);
-              if (defCp2 && defCp2.mapUrl) cp.mapUrl = defCp2.mapUrl;
-            }
-            if (cp.id === 'cp-5-1' && cp.name && cp.name.includes('25–30 Tết')) {
-              cp.name = 'Sắm Tết & Tất niên (25–29 Tết · Giao thừa tối 29)';
-            }
-            if (cp.targetBattery === undefined) {
-              const defCp3 = defRef.checkpoints.find(dc => dc.id === cp.id);
-              if (defCp3 && defCp3.targetBattery !== undefined) {
-                cp.targetBattery = defCp3.targetBattery;
-              } else if (cp.type === 'charge' || cp.type === 'lunch') {
-                cp.targetBattery = 100;
-              }
-            }
-          });
-        }
+      if (Array.isArray(leg.checkpoints) && leg.checkpoints.length > 0) {
         return leg;
       }
-      const def = DEFAULT_LEGS.find(d => d.id === leg.id);
-      if (def && Array.isArray(def.checkpoints)) {
-        leg.checkpoints = JSON.parse(JSON.stringify(def.checkpoints));
-        if (leg.plannedStartMins === undefined) leg.plannedStartMins = def.plannedStartMins;
-      } else {
-        const dist = Number(leg.distance) || 0;
-        const estDrive = dist > 0 ? Math.round((dist / 70) * 60) : 0;
-        leg.checkpoints = [
-          { id: `cp-${leg.id}-1`, name: 'Xuất phát', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: '' },
-          { id: `cp-${leg.id}-2`, name: leg.overnight ? `Đích: ${leg.overnight}` : 'Đích đến', type: 'arrive', kmFromStart: dist, driveMinsFromPrev: estDrive, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: leg.mapUrl || '' }
-        ];
-      }
+      const dist = Number(leg.distance) || 0;
+      const estDrive = dist > 0 ? Math.round((dist / 70) * 60) : 0;
+      leg.checkpoints = [
+        { id: `cp-${leg.id}-1`, name: 'Xuất phát', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: '' },
+        { id: `cp-${leg.id}-2`, name: leg.overnight ? `Đích: ${leg.overnight}` : 'Đích đến', type: 'arrive', kmFromStart: dist, driveMinsFromPrev: estDrive, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: leg.mapUrl || '' }
+      ];
       return leg;
     }
 
@@ -1783,24 +1593,35 @@
 
     function renderTripMeta() {
       const meta = state.tripMeta || {};
+      const hasTripData = Boolean(meta.title || meta.badge || meta.vehicle || meta.travelers || state.legs.length > 0);
       const badgeEl = document.getElementById('trip-meta-badge');
       const titleEl = document.getElementById('trip-meta-title');
+      const welcomeEl = document.getElementById('trip-welcome-line');
+      const subRowEl = document.getElementById('trip-meta-sub-row');
       const vehEl = document.getElementById('trip-meta-vehicle');
       const vehWrap = document.getElementById('trip-meta-vehicle-wrap');
       const travEl = document.getElementById('trip-meta-travelers');
       const travWrap = document.getElementById('trip-meta-travelers-wrap');
 
       if (badgeEl) {
-        badgeEl.textContent = meta.badge || 'Lịch trình chuyến đi';
-        badgeEl.parentElement.classList.toggle('hidden', !meta.badge);
+        if (!hasTripData) {
+          badgeEl.textContent = 'Chào mừng đến với Lịch trình';
+          badgeEl.parentElement.classList.remove('hidden');
+        } else {
+          badgeEl.textContent = meta.badge || '';
+          badgeEl.parentElement.classList.toggle('hidden', !meta.badge);
+        }
       }
       if (titleEl) {
-        const rawTitle = meta.title || 'Lịch trình chuyến đi';
+        const rawTitle = meta.title || 'Lịch trình';
         const formatted = escapeHtml(rawTitle)
           .replace(/⇄/g, '<span class="text-emerald-600">⇄</span>')
           .replace(/→/g, '<span class="text-emerald-600">→</span>');
         titleEl.innerHTML = formatted;
-        document.title = meta.badge ? `${rawTitle} · ${meta.badge}` : rawTitle;
+        document.title = meta.title ? `${meta.title} · Lịch trình` : 'Lịch trình';
+      }
+      if (welcomeEl) {
+        welcomeEl.classList.toggle('hidden', hasTripData);
       }
       if (vehEl && vehWrap) {
         vehEl.textContent = meta.vehicle || '';
@@ -1809,6 +1630,9 @@
       if (travEl && travWrap) {
         travEl.textContent = meta.travelers || '';
         travWrap.classList.toggle('hidden', !meta.travelers);
+      }
+      if (subRowEl) {
+        subRowEl.classList.toggle('hidden', !meta.vehicle && !meta.travelers);
       }
       const fileBadge = document.getElementById('loaded-file-badge');
       const fileNameEl = document.getElementById('loaded-file-name');
@@ -2179,46 +2003,62 @@
     function renderItinerary() {
       renderNextMilestone();
       renderLegStatsTable();
+      const controlsBar = document.getElementById('itinerary-controls-bar');
+      const summaryStrip = document.getElementById('trip-actual-summary');
+      const phaseBar = document.getElementById('phase-filter-bar');
       const container = document.getElementById('itinerary-list');
-      const filtered = state.activePhase === 'all'
-        ? state.legs
-        : state.legs.filter(l => l.phase === state.activePhase);
 
-      // Update phase button counts & styles
-      document.querySelectorAll('.phase-btn').forEach(btn => {
-        const p = btn.getAttribute('data-phase');
-        if (p === 'all') btn.textContent = `Tất cả (${state.legs.length})`;
-        if (p === state.activePhase) {
-          btn.className = 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer';
-        } else {
-          btn.className = 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 whitespace-nowrap cursor-pointer';
-        }
-      });
+      if (controlsBar) controlsBar.classList.toggle('hidden', state.legs.length === 0);
+      if (summaryStrip) summaryStrip.classList.toggle('hidden', state.legs.length === 0);
 
       if (state.legs.length === 0) {
         container.innerHTML = `
-          <div class="bento-card border border-stone-200/80 p-8 text-center space-y-4">
-            <div class="w-12 h-12 mx-auto rounded-2xl bg-[#ddf0e0] text-emerald-700 flex items-center justify-center">
-              <i data-lucide="file-json" class="w-6 h-6"></i>
+          <div class="bento-card border border-stone-200/80 p-8 sm:p-10 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-3xl bg-[#ddf0e0] text-emerald-700 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-7 h-7"></i>
             </div>
-            <div class="space-y-1 max-w-md mx-auto">
-              <h3 class="text-base font-bold text-stone-900">Chưa có lịch trình nào được nạp</h3>
-              <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">Tải file JSON lịch trình bạn đã lưu trên GitHub/điện thoại để nạp đầy đủ chặng đi, trạm sạc và checklist — hoặc tạo chặng mới ngay.</p>
+            <div class="space-y-1.5 max-w-md mx-auto">
+              <h3 class="text-lg font-extrabold text-stone-900">Chào mừng đến với Lịch trình</h3>
+              <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">Ứng dụng đang sẵn sàng. Hãy nạp file JSON lịch trình bạn đã lưu để hiển thị toàn bộ hành trình, trạm sạc và checklist — hoặc tạo chặng mới ngay.</p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              <button type="button" data-action="empty-import-json" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
+              <button type="button" data-action="empty-import-json" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
                 <i data-lucide="upload" class="w-4 h-4"></i>
                 <span>Nạp file JSON lịch trình</span>
               </button>
               <button type="button" data-action="empty-add-leg" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
                 <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Tạo chặng đầu tiên</span>
+                <span>Tạo chặng mới</span>
               </button>
             </div>
           </div>`;
         if (window.lucide) lucide.createIcons();
         return;
       }
+
+      // Dynamically render phase filter buttons from loaded legs
+      if (phaseBar) {
+        const phases = [];
+        state.legs.forEach(l => {
+          const p = (l.phase || '').trim();
+          if (p && !phases.includes(p)) phases.push(p);
+        });
+        if (state.activePhase !== 'all' && !phases.includes(state.activePhase)) {
+          state.activePhase = 'all';
+        }
+        const allItems = [{ key: 'all', label: `Tất cả (${state.legs.length})` }, ...phases.map(p => ({ key: p, label: p }))];
+        phaseBar.innerHTML = allItems.map(item => {
+          const active = item.key === state.activePhase;
+          const cls = active
+            ? 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer'
+            : 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 whitespace-nowrap cursor-pointer';
+          return `<button data-phase="${escapeHtml(item.key)}" type="button" class="${cls}">${escapeHtml(item.label)}</button>`;
+        }).join('');
+      }
+
+      const filtered = state.activePhase === 'all'
+        ? state.legs
+        : state.legs.filter(l => l.phase === state.activePhase);
       if (filtered.length === 0) {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">Chưa có chặng nào trong mục này.</div>`;
         return;
@@ -3294,7 +3134,30 @@
 
     function renderChecklist() {
       const container = document.getElementById('checklist-groups');
-      const groups = ['Xe điện VF 6 Plus', 'Bé 15 tháng tuổi', 'Gia đình & Quà Tết'];
+      const sel = document.getElementById('new-check-group');
+      const baseGroups = ['Xe điện', 'Hành lý & Gia đình', 'Giấy tờ & Khác'];
+      const dynamicGroups = [];
+      state.checklist.forEach(i => {
+        const g = (i.group || '').trim();
+        if (g && !dynamicGroups.includes(g)) dynamicGroups.push(g);
+      });
+      if (sel) {
+        const curVal = sel.value;
+        const opts = dynamicGroups.length > 0 ? [...new Set([...dynamicGroups, ...baseGroups])] : baseGroups;
+        sel.innerHTML = opts.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        if (opts.includes(curVal)) sel.value = curVal;
+      }
+
+      if (state.checklist.length === 0) {
+        container.innerHTML = `
+          <div class="bento-card border border-stone-200/80 p-8 text-center space-y-2">
+            <div class="text-sm font-bold text-stone-800">Chưa có mục checklist nào</div>
+            <p class="text-xs text-stone-500">Nạp file JSON lịch trình hoặc thêm đồ cần chuẩn bị ở khung phía trên.</p>
+          </div>`;
+        return;
+      }
+
+      const groups = dynamicGroups.length > 0 ? dynamicGroups : baseGroups;
       container.innerHTML = groups.map(group => {
         const items = state.checklist.filter(i => i.group === group);
         const done = items.filter(i => i.done).length;
@@ -3407,9 +3270,16 @@
       // Filter chips
       const chipsEl = document.getElementById('exp-filter-chips');
       const allActive = state.expenseFilter === 'all';
+      const extraCatObjs = [];
+      list.forEach(e => {
+        if (e.category && !EXPENSE_CATEGORIES.some(c => c.id === e.category) && !extraCatObjs.some(c => c.id === e.category)) {
+          extraCatObjs.push({ id: e.category, icon: 'zap', bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' });
+        }
+      });
+      const activeCatList = [...EXPENSE_CATEGORIES, ...extraCatObjs];
       chipsEl.innerHTML = [
         `<button type="button" data-exp-filter="all" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${allActive ? 'bg-stone-900 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-100'}">Tất cả (${list.length})</button>`,
-        ...EXPENSE_CATEGORIES.map(c => {
+        ...activeCatList.map(c => {
           const cnt = list.filter(e => e.category === c.id).length;
           const active = state.expenseFilter === c.id;
           return `<button type="button" data-exp-filter="${escapeHtmlExp(c.id)}" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${active ? 'bg-stone-900 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-100'}">${escapeHtmlExp(c.id)}${cnt > 0 ? ` (${cnt})` : ''}</button>`;
@@ -4101,11 +3971,11 @@
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
       });
 
-      document.querySelectorAll('.phase-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activePhase = btn.getAttribute('data-phase');
-          renderItinerary();
-        });
+      document.getElementById('phase-filter-bar')?.addEventListener('click', e => {
+        const btn = e.target.closest('.phase-btn');
+        if (!btn) return;
+        state.activePhase = btn.getAttribute('data-phase');
+        renderItinerary();
       });
 
       document.getElementById('itinerary-list').addEventListener('click', e => {
@@ -5192,7 +5062,7 @@ ${chg.mapUrl}`;
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.0</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.1</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -5211,7 +5081,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.2.0';
+    const APP_VERSION = '1.2.1';
 
     async function checkForAppUpdate(manual = false) {
       try {
