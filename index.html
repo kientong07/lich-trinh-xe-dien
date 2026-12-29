@@ -160,7 +160,7 @@
   <!-- Sticky Bento Pill Navigation -->
   <nav class="sticky top-0 z-30 bg-[#f6f4ef]/90 backdrop-blur-md border-b border-stone-200/70 py-2">
     <div class="max-w-6xl mx-auto px-3 sm:px-6">
-      <div class="bg-white rounded-2xl p-1 border border-stone-200/80 shadow-xs grid grid-cols-5 sm:inline-flex sm:items-center sm:gap-1">
+      <div class="bg-white rounded-2xl p-1 border border-stone-200/80 shadow-xs grid grid-cols-4 sm:inline-flex sm:items-center sm:gap-1">
         <button data-tab="itinerary" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer">
           <i data-lucide="map" class="w-4 h-4 shrink-0"></i>
           <span>Lộ trình</span>
@@ -168,10 +168,6 @@
         <button data-tab="chargers" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
           <i data-lucide="battery-charging" class="w-4 h-4 shrink-0"></i>
           <span>Trạm sạc<span class="hidden sm:inline"> VF 6 Plus</span></span>
-        </button>
-        <button data-tab="hotels" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
-          <i data-lucide="bed-double" class="w-4 h-4 shrink-0"></i>
-          <span>Khách sạn</span>
         </button>
         <button data-tab="expenses" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
           <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
@@ -324,18 +320,6 @@
       <div id="chargers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- TAB 3: HOTELS -->
-    <section id="tab-hotels" class="hidden space-y-5">
-      <div class="bg-[#fef4e4] border border-[#f5dfc0] rounded-3xl p-4 flex items-start gap-3">
-        <i data-lucide="coffee" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
-        <div class="text-xs sm:text-sm text-amber-950 space-y-1">
-          <p class="font-semibold">Tiêu chí lọc: Có buffet sáng, giá phải chăng (~ dưới 1,3 triệu/đêm ngày thường), dễ đậu ô tô VF 6 Plus và thân thiện cho bé 15 tháng.</p>
-          <p class="text-amber-800 text-xs">Bấm <strong>"Chọn cho chặng"</strong> ở khách sạn bạn ưng ý để app tự động điền tên nơi ở vào đúng chặng nghỉ đêm trên tab Lộ trình.</p>
-        </div>
-      </div>
-
-      <div id="hotels-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
 
     <!-- TAB: EXPENSES -->
     <section id="tab-expenses" class="hidden space-y-5">
@@ -964,11 +948,26 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div class="sm:col-span-2">
             <label for="chg-area" class="block text-xs font-semibold text-stone-700 mb-1">Khu vực *</label>
             <input id="chg-area" type="text" required placeholder="VD: Tuy Hòa, Phú Yên" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+            <div class="mt-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <span class="text-[10px] font-medium text-stone-400 shrink-0">Chọn nhanh:</span>
+              <button type="button" data-quick-area="TP.HCM" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">TP.HCM</button>
+              <button type="button" data-quick-area="Lương Sơn – Đại Ninh" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Lương Sơn</button>
+              <button type="button" data-quick-area="Ninh Hòa, Khánh Hòa" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Ninh Hòa</button>
+              <button type="button" data-quick-area="Tuy Hòa, Phú Yên" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Tuy Hòa</button>
+              <button type="button" data-quick-area="Quy Nhơn, Bình Định" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Quy Nhơn</button>
+              <button type="button" data-quick-area="TP. Quảng Ngãi" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Quảng Ngãi</button>
+              <button type="button" data-quick-area="Hội An, Quảng Nam" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Hội An</button>
+              <button type="button" data-quick-area="Đà Nẵng" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Đà Nẵng</button>
+              <button type="button" data-quick-area="TP. Huế" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Huế</button>
+              <button type="button" data-quick-area="Đồng Hới, Quảng Bình" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Đồng Hới</button>
+              <button type="button" data-quick-area="Hà Tĩnh" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Hà Tĩnh</button>
+              <button type="button" data-quick-area="Đô Lương, Nghệ An" class="chg-quick-area shrink-0 px-2 py-0.5 rounded-full bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[11px] font-medium text-stone-600 cursor-pointer">Đô Lương</button>
+            </div>
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label for="chg-when" class="block text-xs font-semibold text-stone-700 mb-1">Thời điểm / Chặng</label>
             <input id="chg-when" type="text" placeholder="VD: Sạc chiều Ngày 1 / Dự phòng" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
           </div>
@@ -1359,88 +1358,6 @@
       }
     ];
 
-    const HOTELS = [
-      {
-        id: 'h-sala',
-        city: 'Tuy Hòa, Phú Yên',
-        name: 'Sala Grand TuyHoa Hotel (4★)',
-        address: '09 Độc Lập, Tuy Hòa',
-        price: '~1,1 – 1,3 triệu/đêm',
-        perks: 'Buffet sáng (06:30–10:00), khu vui chơi trẻ em miễn phí, sát biển.',
-        targetLegIds: ['leg-1', 'leg-8'],
-        targetLabel: 'Đêm 29/01 & 11/02'
-      },
-      {
-        id: 'h-coralina',
-        city: 'Tuy Hòa, Phú Yên',
-        name: 'Coralina Hotel Phu Yen (3★)',
-        address: 'Trung tâm Tuy Hòa',
-        price: 'Giá mềm tiết kiệm',
-        perks: 'Có bữa sáng, đánh giá tốt (8,4/10), phù hợp nghỉ qua đêm gọn gàng.',
-        targetLegIds: ['leg-1', 'leg-8'],
-        targetLabel: 'Đêm 29/01 & 11/02'
-      },
-      {
-        id: 'h-bluesky',
-        city: 'Hội An',
-        name: 'Hoi An Blue Sky Boutique Hotel & Spa (4★)',
-        address: '8 Trần Quốc Toản, Hội An',
-        price: '~1,1 – 1,3 triệu/đêm',
-        perks: 'Buffet sáng, hồ bơi, ngoài lõi phố cổ nên đường rộng dễ đậu ô tô.',
-        targetLegIds: ['leg-2'],
-        targetLabel: 'Đêm 30/01'
-      },
-      {
-        id: 'h-odyssey',
-        city: 'Hội An',
-        name: 'Hoi An Odyssey Hotel',
-        address: '40 Lương Như Bích, Hội An',
-        price: 'Tầm trung hợp lý',
-        perks: 'Đánh giá cao, phòng yên tĩnh, dễ ra vào bằng xe hơi.',
-        targetLegIds: ['leg-2'],
-        targetLabel: 'Đêm 30/01'
-      },
-      {
-        id: 'h-baly',
-        city: 'TP. Huế',
-        name: 'Baly Hotel & Spa Hue (3★)',
-        address: '181 Bà Triệu, TP. Huế',
-        price: 'Giá phải chăng',
-        perks: 'Mặt đường lớn Bà Triệu dễ đậu xe, gần SVĐ Tự Do (trạm sạc lớn), ăn sáng món Huế.',
-        targetLegIds: ['leg-3'],
-        targetLabel: 'Đêm 31/01'
-      },
-      {
-        id: 'h-thanhlich',
-        city: 'TP. Huế',
-        name: 'Thanh Lich Hue Hotel (3★)',
-        address: '59 Võ Thị Sáu, TP. Huế',
-        price: 'Tầm trung',
-        perks: 'Điểm 9,1/10, phòng sạch sẽ. Lưu ý hỏi trước chỗ đậu ô tô cuối tuần.',
-        targetLegIds: ['leg-3'],
-        targetLabel: 'Đêm 31/01'
-      },
-      {
-        id: 'h-rubystar',
-        city: 'Đà Nẵng – Mỹ Khê',
-        name: 'Ruby Star Da Nang (4★)',
-        address: '138 Nguyễn Văn Thoại, Đà Nẵng',
-        price: '4★ giá rất mềm',
-        perks: 'Buffet sáng, chỗ đậu xe riêng miễn phí, cách biển Mỹ Khê 2 phút đi bộ.',
-        targetLegIds: ['leg-6', 'leg-7'],
-        targetLabel: 'Đêm 09/02 & 10/02'
-      },
-      {
-        id: 'h-delluna',
-        city: 'Đà Nẵng – Mỹ Khê',
-        name: 'Hotel Del Luna Boutique (4★)',
-        address: 'Khu biển Mỹ Khê, Đà Nẵng',
-        price: 'Tầm trung hợp lý',
-        perks: 'Buffet sáng view biển, chỗ đậu xe riêng miễn phí, gần trạm sạc Ngũ Hành Sơn.',
-        targetLegIds: ['leg-6', 'leg-7'],
-        targetLabel: 'Đêm 09/02 & 10/02'
-      }
-    ];
 
     const DEFAULT_CHECKLIST = [
       { id: 'c1', group: 'Xe điện VF 6 Plus', text: 'Kiểm tra áp suất lốp, lốp dự phòng/bơm mini & nước rửa kính', done: false },
@@ -2900,10 +2817,97 @@
       return { area: nearestOfflineArea(lat, lng), address: '' };
     }
 
+    function decodeHtmlEntities(str) {
+      if (!str) return '';
+      const txt = document.createElement('textarea');
+      txt.innerHTML = str;
+      return txt.value;
+    }
+
+    function extractCoordsFromText(text) {
+      if (!text) return null;
+      let normalized = String(text);
+      try { normalized = decodeURIComponent(normalized); } catch (e) {}
+      normalized = normalized.replace(/%2C/gi, ',').replace(/%20/gi, ' ');
+
+      const dMatch = normalized.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+      if (dMatch) return { lat: parseFloat(dMatch[1]), lng: parseFloat(dMatch[2]) };
+
+      const atMatch = normalized.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
+      if (atMatch) return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
+
+      const llMatch = normalized.match(/[?&](?:q|ll|query|destination|center)=(-?\d{1,2}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/i);
+      if (llMatch) return { lat: parseFloat(llMatch[1]), lng: parseFloat(llMatch[2]) };
+
+      const rawCoord = normalized.replace(/https?:\/\/[^\s]+/gi, '').match(/(-?\d{1,2}\.\d{3,})\s*[,\s]\s*(-?\d{1,3}\.\d{3,})/);
+      if (rawCoord) return { lat: parseFloat(rawCoord[1]), lng: parseFloat(rawCoord[2]) };
+
+      return null;
+    }
+
+    async function expandShortMapsUrl(shortUrl) {
+      const fetchWithTimeout = async (url, ms = 4200) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(t);
+          return res;
+        } catch (e) {
+          clearTimeout(t);
+          return null;
+        }
+      };
+
+      // Strategy 1: unshorten.me JSON endpoint (fast redirect follower)
+      try {
+        const res = await fetchWithTimeout(`https://unshorten.me/json/${encodeURIComponent(shortUrl)}`, 3500);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && data.success && data.resolved_url && data.resolved_url !== shortUrl) {
+            return { resolvedUrl: data.resolved_url, ogTitle: '', ogDesc: '' };
+          }
+        }
+      } catch (e) {}
+
+      // Strategy 2: allorigins JSON proxy (returns final URL + HTML metadata)
+      try {
+        const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(shortUrl)}`, 4500);
+        if (res && res.ok) {
+          const data = await res.json();
+          const finalUrl = (data && data.status && data.status.url) ? data.status.url : '';
+          const body = (data && typeof data.contents === 'string') ? data.contents : '';
+          let ogTitle = '';
+          let ogDesc = '';
+          const tMatch = body.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)
+            || body.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i);
+          if (tMatch) ogTitle = decodeHtmlEntities(tMatch[1]).replace(/\s*[-·|]\s*Google Maps$/i, '').trim();
+
+          const dMatch = body.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
+            || body.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:description["']/i);
+          if (dMatch) ogDesc = decodeHtmlEntities(dMatch[1]).trim();
+
+          const htmlCoords = extractCoordsFromText(finalUrl) || extractCoordsFromText(body);
+          if (finalUrl || ogTitle || ogDesc || htmlCoords) {
+            return { resolvedUrl: finalUrl, ogTitle, ogDesc, coords: htmlCoords };
+          }
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
     async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
       const statusEl = document.getElementById('chg-gmaps-status');
       const btn = document.getElementById('btn-parse-charger-gmaps');
       const raw = String(rawInput || '').trim();
+
+      const setBtnBusy = (busy, label = 'Phân tích & Điền') => {
+        if (!btn) return;
+        btn.disabled = busy;
+        const sp = btn.querySelector('span');
+        if (sp) sp.textContent = label;
+      };
 
       const setStatus = (msg, tone = 'info') => {
         if (!statusEl) return;
@@ -2926,38 +2930,9 @@
       let mapUrl = urlMatch ? urlMatch[0].replace(/[),.;]+$/, '') : '';
       const isShortLink = /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(mapUrl);
 
-      // Extract coordinates from URL or raw text
-      let lat = null;
-      let lng = null;
-      const dMatch = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
-      if (dMatch) {
-        lat = parseFloat(dMatch[1]);
-        lng = parseFloat(dMatch[2]);
-      }
-      if (lat === null) {
-        const atMatch = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-        if (atMatch) {
-          lat = parseFloat(atMatch[1]);
-          lng = parseFloat(atMatch[2]);
-        }
-      }
-      if (lat === null) {
-        const qMatch = raw.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/i);
-        if (qMatch) {
-          lat = parseFloat(qMatch[1]);
-          lng = parseFloat(qMatch[2]);
-        }
-      }
-      if (lat === null) {
-        const rawCoord = raw.replace(/https?:\/\/[^\s]+/gi, '').match(/(-?\d{1,2}\.\d{3,})\s*[,\s]\s*(-?\d{1,3}\.\d{3,})/);
-        if (rawCoord) {
-          lat = parseFloat(rawCoord[1]);
-          lng = parseFloat(rawCoord[2]);
-        }
-      }
-      if (lat !== null && lng !== null && !mapUrl) {
-        mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-      }
+      let coords = extractCoordsFromText(raw);
+      let lat = coords ? coords.lat : null;
+      let lng = coords ? coords.lng : null;
 
       // Extract non-URL text lines
       const nonUrlText = raw.replace(/https?:\/\/[^\s]+/gi, '').trim();
@@ -2965,27 +2940,6 @@
 
       let primaryName = String(titleHint || '').trim();
       let addressLine = '';
-
-      // Extract place name from /maps/place/<Name>/
-      if (mapUrl) {
-        const placeMatch = mapUrl.match(/\/maps\/place\/([^\/@?]+)/i);
-        if (placeMatch && placeMatch[1]) {
-          let decoded = placeMatch[1].replace(/\+/g, ' ');
-          try { decoded = decodeURIComponent(decoded); } catch (e) {}
-          decoded = decoded.trim();
-          if (decoded && !primaryName) primaryName = decoded;
-        }
-        const queryMatch = mapUrl.match(/[?&](?:q|query)=([^&]+)/i);
-        if (queryMatch && queryMatch[1]) {
-          let qDec = queryMatch[1].replace(/\+/g, ' ');
-          try { qDec = decodeURIComponent(qDec); } catch (e) {}
-          qDec = qDec.trim();
-          if (qDec && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qDec)) {
-            if (!addressLine) addressLine = qDec;
-            if (!primaryName) primaryName = qDec.split(',')[0].trim();
-          }
-        }
-      }
 
       if (lines.length >= 1) {
         const firstLine = lines[0];
@@ -3005,22 +2959,76 @@
         }
       }
 
+      // If it's a shortened maps.app.goo.gl link and we have no coordinates & no address, try expanding it!
+      let workingUrl = mapUrl;
+      let expandedMeta = null;
+      if (isShortLink && lat === null && !detectAreaFromText(addressLine || primaryName || nonUrlText)) {
+        setBtnBusy(true, 'Đang mở rộng link...');
+        setStatus('Đang tự động mở rộng link Google Maps rút gọn để tìm khu vực...', 'info');
+        expandedMeta = await expandShortMapsUrl(mapUrl);
+        if (expandedMeta) {
+          if (expandedMeta.resolvedUrl) workingUrl = expandedMeta.resolvedUrl;
+          if (expandedMeta.coords) {
+            lat = expandedMeta.coords.lat;
+            lng = expandedMeta.coords.lng;
+          } else if (expandedMeta.resolvedUrl) {
+            const c2 = extractCoordsFromText(expandedMeta.resolvedUrl);
+            if (c2) { lat = c2.lat; lng = c2.lng; }
+          }
+          if (expandedMeta.ogTitle) {
+            const parts = expandedMeta.ogTitle.split('·').map(s => s.trim()).filter(Boolean);
+            if (parts[0] && (!primaryName || /^vinfast charging station$/i.test(primaryName))) {
+              primaryName = parts[0];
+            }
+            if (parts.length > 1 && !addressLine) {
+              addressLine = parts.slice(1).join(', ');
+            }
+          }
+          if (expandedMeta.ogDesc && !addressLine && !/^(★|Find local businesses)/i.test(expandedMeta.ogDesc)) {
+            addressLine = expandedMeta.ogDesc;
+          }
+        }
+      }
+
+      // Extract place name / query from full URL (original or expanded)
+      if (workingUrl) {
+        const placeMatch = workingUrl.match(/\/maps\/place\/([^\/@?]+)/i);
+        if (placeMatch && placeMatch[1]) {
+          let decoded = placeMatch[1].replace(/\+/g, ' ');
+          try { decoded = decodeURIComponent(decoded); } catch (e) {}
+          decoded = decoded.trim();
+          if (decoded) {
+            if (!primaryName || /^vinfast charging station$/i.test(primaryName)) primaryName = decoded;
+            if (!addressLine && decoded.includes(',')) addressLine = decoded;
+          }
+        }
+        const queryMatch = workingUrl.match(/[?&](?:q|query)=([^&]+)/i);
+        if (queryMatch && queryMatch[1]) {
+          let qDec = queryMatch[1].replace(/\+/g, ' ');
+          try { qDec = decodeURIComponent(qDec); } catch (e) {}
+          qDec = qDec.trim();
+          if (qDec && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qDec)) {
+            if (!addressLine) addressLine = qDec;
+            if (!primaryName) primaryName = qDec.split(',')[0].trim();
+          }
+        }
+      }
+
+      if (lat !== null && lng !== null && !mapUrl) {
+        mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      }
+
       // 3-tier Area detection
       let area = detectAreaFromText(addressLine) || detectAreaFromText(primaryName) || detectAreaFromText(nonUrlText);
 
       if (!area && lat !== null && lng !== null) {
-        if (btn) {
-          btn.disabled = true;
-          btn.querySelector('span').textContent = 'Đang tra khu vực...';
-        }
+        setBtnBusy(true, 'Đang tra khu vực...');
         const geo = await reverseGeocodeArea(lat, lng);
         if (geo.area) area = geo.area;
         if (!addressLine && geo.address) addressLine = geo.address;
-        if (btn) {
-          btn.disabled = false;
-          btn.querySelector('span').textContent = 'Phân tích & Điền';
-        }
       }
+
+      setBtnBusy(false, 'Phân tích & Điền');
 
       // Populate form fields
       if (area) document.getElementById('chg-area').value = area;
@@ -3029,13 +3037,18 @@
       if (mapUrl) document.getElementById('chg-mapurl').value = mapUrl;
 
       const foundParts = [];
-      if (primaryName) foundParts.push(`tên trạm`);
+      if (primaryName) foundParts.push('tên trạm');
       if (area) foundParts.push(`khu vực (${area})`);
+      if (addressLine) foundParts.push('địa chỉ');
       if (lat !== null && lng !== null) foundParts.push(`tọa độ (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-      if (mapUrl) foundParts.push(`link Maps`);
+      if (mapUrl) foundParts.push('link Maps');
 
-      if (isShortLink && !primaryName && !area && lat === null) {
-        setStatus('Đã điền link Google Maps rút gọn. Vì link maps.app.goo.gl ẩn tọa độ khỏi trình duyệt, hãy nhập thêm Tên trạm & Khu vực (hoặc mở link trên Chrome ẩn danh rồi dán URL đầy đủ có @lat,lng).', 'warn');
+      if (!area && isShortLink) {
+        setStatus(`Đã điền ${foundParts.join(', ')}. Google Maps chỉ gửi link rút gọn không kèm địa chỉ nên không thể đọc khu vực tự động — bạn chạm 1 nút "Chọn nhanh" ngay dưới ô Khu vực nhé!`, 'warn');
+        document.getElementById('chg-area')?.focus();
+      } else if (!area && foundParts.length > 0) {
+        setStatus(`Đã điền ${foundParts.join(', ')}, nhưng chưa xác định được Khu vực. Bạn chọn nhanh ngay bên dưới nhé.`, 'warn');
+        document.getElementById('chg-area')?.focus();
       } else if (foundParts.length > 0) {
         setStatus(`✓ Đã tự điền: ${foundParts.join(', ')}. Bạn kiểm tra lại rồi bấm Lưu trạm sạc nhé.`, 'success');
       } else {
@@ -3167,40 +3180,6 @@
           </div>
         </div>
       `).join('');
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderHotels() {
-      const grid = document.getElementById('hotels-grid');
-      grid.innerHTML = HOTELS.map(h => {
-        const appliedCount = h.targetLegIds.filter(id => {
-          const leg = state.legs.find(l => l.id === id);
-          return leg && leg.hotel === h.name;
-        }).length;
-        const isApplied = appliedCount === h.targetLegIds.length && h.targetLegIds.length > 0;
-
-        return `
-          <div class="card-hover bento-card border ${isApplied ? 'border-emerald-400 ring-2 ring-emerald-500/15 bg-[#f4faf5]' : 'border-stone-200/80'} p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#fef4e4] border border-[#f5dfc0] text-amber-900 text-[11px] font-semibold">${escapeHtml(h.city)}</span>
-                <span class="text-xs font-semibold text-emerald-700">${escapeHtml(h.price)}</span>
-              </div>
-              <h3 class="text-sm sm:text-base font-bold text-stone-900">${escapeHtml(h.name)}</h3>
-              <p class="text-xs text-stone-500 flex items-center gap-1">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-stone-400"></i>
-                ${escapeHtml(h.address)} · <span class="text-stone-600 font-medium">${escapeHtml(h.targetLabel)}</span>
-              </p>
-              <p class="text-xs text-stone-600 leading-relaxed pt-1">${escapeHtml(h.perks)}</p>
-            </div>
-            <button data-action="apply-hotel" data-hotel-id="${escapeHtml(h.id)}" type="button" class="inline-flex items-center justify-center gap-1.5 w-full px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition cursor-pointer ${isApplied ? 'bg-emerald-600 text-white' : 'bg-[#f4f3ef] hover:bg-stone-900 hover:text-white text-stone-800'}">
-              <i data-lucide="${isApplied ? 'check' : 'calendar-plus'}" class="w-3.5 h-3.5"></i>
-              ${isApplied ? 'Đã chọn cho chặng này' : `Chọn cho ${escapeHtml(h.targetLabel)}`}
-            </button>
-          </div>
-        `;
-      }).join('');
 
       if (window.lucide) lucide.createIcons();
     }
@@ -3406,7 +3385,7 @@
 
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['itinerary', 'chargers', 'hotels', 'expenses', 'checklist'].forEach(t => {
+      ['itinerary', 'chargers', 'expenses', 'checklist'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (t === tabName) sec.classList.remove('hidden');
         else sec.classList.add('hidden');
@@ -4110,7 +4089,6 @@
         closeLegModal();
         renderKPIs();
         renderItinerary();
-        renderHotels();
       });
 
       document.getElementById('btn-delete-leg').addEventListener('click', () => {
@@ -4121,7 +4099,6 @@
         closeLegModal();
         renderKPIs();
         renderItinerary();
-        renderHotels();
         showToast('Đã xóa chặng khỏi lịch trình');
       });
 
@@ -4156,6 +4133,16 @@
       document.getElementById('btn-parse-charger-gmaps')?.addEventListener('click', () => {
         const raw = document.getElementById('chg-gmaps-raw')?.value || '';
         parseAndFillChargerFromMaps(raw);
+      });
+
+      document.querySelectorAll('.chg-quick-area').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const areaInput = document.getElementById('chg-area');
+          if (areaInput) {
+            areaInput.value = btn.getAttribute('data-quick-area') || '';
+            areaInput.focus();
+          }
+        });
       });
 
       document.getElementById('btn-clear-charger-gmaps')?.addEventListener('click', () => {
@@ -4220,24 +4207,6 @@
         }
       });
 
-      document.getElementById('hotels-grid').addEventListener('click', e => {
-        const btn = e.target.closest('[data-action="apply-hotel"]');
-        if (!btn) return;
-        const hotel = HOTELS.find(h => h.id === btn.getAttribute('data-hotel-id'));
-        if (!hotel) return;
-        let updated = 0;
-        hotel.targetLegIds.forEach(legId => {
-          const leg = state.legs.find(l => l.id === legId);
-          if (leg) {
-            leg.hotel = hotel.name;
-            updated++;
-          }
-        });
-        saveState();
-        renderItinerary();
-        renderHotels();
-        showToast(`Đã chọn "${hotel.name}" cho ${updated} chặng`);
-      });
 
       document.getElementById('checklist-groups').addEventListener('change', e => {
         const box = e.target.closest('[data-action="toggle-check"]');
@@ -4440,7 +4409,6 @@
             renderTripMeta();
             renderKPIs();
             renderItinerary();
-            renderHotels();
             renderExpenses();
             renderChecklist();
             showToast('Đã nhập dữ liệu lịch trình thành công');
@@ -4479,7 +4447,6 @@
         renderKPIs();
         renderItinerary();
         renderEstimator();
-        renderHotels();
         renderExpenses();
         renderChecklist();
         showToast('Đã đặt lại dữ liệu gốc');
@@ -4575,7 +4542,6 @@
     renderItinerary();
     renderEstimator();
     renderChargers();
-    renderHotels();
     renderExpenses();
     renderChecklist();
     handleIncomingShareTarget();
@@ -4586,7 +4552,7 @@
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.2</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.3</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -4605,7 +4571,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.1.2';
+    const APP_VERSION = '1.1.3';
 
     async function checkForAppUpdate(manual = false) {
       try {

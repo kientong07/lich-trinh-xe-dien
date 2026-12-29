@@ -1,5 +1,5 @@
 {
-  "version": "1.1.2",
+  "version": "1.1.3",
   "updated": "2026-12-29",
-  "notes": "Thêm/sửa/xóa trạm sạc độc lập (kèm Hoàn tác), tự lấy thông tin từ Google Maps, hỗ trợ chia sẻ thẳng từ Google Maps (Web Share Target), sửa lỗi nút X popup tầm chạy và đổi tiêu đề sang Ước tính nhanh tầm chạy của xe."
+  "notes": "Xóa tab Khách sạn (gọn còn 4 tab), tự mở rộng link rút gọn Google Maps (maps.app.goo.gl) để lấy khu vực/địa chỉ, thêm dãy nút Chọn nhanh khu vực 1 chạm và cảnh báo rõ khi link thiếu địa chỉ."
 }
