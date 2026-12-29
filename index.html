@@ -2737,24 +2737,41 @@
     ];
 
     function cleanAdminPart(part) {
-      return String(part || '')
+      let s = String(part || '')
         .replace(/\b[2-9CFGHJMPQRVWX]{4}\+[2-9CFGHJMPQRVWX]{2,4}\b/gi, '')
         .replace(/\b\d{5,6}\b/g, '')
-        .replace(/^(tỉnh|thành phố|tp\.?|thị xã|tx\.?|huyện|quận|q\.?|phường|p\.?|xã)\s+/i, '')
         .trim();
+      // Keep "Quận 7", "Phường 12", etc. intact when followed by a number
+      if (!/^(quận|q\.?|phường|p\.?)\s+\d+/i.test(s)) {
+        s = s.replace(/^(tỉnh|thành phố|tp\.?|thị xã|tx\.?|huyện|quận|q\.?|phường|p\.?|xã)\s+/i, '');
+      }
+      return s.trim();
+    }
+
+    function formatProvinceLabel(part) {
+      const cleaned = cleanAdminPart(part);
+      const norm = normalizeVN(cleaned);
+      if (/^(ho chi minh|ho chi minh city|tphcm|tp hcm|tp\.hcm|hcm|sai gon)$/.test(norm)) {
+        return 'TP.HCM';
+      }
+      return cleaned;
+    }
+
+    function isLikelyStreetPart(part) {
+      const s = String(part || '').trim();
+      if (!s) return true;
+      if (/^\d+[a-zA-Z]?(\/\d+)*\s+/.test(s)) return true;
+      const n = normalizeVN(s);
+      if (/^(duong|ngo|hem|so|ql|quoc lo|dt|tinh lo|ct|cao toc|tram sac|vinfast)\b/.test(n)) return true;
+      return false;
     }
 
     function detectAreaFromText(text) {
-      const norm = normalizeVN(text);
-      if (!norm) return '';
-      for (const p of VN_CORRIDOR_PLACES) {
-        for (const k of p.keys) {
-          const re = new RegExp(`(?:^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^a-z0-9])`);
-          if (re.test(norm)) return p.label;
-        }
-      }
-      // Fallback: parse comma-separated address segments
-      const parts = String(text || '')
+      const rawText = String(text || '').trim();
+      if (!rawText) return '';
+
+      // Priority 1: Preserve detailed 2-level area from comma-separated address (e.g. "Bình Hưng, TP.HCM")
+      const parts = rawText
         .split(',')
         .map(s => s.trim())
         .filter(s => {
@@ -2765,13 +2782,26 @@
           if (/^[2-9CFGHJMPQRVWX]{4}\+[2-9CFGHJMPQRVWX]{2,4}$/i.test(s)) return false;
           return true;
         });
+
       if (parts.length >= 2) {
-        const p2 = cleanAdminPart(parts[parts.length - 2]);
-        const p1 = cleanAdminPart(parts[parts.length - 1]);
-        if (p2 && p1 && normalizeVN(p2) !== normalizeVN(p1) && !/^\d/.test(p2)) {
+        const p1 = formatProvinceLabel(parts[parts.length - 1]);
+        const p2Raw = parts[parts.length - 2];
+        const p2 = cleanAdminPart(p2Raw);
+        if (p1 && p2 && !isLikelyStreetPart(p2Raw) && normalizeVN(p2) !== normalizeVN(p1)) {
           return `${p2}, ${p1}`;
         }
-        return p1 || p2;
+        if (p1 && !isLikelyStreetPart(parts[parts.length - 1])) {
+          return p1;
+        }
+      }
+
+      // Priority 2: Fallback keyword matching against corridor dictionary (when no comma-separated address)
+      const norm = normalizeVN(rawText);
+      for (const p of VN_CORRIDOR_PLACES) {
+        for (const k of p.keys) {
+          const re = new RegExp(`(?:^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^a-z0-9])`);
+          if (re.test(norm)) return p.label;
+        }
       }
       return '';
     }
@@ -2799,16 +2829,16 @@
         if (res.ok) {
           const data = await res.json();
           const a = data.address || {};
-          const district = cleanAdminPart(a.city || a.town || a.county || a.city_district || a.suburb || '');
-          const stateName = cleanAdminPart(a.state || a.province || '');
-          const combined = [district, stateName].filter(Boolean).join(', ');
-          const matched = detectAreaFromText(combined || data.display_name || '');
-          if (matched) return { area: matched, address: data.display_name || '' };
-          if (district && stateName && normalizeVN(district) !== normalizeVN(stateName)) {
-            return { area: `${district}, ${stateName}`, address: data.display_name || '' };
+          const province = formatProvinceLabel(a.state || a.city || a.province || '');
+          const localCandidates = [a.suburb, a.village, a.town, a.city_district, a.county, a.city, a.quarter]
+            .map(cleanAdminPart)
+            .filter(v => v && normalizeVN(v) !== normalizeVN(province));
+          const local = localCandidates[0] || '';
+          if (local && province && normalizeVN(local) !== normalizeVN(province)) {
+            return { area: `${local}, ${province}`, address: data.display_name || '' };
           }
-          if (stateName || district) {
-            return { area: stateName || district, address: data.display_name || '' };
+          if (province || local) {
+            return { area: province || local, address: data.display_name || '' };
           }
         }
       } catch (e) {
@@ -2824,16 +2854,89 @@
       return txt.value;
     }
 
+    function safeDecodeURIPart(str, isUrlSegment = true) {
+      if (!str) return '';
+      let s = String(str);
+      const PLUS_TOKEN = '__KEEP_PLUS__';
+      // Protect Plus Codes (787W+66X), highway markers (Km41+100), and brand '+' (Vincom+, Charge+)
+      const protectPlus = text => text
+        .replace(/\b([2-9CFGHJMPQRVWX]{4})\+([2-9CFGHJMPQRVWX]{2,4})\b/gi, `$1${PLUS_TOKEN}$2`)
+        .replace(/\b(km\s*\d+)\+(\d+)\b/gi, `$1${PLUS_TOKEN}$2`)
+        .replace(/\b(vincom|charge)\+(?=\s|,|$)/gi, `$1${PLUS_TOKEN}`);
+
+      for (let i = 0; i < 4; i++) {
+        const prev = s;
+        s = protectPlus(s);
+        if (isUrlSegment) s = s.replace(/\+/g, ' ');
+        try {
+          s = decodeURIComponent(s);
+        } catch (e) {
+          s = s.replace(/(?:%[0-9A-Fa-f]{2})+/g, m => {
+            try { return decodeURIComponent(m); } catch (err) { return m; }
+          });
+        }
+        if (s === prev) break;
+      }
+      s = decodeHtmlEntities(s);
+      if (isUrlSegment) {
+        s = protectPlus(s).replace(/\+/g, ' ');
+      }
+      return s
+        .replace(new RegExp(PLUS_TOKEN, 'g'), '+')
+        .replace(/\s*,\s*/g, ', ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function unwrapRedirectUrl(url) {
+      if (!url) return '';
+      let current = String(url).trim();
+      for (let i = 0; i < 3; i++) {
+        const m = current.match(/[?&](?:continue|url|u|q)=(https?(?:%3A|:)[^&]+)/i);
+        if (m && m[1]) {
+          let inner = m[1];
+          try { inner = decodeURIComponent(inner); } catch (e) {}
+          if (/^https?:\/\/(?:www\.|maps\.)?google\./i.test(inner) && inner !== current) {
+            current = inner;
+            continue;
+          }
+        }
+        break;
+      }
+      return current;
+    }
+
+    function splitNameAndAddress(decodedText) {
+      const clean = safeDecodeURIPart(decodedText);
+      if (!clean) return { name: '', address: '' };
+      if (!clean.includes(',')) return { name: clean, address: '' };
+
+      const parts = clean.split(',').map(p => p.trim()).filter(Boolean);
+      if (parts.length <= 1) return { name: clean, address: '' };
+
+      const first = parts[0];
+      const rest = parts.slice(1).join(', ');
+      const normFirst = normalizeVN(first);
+
+      // If first segment is a generic brand name like "VinFast" or "Trạm sạc VinFast",
+      // append the street/landmark from parts[1] so users can tell stations apart
+      if (/^(vinfast|tram sac vinfast|vinfast charging station)$/.test(normFirst) && parts[1]) {
+        const streetPart = parts[1].replace(/\b[2-9CFGHJMPQRVWX]{4}\+[2-9CFGHJMPQRVWX]{2,4}\b/gi, '').trim();
+        const niceName = streetPart ? `Trạm sạc VinFast – ${streetPart}` : 'Trạm sạc VinFast';
+        return { name: niceName, address: rest };
+      }
+
+      return { name: first, address: rest };
+    }
+
     function extractCoordsFromText(text) {
       if (!text) return null;
-      let normalized = String(text);
-      try { normalized = decodeURIComponent(normalized); } catch (e) {}
-      normalized = normalized.replace(/%2C/gi, ',').replace(/%20/gi, ' ');
+      const normalized = safeDecodeURIPart(text);
 
       const dMatch = normalized.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
       if (dMatch) return { lat: parseFloat(dMatch[1]), lng: parseFloat(dMatch[2]) };
 
-      const atMatch = normalized.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
+      const atMatch = normalized.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);
       if (atMatch) return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
 
       const llMatch = normalized.match(/[?&](?:q|ll|query|destination|center)=(-?\d{1,2}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/i);
@@ -2865,7 +2968,7 @@
         if (res && res.ok) {
           const data = await res.json();
           if (data && data.success && data.resolved_url && data.resolved_url !== shortUrl) {
-            return { resolvedUrl: data.resolved_url, ogTitle: '', ogDesc: '' };
+            return { resolvedUrl: unwrapRedirectUrl(data.resolved_url), ogTitle: '', ogDesc: '' };
           }
         }
       } catch (e) {}
@@ -2875,17 +2978,17 @@
         const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(shortUrl)}`, 4500);
         if (res && res.ok) {
           const data = await res.json();
-          const finalUrl = (data && data.status && data.status.url) ? data.status.url : '';
+          const finalUrl = unwrapRedirectUrl((data && data.status && data.status.url) ? data.status.url : '');
           const body = (data && typeof data.contents === 'string') ? data.contents : '';
           let ogTitle = '';
           let ogDesc = '';
           const tMatch = body.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)
             || body.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i);
-          if (tMatch) ogTitle = decodeHtmlEntities(tMatch[1]).replace(/\s*[-·|]\s*Google Maps$/i, '').trim();
+          if (tMatch) ogTitle = safeDecodeURIPart(tMatch[1]).replace(/\s*[-·|]\s*Google Maps$/i, '').trim();
 
           const dMatch = body.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
             || body.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:description["']/i);
-          if (dMatch) ogDesc = decodeHtmlEntities(dMatch[1]).trim();
+          if (dMatch) ogDesc = safeDecodeURIPart(dMatch[1]).trim();
 
           const htmlCoords = extractCoordsFromText(finalUrl) || extractCoordsFromText(body);
           if (finalUrl || ogTitle || ogDesc || htmlCoords) {
@@ -2938,78 +3041,77 @@
       const nonUrlText = raw.replace(/https?:\/\/[^\s]+/gi, '').trim();
       const lines = nonUrlText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-      let primaryName = String(titleHint || '').trim();
+      let primaryName = safeDecodeURIPart(titleHint || '', false);
       let addressLine = '';
 
       if (lines.length >= 1) {
         const firstLine = lines[0];
         const isJustCoords = /^-?\d{1,2}\.\d+\s*[,\s]\s*-?\d{1,3}\.\d+$/.test(firstLine);
         if (!isJustCoords) {
-          if (!primaryName) {
-            primaryName = lines.length >= 2 ? firstLine : firstLine.split(',')[0].trim();
-          }
           if (lines.length >= 2) {
-            const rest = lines.slice(1).join(', ');
-            if (normalizeVN(rest) !== normalizeVN(primaryName)) {
-              addressLine = rest;
-            }
-          } else if (firstLine.includes(',')) {
-            addressLine = firstLine;
+            if (!primaryName) primaryName = safeDecodeURIPart(firstLine, false);
+            const rest = safeDecodeURIPart(lines.slice(1).join(', '), false);
+            if (normalizeVN(rest) !== normalizeVN(primaryName)) addressLine = rest;
+          } else {
+            const split = splitNameAndAddress(firstLine);
+            if (!primaryName) primaryName = split.name;
+            if (split.address) addressLine = split.address;
           }
         }
       }
 
-      // If it's a shortened maps.app.goo.gl link and we have no coordinates & no address, try expanding it!
-      let workingUrl = mapUrl;
-      let expandedMeta = null;
+      const isGenericName = n => !n || /^(vinfast|tram sac vinfast|vinfast charging station)$/i.test(normalizeVN(n));
+
+      // Expand shortened maps.app.goo.gl link if coordinates or address/area are missing
+      let workingUrl = unwrapRedirectUrl(mapUrl);
       if (isShortLink && lat === null && !detectAreaFromText(addressLine || primaryName || nonUrlText)) {
         setBtnBusy(true, 'Đang mở rộng link...');
         setStatus('Đang tự động mở rộng link Google Maps rút gọn để tìm khu vực...', 'info');
-        expandedMeta = await expandShortMapsUrl(mapUrl);
+        const expandedMeta = await expandShortMapsUrl(mapUrl);
         if (expandedMeta) {
-          if (expandedMeta.resolvedUrl) workingUrl = expandedMeta.resolvedUrl;
+          if (expandedMeta.resolvedUrl) workingUrl = unwrapRedirectUrl(expandedMeta.resolvedUrl);
           if (expandedMeta.coords) {
             lat = expandedMeta.coords.lat;
             lng = expandedMeta.coords.lng;
-          } else if (expandedMeta.resolvedUrl) {
-            const c2 = extractCoordsFromText(expandedMeta.resolvedUrl);
+          } else if (workingUrl) {
+            const c2 = extractCoordsFromText(workingUrl);
             if (c2) { lat = c2.lat; lng = c2.lng; }
           }
           if (expandedMeta.ogTitle) {
             const parts = expandedMeta.ogTitle.split('·').map(s => s.trim()).filter(Boolean);
-            if (parts[0] && (!primaryName || /^vinfast charging station$/i.test(primaryName))) {
-              primaryName = parts[0];
+            if (parts[0] && isGenericName(primaryName)) {
+              const splitOg = splitNameAndAddress(parts[0]);
+              primaryName = splitOg.name || parts[0];
+              if (splitOg.address && !addressLine) addressLine = splitOg.address;
             }
             if (parts.length > 1 && !addressLine) {
-              addressLine = parts.slice(1).join(', ');
+              addressLine = safeDecodeURIPart(parts.slice(1).join(', '));
             }
           }
           if (expandedMeta.ogDesc && !addressLine && !/^(★|Find local businesses)/i.test(expandedMeta.ogDesc)) {
-            addressLine = expandedMeta.ogDesc;
+            addressLine = safeDecodeURIPart(expandedMeta.ogDesc);
           }
         }
       }
 
-      // Extract place name / query from full URL (original or expanded)
+      // Extract place name / address from full URL (original or expanded)
       if (workingUrl) {
-        const placeMatch = workingUrl.match(/\/maps\/place\/([^\/@?]+)/i);
+        const placeMatch = workingUrl.match(/\/maps\/(?:place|search)\/([^\/@?]+)/i);
         if (placeMatch && placeMatch[1]) {
-          let decoded = placeMatch[1].replace(/\+/g, ' ');
-          try { decoded = decodeURIComponent(decoded); } catch (e) {}
-          decoded = decoded.trim();
-          if (decoded) {
-            if (!primaryName || /^vinfast charging station$/i.test(primaryName)) primaryName = decoded;
-            if (!addressLine && decoded.includes(',')) addressLine = decoded;
+          const decodedPlace = safeDecodeURIPart(placeMatch[1]);
+          if (decodedPlace && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(decodedPlace)) {
+            const split = splitNameAndAddress(decodedPlace);
+            if (isGenericName(primaryName) && split.name) primaryName = split.name;
+            if (!addressLine && split.address) addressLine = split.address;
           }
         }
         const queryMatch = workingUrl.match(/[?&](?:q|query)=([^&]+)/i);
         if (queryMatch && queryMatch[1]) {
-          let qDec = queryMatch[1].replace(/\+/g, ' ');
-          try { qDec = decodeURIComponent(qDec); } catch (e) {}
-          qDec = qDec.trim();
-          if (qDec && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qDec)) {
-            if (!addressLine) addressLine = qDec;
-            if (!primaryName) primaryName = qDec.split(',')[0].trim();
+          const qDec = safeDecodeURIPart(queryMatch[1]);
+          if (qDec && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qDec) && !/^https?:/i.test(qDec)) {
+            const split = splitNameAndAddress(qDec);
+            if (isGenericName(primaryName) && split.name) primaryName = split.name;
+            if (!addressLine && split.address) addressLine = split.address;
           }
         }
       }
@@ -3018,22 +3120,22 @@
         mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
       }
 
-      // 3-tier Area detection
+      // 3-tier Area detection on fully decoded text
       let area = detectAreaFromText(addressLine) || detectAreaFromText(primaryName) || detectAreaFromText(nonUrlText);
 
       if (!area && lat !== null && lng !== null) {
         setBtnBusy(true, 'Đang tra khu vực...');
         const geo = await reverseGeocodeArea(lat, lng);
         if (geo.area) area = geo.area;
-        if (!addressLine && geo.address) addressLine = geo.address;
+        if (!addressLine && geo.address) addressLine = safeDecodeURIPart(geo.address);
       }
 
       setBtnBusy(false, 'Phân tích & Điền');
 
-      // Populate form fields
-      if (area) document.getElementById('chg-area').value = area;
-      if (primaryName) document.getElementById('chg-primary').value = primaryName;
-      if (addressLine) document.getElementById('chg-detail').value = addressLine;
+      // Populate form fields cleanly
+      if (area) document.getElementById('chg-area').value = safeDecodeURIPart(area, false);
+      if (primaryName) document.getElementById('chg-primary').value = safeDecodeURIPart(primaryName, false);
+      if (addressLine) document.getElementById('chg-detail').value = safeDecodeURIPart(addressLine, false);
       if (mapUrl) document.getElementById('chg-mapurl').value = mapUrl;
 
       const foundParts = [];
@@ -4552,7 +4654,7 @@
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.3</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.6</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -4571,7 +4673,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.1.3';
+    const APP_VERSION = '1.1.6';
 
     async function checkForAppUpdate(manual = false) {
       try {

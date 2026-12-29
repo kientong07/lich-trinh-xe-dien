@@ -1,4 +1,4 @@
-const APP_VERSION = '1.1.3';
+const APP_VERSION = '1.1.6';
 const CACHE_NAME = `tet-roadtrip-v${APP_VERSION}`;
 const CORE_ASSETS = [
   './',

@@ -1,5 +1,5 @@
 {
-  "version": "1.1.3",
+  "version": "1.1.6",
   "updated": "2026-12-29",
-  "notes": "Xóa tab Khách sạn (gọn còn 4 tab), tự mở rộng link rút gọn Google Maps (maps.app.goo.gl) để lấy khu vực/địa chỉ, thêm dãy nút Chọn nhanh khu vực 1 chạm và cảnh báo rõ khi link thiếu địa chỉ."
+  "notes": "Vá thêm 2 lỗi biên khi tách địa chỉ: giữ nguyên Quận/Phường có số (VD: Quận 7, TP.HCM) và bảo toàn dấu + trong Plus Code (787W+66X), Km41+100, Vincom+."
 }
