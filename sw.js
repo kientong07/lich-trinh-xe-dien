@@ -1,4 +1,4 @@
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 const CACHE_NAME = `tet-roadtrip-v${APP_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -43,16 +43,17 @@ self.addEventListener('fetch', (event) => {
 
   // Always network-first for version.json & HTML pages so updates show quickly
   if (url.pathname.endsWith('version.json') || event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
+    const isShareTargetNav = url.searchParams.has('share_title') || url.searchParams.has('share_text') || url.searchParams.has('share_url');
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && !isShareTargetNav) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return res;
         })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+        .catch(() => caches.match(isShareTargetNav ? './index.html' : event.request).then((cached) => cached || caches.match('./index.html')))
     );
     return;
   }

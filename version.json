@@ -1,5 +1,5 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "updated": "2026-12-29",
-  "notes": "Sửa lỗi nút X và các nút trong popup chỉnh sửa tầm chạy (tab Trạm sạc), sửa lấy hiệu suất thực tế và đổi tiêu đề sang Ước tính nhanh tầm chạy của xe."
+  "notes": "Thêm/sửa/xóa trạm sạc độc lập (kèm Hoàn tác), tự lấy thông tin từ Google Maps, hỗ trợ chia sẻ thẳng từ Google Maps (Web Share Target), sửa lỗi nút X popup tầm chạy và đổi tiêu đề sang Ước tính nhanh tầm chạy của xe."
 }

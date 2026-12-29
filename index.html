@@ -291,12 +291,33 @@
         </div>
       </div>
 
-      <!-- Search Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 class="text-base font-bold text-stone-900">Danh sách khu vực trạm sạc VinFast dọc tuyến</h2>
-        <div class="relative w-full sm:w-72">
-          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="charger-search" type="text" placeholder="Tìm khu vực, tên trạm..." class="w-full pl-9 pr-3 py-2 text-sm rounded-2xl border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+      <!-- Search & Actions Bar -->
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-stone-900">Danh sách khu vực trạm sạc VinFast dọc tuyến</h2>
+            <span id="chargers-count-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-stone-200/80 text-[11px] font-semibold text-stone-600 tabular-nums">12 trạm</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-open-add-charger" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Thêm trạm sạc</span>
+            </button>
+            <button id="btn-reset-chargers" type="button" title="Khôi phục danh sách trạm sạc mặc định" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-600 text-xs font-medium transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Mặc định</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="relative w-full sm:w-80">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="charger-search" type="text" placeholder="Tìm khu vực, tên trạm, địa chỉ..." class="w-full pl-9 pr-3 py-2 text-sm rounded-2xl border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+          </div>
+          <p class="text-[11px] text-stone-500 inline-flex items-center gap-1.5">
+            <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+            <span>Lưu độc lập (không đồng bộ tab Lộ trình) · Hỗ trợ chia sẻ thẳng từ Google Maps</span>
+          </p>
         </div>
       </div>
 
@@ -901,10 +922,96 @@
     </div>
   </div>
 
+  <!-- Add / Edit Charging Station Modal -->
+  <div id="charger-modal" class="hidden fixed inset-0 z-[85] modal-backdrop flex items-center justify-center p-2.5 pb-16 sm:p-4">
+    <div class="w-full max-w-lg max-h-[86dvh] overflow-y-auto rounded-3xl bg-white border border-stone-200 shadow-2xl">
+      <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-white/95 backdrop-blur border-b border-stone-100 rounded-t-3xl">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-2xl bg-[#ddf0e0] text-emerald-700 inline-flex items-center justify-center shrink-0">
+            <i data-lucide="battery-charging" class="w-4 h-4"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 id="charger-modal-title" class="text-base font-bold text-stone-900 truncate">Thêm trạm sạc mới</h3>
+            <p class="text-[11px] text-stone-500">Lưu độc lập trong tab Trạm sạc</p>
+          </div>
+        </div>
+        <button id="close-charger-modal-btn" type="button" aria-label="Đóng" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="charger-form" class="p-5 space-y-4">
+        <input id="chg-edit-id" type="hidden" value="" />
+
+        <!-- Google Maps Auto-Fill Box -->
+        <div class="rounded-2xl bg-[#f4f3ef] border border-stone-200/80 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="chg-gmaps-raw" class="text-xs font-bold text-stone-800 inline-flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
+              Tự điền nhanh từ Google Maps
+            </label>
+            <span class="text-[10px] font-medium text-stone-500">Share App / Link Web / Tọa độ</span>
+          </div>
+          <textarea id="chg-gmaps-raw" rows="2" placeholder="Dán nội dung chia sẻ từ Google Maps, URL đầy đủ có @lat,lng hoặc tọa độ (VD: 13.0875, 109.3084)..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-parse-charger-gmaps" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>Phân tích &amp; Điền</span>
+            </button>
+            <button id="btn-clear-charger-gmaps" type="button" class="text-[11px] font-medium text-stone-500 hover:text-stone-800 cursor-pointer">Xóa ô dán</button>
+          </div>
+          <p id="chg-gmaps-status" class="hidden text-[11px] leading-relaxed rounded-xl px-2.5 py-1.5"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="chg-area" class="block text-xs font-semibold text-stone-700 mb-1">Khu vực *</label>
+            <input id="chg-area" type="text" required placeholder="VD: Tuy Hòa, Phú Yên" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="chg-when" class="block text-xs font-semibold text-stone-700 mb-1">Thời điểm / Chặng</label>
+            <input id="chg-when" type="text" placeholder="VD: Sạc chiều Ngày 1 / Dự phòng" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="chg-primary" class="block text-xs font-semibold text-stone-700 mb-1">Tên trạm sạc chính *</label>
+          <input id="chg-primary" type="text" required placeholder="VD: Trạm sạc VinFast Vincom Plaza Quảng Ngãi" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="chg-detail" class="block text-xs font-semibold text-stone-700 mb-1">Địa chỉ / Công suất trụ</label>
+          <input id="chg-detail" type="text" placeholder="VD: 26 Lê Thánh Tôn · 1 cổng 250kW, 24/7" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="chg-backup" class="block text-xs font-semibold text-stone-700 mb-1">Trạm dự phòng gần đó</label>
+          <input id="chg-backup" type="text" placeholder="VD: Trạm VinFast Đ. Phạm Quang Ảnh" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="chg-mapurl" class="block text-xs font-semibold text-stone-700 mb-1">Link Google Maps</label>
+          <input id="chg-mapurl" type="url" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="chg-note" class="block text-xs font-semibold text-stone-700 mb-1">Ghi chú thêm</label>
+          <textarea id="chg-note" rows="2" placeholder="VD: Có mái che, WC sạch, quán ăn gần trạm..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-stone-100 flex items-center justify-end gap-2">
+          <button id="cancel-charger-modal-btn" type="button" class="px-4 py-2 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-50 cursor-pointer">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs cursor-pointer">Lưu trạm sạc</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-16 sm:top-auto sm:bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-stone-900 text-white border border-stone-700 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-    <span id="toast-text">Đã cập nhật</span>
+  <div id="toast" class="fixed top-16 sm:top-auto sm:bottom-5 left-1/2 -translate-x-1/2 z-[95] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-stone-900 text-white border border-stone-700 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2.5">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-text" class="truncate">Đã cập nhật</span>
+    <button id="toast-undo-btn" type="button" class="hidden shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer">Hoàn tác</button>
   </div>
 
   <script>
@@ -1551,18 +1658,47 @@
     }
 
     let toastTimer = null;
-    function showToast(msg) {
+    let toastUndoHandler = null;
+    function showToast(msg, options = {}) {
       const el = document.getElementById('toast');
       const txt = document.getElementById('toast-text');
+      const undoBtn = document.getElementById('toast-undo-btn');
       txt.textContent = msg;
+      if (undoBtn) {
+        if (typeof options.onUndo === 'function') {
+          toastUndoHandler = options.onUndo;
+          undoBtn.textContent = options.undoLabel || 'Hoàn tác';
+          undoBtn.classList.remove('hidden');
+          el.classList.add('pointer-events-auto');
+        } else {
+          toastUndoHandler = null;
+          undoBtn.classList.add('hidden');
+          el.classList.remove('pointer-events-auto');
+        }
+      }
       el.classList.remove('opacity-0', 'pointer-events-none');
       el.classList.add('opacity-100');
       if (toastTimer) clearTimeout(toastTimer);
+      const duration = options.duration || (typeof options.onUndo === 'function' ? 4500 : 2400);
       toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100');
+        el.classList.remove('opacity-100', 'pointer-events-auto');
         el.classList.add('opacity-0', 'pointer-events-none');
-      }, 2400);
+        toastUndoHandler = null;
+        if (undoBtn) undoBtn.classList.add('hidden');
+      }, duration);
     }
+    document.getElementById('toast-undo-btn')?.addEventListener('click', () => {
+      if (typeof toastUndoHandler === 'function') {
+        const fn = toastUndoHandler;
+        toastUndoHandler = null;
+        fn();
+        const el = document.getElementById('toast');
+        el?.classList.remove('opacity-100', 'pointer-events-auto');
+        el?.classList.add('opacity-0', 'pointer-events-none');
+        document.getElementById('toast-undo-btn')?.classList.add('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+      }
+    });
 
     function formatNumber(n) {
       const num = Number(n) || 0;
@@ -2592,20 +2728,413 @@
       });
     }
 
+    const CHARGERS_STORAGE_KEY = 'tet2027_vf6_chargers_v1';
+    const DEFAULT_CHARGERS_LIST = CHARGERS.map((c, idx) => ({ id: `chg-def-${idx + 1}`, ...c }));
+    let chargersList = [];
+
+    function loadChargers() {
+      try {
+        const raw = localStorage.getItem(CHARGERS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            chargersList = parsed.map((c, idx) => ({
+              id: c.id || `chg-${Date.now()}-${idx}`,
+              area: String(c.area || '').trim(),
+              when: String(c.when || '').trim(),
+              primary: String(c.primary || '').trim(),
+              detail: String(c.detail || '').trim(),
+              backup: String(c.backup || '').trim(),
+              note: String(c.note || '').trim(),
+              mapUrl: String(c.mapUrl || '').trim()
+            }));
+            return;
+          }
+        }
+      } catch (e) {
+        // fallback to defaults
+      }
+      chargersList = JSON.parse(JSON.stringify(DEFAULT_CHARGERS_LIST));
+    }
+
+    function saveChargers() {
+      try {
+        localStorage.setItem(CHARGERS_STORAGE_KEY, JSON.stringify(chargersList));
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    function normalizeVN(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
+
+    const VN_CORRIDOR_PLACES = [
+      { keys: ['do luong'], label: 'Đô Lương, Nghệ An', lat: 18.8968, lng: 105.2956 },
+      { keys: ['dien chau'], label: 'Diễn Châu, Nghệ An', lat: 18.975, lng: 105.6 },
+      { keys: ['tp vinh', 'thanh pho vinh', 'vinh, nghe an', 'nghe an'], label: 'Nghệ An', lat: 18.6796, lng: 105.6813 },
+      { keys: ['ky anh'], label: 'Kỳ Anh, Hà Tĩnh', lat: 18.067, lng: 106.292 },
+      { keys: ['cam xuyen', 'cam trung', 'xuan khiem'], label: 'Hà Tĩnh', lat: 18.25, lng: 106.05 },
+      { keys: ['ha tinh'], label: 'Hà Tĩnh', lat: 18.3428, lng: 105.9057 },
+      { keys: ['dong hoi'], label: 'Đồng Hới, Quảng Bình', lat: 17.4689, lng: 106.6223 },
+      { keys: ['quang binh'], label: 'Quảng Bình', lat: 17.4689, lng: 106.6223 },
+      { keys: ['dong ha'], label: 'Đông Hà, Quảng Trị', lat: 16.8163, lng: 107.1003 },
+      { keys: ['quang tri'], label: 'Quảng Trị', lat: 16.75, lng: 107.18 },
+      { keys: ['lang co'], label: 'Lăng Cô, Huế', lat: 16.235, lng: 108.075 },
+      { keys: ['thua thien hue', 'tp hue', 'tp. hue', 'thanh pho hue', 'hue'], label: 'TP. Huế', lat: 16.4637, lng: 107.5909 },
+      { keys: ['da nang', 'ngu hanh son', 'son tra', 'hai chau', 'lien chieu', 'hoa vang'], label: 'Đà Nẵng', lat: 16.0544, lng: 108.2022 },
+      { keys: ['hoi an'], label: 'Hội An, Quảng Nam', lat: 15.8801, lng: 108.338 },
+      { keys: ['tam ky'], label: 'Tam Kỳ, Quảng Nam', lat: 15.5736, lng: 108.474 },
+      { keys: ['quang nam'], label: 'Quảng Nam', lat: 15.5736, lng: 108.474 },
+      { keys: ['duc pho'], label: 'Đức Phổ, Quảng Ngãi', lat: 14.81, lng: 108.96 },
+      { keys: ['quang ngai'], label: 'TP. Quảng Ngãi', lat: 15.1214, lng: 108.8044 },
+      { keys: ['bong son', 'hoai nhon'], label: 'Hoài Nhơn, Bình Định', lat: 14.435, lng: 109.018 },
+      { keys: ['quy nhon'], label: 'Quy Nhơn, Bình Định', lat: 13.783, lng: 109.2197 },
+      { keys: ['binh dinh'], label: 'Bình Định', lat: 13.783, lng: 109.2197 },
+      { keys: ['tuy hoa'], label: 'Tuy Hòa, Phú Yên', lat: 13.0955, lng: 109.3209 },
+      { keys: ['song cau'], label: 'Sông Cầu, Phú Yên', lat: 13.455, lng: 109.223 },
+      { keys: ['phu yen'], label: 'Phú Yên', lat: 13.0955, lng: 109.3209 },
+      { keys: ['ninh hoa', 'tan dinh'], label: 'Ninh Hòa, Khánh Hòa', lat: 12.493, lng: 109.126 },
+      { keys: ['cam lam'], label: 'Cam Lâm, Khánh Hòa', lat: 12.067, lng: 109.139 },
+      { keys: ['cam ranh'], label: 'Cam Ranh, Khánh Hòa', lat: 11.9214, lng: 109.1591 },
+      { keys: ['nha trang'], label: 'Nha Trang, Khánh Hòa', lat: 12.2388, lng: 109.1967 },
+      { keys: ['khanh hoa'], label: 'Khánh Hòa', lat: 12.2388, lng: 109.1967 },
+      { keys: ['phan rang', 'ninh thuan'], label: 'Phan Rang, Ninh Thuận', lat: 11.5752, lng: 108.989 },
+      { keys: ['luong son', 'dai ninh', 'bac binh'], label: 'Lương Sơn – Đại Ninh', lat: 11.2633, lng: 108.3457 },
+      { keys: ['vinh hao', 'tuy phong'], label: 'Vĩnh Hảo, Bình Thuận', lat: 11.318, lng: 108.765 },
+      { keys: ['phan thiet'], label: 'Phan Thiết, Bình Thuận', lat: 10.9289, lng: 108.1021 },
+      { keys: ['binh thuan'], label: 'Bình Thuận', lat: 10.9289, lng: 108.1021 },
+      { keys: ['da lat', 'bao loc', 'lam dong'], label: 'Lâm Đồng', lat: 11.9404, lng: 108.4583 },
+      { keys: ['long khanh', 'xuan loc', 'dau giay', 'long thanh', 'bien hoa', 'dong nai'], label: 'Đồng Nai', lat: 10.9465, lng: 106.8243 },
+      { keys: ['vung tau', 'ba ria'], label: 'Bà Rịa – Vũng Tàu', lat: 10.4114, lng: 107.1362 },
+      { keys: ['binh duong', 'thu dau mot', 'di an', 'thuan an'], label: 'Bình Dương', lat: 10.9804, lng: 106.6519 },
+      { keys: ['ho chi minh', 'tp.hcm', 'tphcm', 'tp hcm', 'sai gon', 'thu duc', 'binh chanh'], label: 'TP.HCM', lat: 10.7769, lng: 106.7009 },
+      { keys: ['thanh hoa'], label: 'Thanh Hóa', lat: 19.8067, lng: 105.7852 },
+      { keys: ['ninh binh'], label: 'Ninh Bình', lat: 20.2506, lng: 105.9745 },
+      { keys: ['ha noi', 'hanoi'], label: 'Hà Nội', lat: 21.0285, lng: 105.8542 }
+    ];
+
+    function cleanAdminPart(part) {
+      return String(part || '')
+        .replace(/\b[2-9CFGHJMPQRVWX]{4}\+[2-9CFGHJMPQRVWX]{2,4}\b/gi, '')
+        .replace(/\b\d{5,6}\b/g, '')
+        .replace(/^(tỉnh|thành phố|tp\.?|thị xã|tx\.?|huyện|quận|q\.?|phường|p\.?|xã)\s+/i, '')
+        .trim();
+    }
+
+    function detectAreaFromText(text) {
+      const norm = normalizeVN(text);
+      if (!norm) return '';
+      for (const p of VN_CORRIDOR_PLACES) {
+        for (const k of p.keys) {
+          const re = new RegExp(`(?:^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^a-z0-9])`);
+          if (re.test(norm)) return p.label;
+        }
+      }
+      // Fallback: parse comma-separated address segments
+      const parts = String(text || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(s => {
+          if (!s) return false;
+          const n = normalizeVN(s);
+          if (n === 'viet nam' || n === 'vietnam') return false;
+          if (/^\d{5,6}$/.test(s)) return false;
+          if (/^[2-9CFGHJMPQRVWX]{4}\+[2-9CFGHJMPQRVWX]{2,4}$/i.test(s)) return false;
+          return true;
+        });
+      if (parts.length >= 2) {
+        const p2 = cleanAdminPart(parts[parts.length - 2]);
+        const p1 = cleanAdminPart(parts[parts.length - 1]);
+        if (p2 && p1 && normalizeVN(p2) !== normalizeVN(p1) && !/^\d/.test(p2)) {
+          return `${p2}, ${p1}`;
+        }
+        return p1 || p2;
+      }
+      return '';
+    }
+
+    function nearestOfflineArea(lat, lng) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const p of VN_CORRIDOR_PLACES) {
+        const d = haversineKm(lat, lng, p.lat, p.lng);
+        if (d < bestDist) {
+          bestDist = d;
+          best = p;
+        }
+      }
+      return (best && bestDist <= 120) ? best.label : '';
+    }
+
+    async function reverseGeocodeArea(lat, lng) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=vi`;
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          const a = data.address || {};
+          const district = cleanAdminPart(a.city || a.town || a.county || a.city_district || a.suburb || '');
+          const stateName = cleanAdminPart(a.state || a.province || '');
+          const combined = [district, stateName].filter(Boolean).join(', ');
+          const matched = detectAreaFromText(combined || data.display_name || '');
+          if (matched) return { area: matched, address: data.display_name || '' };
+          if (district && stateName && normalizeVN(district) !== normalizeVN(stateName)) {
+            return { area: `${district}, ${stateName}`, address: data.display_name || '' };
+          }
+          if (stateName || district) {
+            return { area: stateName || district, address: data.display_name || '' };
+          }
+        }
+      } catch (e) {
+        // fallback below
+      }
+      return { area: nearestOfflineArea(lat, lng), address: '' };
+    }
+
+    async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
+      const statusEl = document.getElementById('chg-gmaps-status');
+      const btn = document.getElementById('btn-parse-charger-gmaps');
+      const raw = String(rawInput || '').trim();
+
+      const setStatus = (msg, tone = 'info') => {
+        if (!statusEl) return;
+        const cls = tone === 'success'
+          ? 'bg-[#edf7ef] border border-[#cbe7d0] text-emerald-900'
+          : (tone === 'warn'
+              ? 'bg-[#fef4e4] border border-[#f5dfc0] text-amber-950'
+              : 'bg-white border border-stone-200 text-stone-700');
+        statusEl.className = `text-[11px] leading-relaxed rounded-xl px-2.5 py-1.5 ${cls}`;
+        statusEl.textContent = msg;
+        statusEl.classList.remove('hidden');
+      };
+
+      if (!raw && !titleHint) {
+        setStatus('Vui lòng dán nội dung chia sẻ hoặc link Google Maps vào ô trên.', 'warn');
+        return;
+      }
+
+      const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
+      let mapUrl = urlMatch ? urlMatch[0].replace(/[),.;]+$/, '') : '';
+      const isShortLink = /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(mapUrl);
+
+      // Extract coordinates from URL or raw text
+      let lat = null;
+      let lng = null;
+      const dMatch = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      if (dMatch) {
+        lat = parseFloat(dMatch[1]);
+        lng = parseFloat(dMatch[2]);
+      }
+      if (lat === null) {
+        const atMatch = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+        if (atMatch) {
+          lat = parseFloat(atMatch[1]);
+          lng = parseFloat(atMatch[2]);
+        }
+      }
+      if (lat === null) {
+        const qMatch = raw.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/i);
+        if (qMatch) {
+          lat = parseFloat(qMatch[1]);
+          lng = parseFloat(qMatch[2]);
+        }
+      }
+      if (lat === null) {
+        const rawCoord = raw.replace(/https?:\/\/[^\s]+/gi, '').match(/(-?\d{1,2}\.\d{3,})\s*[,\s]\s*(-?\d{1,3}\.\d{3,})/);
+        if (rawCoord) {
+          lat = parseFloat(rawCoord[1]);
+          lng = parseFloat(rawCoord[2]);
+        }
+      }
+      if (lat !== null && lng !== null && !mapUrl) {
+        mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      }
+
+      // Extract non-URL text lines
+      const nonUrlText = raw.replace(/https?:\/\/[^\s]+/gi, '').trim();
+      const lines = nonUrlText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      let primaryName = String(titleHint || '').trim();
+      let addressLine = '';
+
+      // Extract place name from /maps/place/<Name>/
+      if (mapUrl) {
+        const placeMatch = mapUrl.match(/\/maps\/place\/([^\/@?]+)/i);
+        if (placeMatch && placeMatch[1]) {
+          let decoded = placeMatch[1].replace(/\+/g, ' ');
+          try { decoded = decodeURIComponent(decoded); } catch (e) {}
+          decoded = decoded.trim();
+          if (decoded && !primaryName) primaryName = decoded;
+        }
+        const queryMatch = mapUrl.match(/[?&](?:q|query)=([^&]+)/i);
+        if (queryMatch && queryMatch[1]) {
+          let qDec = queryMatch[1].replace(/\+/g, ' ');
+          try { qDec = decodeURIComponent(qDec); } catch (e) {}
+          qDec = qDec.trim();
+          if (qDec && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qDec)) {
+            if (!addressLine) addressLine = qDec;
+            if (!primaryName) primaryName = qDec.split(',')[0].trim();
+          }
+        }
+      }
+
+      if (lines.length >= 1) {
+        const firstLine = lines[0];
+        const isJustCoords = /^-?\d{1,2}\.\d+\s*[,\s]\s*-?\d{1,3}\.\d+$/.test(firstLine);
+        if (!isJustCoords) {
+          if (!primaryName) {
+            primaryName = lines.length >= 2 ? firstLine : firstLine.split(',')[0].trim();
+          }
+          if (lines.length >= 2) {
+            const rest = lines.slice(1).join(', ');
+            if (normalizeVN(rest) !== normalizeVN(primaryName)) {
+              addressLine = rest;
+            }
+          } else if (firstLine.includes(',')) {
+            addressLine = firstLine;
+          }
+        }
+      }
+
+      // 3-tier Area detection
+      let area = detectAreaFromText(addressLine) || detectAreaFromText(primaryName) || detectAreaFromText(nonUrlText);
+
+      if (!area && lat !== null && lng !== null) {
+        if (btn) {
+          btn.disabled = true;
+          btn.querySelector('span').textContent = 'Đang tra khu vực...';
+        }
+        const geo = await reverseGeocodeArea(lat, lng);
+        if (geo.area) area = geo.area;
+        if (!addressLine && geo.address) addressLine = geo.address;
+        if (btn) {
+          btn.disabled = false;
+          btn.querySelector('span').textContent = 'Phân tích & Điền';
+        }
+      }
+
+      // Populate form fields
+      if (area) document.getElementById('chg-area').value = area;
+      if (primaryName) document.getElementById('chg-primary').value = primaryName;
+      if (addressLine) document.getElementById('chg-detail').value = addressLine;
+      if (mapUrl) document.getElementById('chg-mapurl').value = mapUrl;
+
+      const foundParts = [];
+      if (primaryName) foundParts.push(`tên trạm`);
+      if (area) foundParts.push(`khu vực (${area})`);
+      if (lat !== null && lng !== null) foundParts.push(`tọa độ (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+      if (mapUrl) foundParts.push(`link Maps`);
+
+      if (isShortLink && !primaryName && !area && lat === null) {
+        setStatus('Đã điền link Google Maps rút gọn. Vì link maps.app.goo.gl ẩn tọa độ khỏi trình duyệt, hãy nhập thêm Tên trạm & Khu vực (hoặc mở link trên Chrome ẩn danh rồi dán URL đầy đủ có @lat,lng).', 'warn');
+      } else if (foundParts.length > 0) {
+        setStatus(`✓ Đã tự điền: ${foundParts.join(', ')}. Bạn kiểm tra lại rồi bấm Lưu trạm sạc nhé.`, 'success');
+      } else {
+        setStatus('Chưa nhận diện được thông tin trạm sạc từ nội dung vừa dán. Bạn có thể nhập tay ở các ô bên dưới.', 'warn');
+      }
+    }
+
+    function openChargerModal(charger = null) {
+      const modal = document.getElementById('charger-modal');
+      const isEdit = Boolean(charger);
+      document.getElementById('charger-modal-title').textContent = isEdit ? 'Chỉnh sửa trạm sạc' : 'Thêm trạm sạc mới';
+      document.getElementById('chg-edit-id').value = isEdit ? charger.id : '';
+      document.getElementById('chg-area').value = isEdit ? (charger.area || '') : '';
+      document.getElementById('chg-when').value = isEdit ? (charger.when || '') : '';
+      document.getElementById('chg-primary').value = isEdit ? (charger.primary || '') : '';
+      document.getElementById('chg-detail').value = isEdit ? (charger.detail || '') : '';
+      document.getElementById('chg-backup').value = isEdit ? (charger.backup || '') : '';
+      document.getElementById('chg-mapurl').value = isEdit ? (charger.mapUrl || '') : '';
+      document.getElementById('chg-note').value = isEdit ? (charger.note || '') : '';
+      document.getElementById('chg-gmaps-raw').value = '';
+      const statusEl = document.getElementById('chg-gmaps-status');
+      if (statusEl) statusEl.classList.add('hidden');
+      modal?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeChargerModal() {
+      document.getElementById('charger-modal')?.classList.add('hidden');
+    }
+
+    function deleteChargerById(id) {
+      const idx = chargersList.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      const [removed] = chargersList.splice(idx, 1);
+      saveChargers();
+      renderChargers();
+      showToast(`Đã xóa "${removed.primary || removed.area}"`, {
+        duration: 4500,
+        undoLabel: 'Hoàn tác',
+        onUndo: () => {
+          chargersList.splice(Math.min(idx, chargersList.length), 0, removed);
+          saveChargers();
+          renderChargers();
+          showToast('Đã khôi phục trạm sạc');
+        }
+      });
+    }
+
+    function handleIncomingShareTarget() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const shareTitle = (params.get('share_title') || '').trim();
+        const shareText = (params.get('share_text') || '').trim();
+        const shareUrl = (params.get('share_url') || '').trim();
+        if (!shareTitle && !shareText && !shareUrl) return;
+
+        const parts = [];
+        if (shareTitle && !shareText.includes(shareTitle)) parts.push(shareTitle);
+        if (shareText) parts.push(shareText);
+        if (shareUrl && !shareText.includes(shareUrl)) parts.push(shareUrl);
+        const combined = parts.join('\n').trim();
+
+        switchTab('chargers');
+        openChargerModal(null);
+        const rawBox = document.getElementById('chg-gmaps-raw');
+        if (rawBox) rawBox.value = combined;
+        parseAndFillChargerFromMaps(combined, shareTitle);
+
+        // Clean query params so page reload doesn't re-trigger modal
+        const cleanUrl = window.location.pathname + window.location.hash;
+        window.history.replaceState({}, document.title, cleanUrl);
+        showToast('Đã nhận địa điểm chia sẻ từ Google Maps');
+      } catch (e) {
+        // ignore URL parse issues
+      }
+    }
+
     function renderChargers() {
+      const badge = document.getElementById('chargers-count-badge');
+      if (badge) badge.textContent = `${chargersList.length} trạm`;
+
       const q = state.chargerQuery.trim().toLowerCase();
       const list = !q
-        ? CHARGERS
-        : CHARGERS.filter(c =>
-            c.area.toLowerCase().includes(q) ||
-            c.primary.toLowerCase().includes(q) ||
-            c.backup.toLowerCase().includes(q) ||
-            c.detail.toLowerCase().includes(q)
+        ? chargersList
+        : chargersList.filter(c =>
+            (c.area || '').toLowerCase().includes(q) ||
+            (c.primary || '').toLowerCase().includes(q) ||
+            (c.backup || '').toLowerCase().includes(q) ||
+            (c.detail || '').toLowerCase().includes(q) ||
+            (c.note || '').toLowerCase().includes(q) ||
+            (c.when || '').toLowerCase().includes(q)
           );
 
       const grid = document.getElementById('chargers-grid');
       if (list.length === 0) {
-        grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">Không tìm thấy trạm sạc khớp với "${escapeHtml(state.chargerQuery)}".</div>`;
+        const emptyMsg = q
+          ? `Không tìm thấy trạm sạc khớp với "${escapeHtml(state.chargerQuery)}".`
+          : 'Danh sách trạm sạc đang trống. Bấm "+ Thêm trạm sạc" để tạo mới.';
+        grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">${emptyMsg}</div>`;
         return;
       }
 
@@ -2613,21 +3142,29 @@
         <div class="card-hover bento-card border border-stone-200/80 p-4 flex flex-col justify-between gap-3">
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-[#edf7ef] border border-[#cbe7d0] text-emerald-800 text-[11px] font-semibold">${escapeHtml(c.area)}</span>
-              <span class="text-[11px] text-stone-400 text-right">${escapeHtml(c.when)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#edf7ef] border border-[#cbe7d0] text-emerald-800 text-[11px] font-semibold">${escapeHtml(c.area || 'Chưa rõ khu vực')}</span>
+              <span class="text-[11px] text-stone-400 text-right">${escapeHtml(c.when || '')}</span>
             </div>
             <h3 class="text-sm font-bold text-stone-900 leading-snug">${escapeHtml(c.primary)}</h3>
-            <p class="text-xs text-stone-600 flex items-start gap-1.5">
+            ${c.detail ? `<p class="text-xs text-stone-600 flex items-start gap-1.5">
               <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
               <span>${escapeHtml(c.detail)}</span>
-            </p>
-            <p class="text-xs text-stone-500"><strong class="text-stone-700">Dự phòng:</strong> ${escapeHtml(c.backup)}</p>
-            <p class="text-xs text-stone-500 leading-relaxed bg-[#f6f4ef] rounded-2xl p-2.5 border border-stone-200/60">${escapeHtml(c.note)}</p>
+            </p>` : ''}
+            ${c.backup ? `<p class="text-xs text-stone-500"><strong class="text-stone-700">Dự phòng:</strong> ${escapeHtml(c.backup)}</p>` : ''}
+            ${c.note ? `<p class="text-xs text-stone-500 leading-relaxed bg-[#f6f4ef] rounded-2xl p-2.5 border border-stone-200/60">${escapeHtml(c.note)}</p>` : ''}
           </div>
-          <a href="${escapeHtml(c.mapUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 w-full px-3 py-2.5 rounded-2xl bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-            Mở Google Maps
-          </a>
+          <div class="flex items-center gap-1.5 pt-1">
+            ${c.mapUrl ? `<a href="${escapeHtml(c.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              Mở Google Maps
+            </a>` : `<span class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-stone-100 text-stone-400 text-xs font-medium">Chưa có link Maps</span>`}
+            <button type="button" data-action="edit-charger" data-id="${escapeHtml(c.id)}" title="Chỉnh sửa trạm sạc" class="p-2.5 rounded-2xl bg-[#f4f3ef] hover:bg-amber-100 hover:text-amber-900 text-stone-600 transition cursor-pointer shrink-0">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-action="delete-charger" data-id="${escapeHtml(c.id)}" title="Xóa trạm sạc" class="p-2.5 rounded-2xl bg-[#f4f3ef] hover:bg-rose-100 hover:text-rose-700 text-stone-500 transition cursor-pointer shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
       `).join('');
 
@@ -3609,6 +4146,80 @@
         renderChargers();
       });
 
+      document.getElementById('btn-open-add-charger')?.addEventListener('click', () => openChargerModal(null));
+      document.getElementById('close-charger-modal-btn')?.addEventListener('click', closeChargerModal);
+      document.getElementById('cancel-charger-modal-btn')?.addEventListener('click', closeChargerModal);
+      document.getElementById('charger-modal')?.addEventListener('click', e => {
+        if (e.target.id === 'charger-modal') closeChargerModal();
+      });
+
+      document.getElementById('btn-parse-charger-gmaps')?.addEventListener('click', () => {
+        const raw = document.getElementById('chg-gmaps-raw')?.value || '';
+        parseAndFillChargerFromMaps(raw);
+      });
+
+      document.getElementById('btn-clear-charger-gmaps')?.addEventListener('click', () => {
+        const box = document.getElementById('chg-gmaps-raw');
+        if (box) box.value = '';
+        document.getElementById('chg-gmaps-status')?.classList.add('hidden');
+      });
+
+      document.getElementById('charger-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('chg-edit-id').value;
+        const item = {
+          id: editId || `chg-${Date.now()}`,
+          area: document.getElementById('chg-area').value.trim(),
+          when: document.getElementById('chg-when').value.trim(),
+          primary: document.getElementById('chg-primary').value.trim(),
+          detail: document.getElementById('chg-detail').value.trim(),
+          backup: document.getElementById('chg-backup').value.trim(),
+          mapUrl: document.getElementById('chg-mapurl').value.trim(),
+          note: document.getElementById('chg-note').value.trim()
+        };
+        if (!item.area || !item.primary) return;
+
+        if (editId) {
+          const idx = chargersList.findIndex(c => c.id === editId);
+          if (idx !== -1) chargersList[idx] = item;
+          showToast('Đã cập nhật trạm sạc');
+        } else {
+          chargersList.unshift(item);
+          showToast(`Đã thêm "${item.primary}"`);
+        }
+        saveChargers();
+        closeChargerModal();
+        renderChargers();
+      });
+
+      document.getElementById('chargers-grid')?.addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-action="edit-charger"]');
+        if (editBtn) {
+          const target = chargersList.find(c => c.id === editBtn.getAttribute('data-id'));
+          if (target) openChargerModal(target);
+          return;
+        }
+        const delBtn = e.target.closest('[data-action="delete-charger"]');
+        if (delBtn) {
+          deleteChargerById(delBtn.getAttribute('data-id'));
+        }
+      });
+
+      document.getElementById('btn-reset-chargers')?.addEventListener('click', () => {
+        if (!window.confirm('Khôi phục danh sách trạm sạc về mặc định? (Lộ trình và chi tiêu không bị ảnh hưởng)')) return;
+        chargersList = JSON.parse(JSON.stringify(DEFAULT_CHARGERS_LIST));
+        saveChargers();
+        renderChargers();
+        showToast('Đã khôi phục danh sách trạm sạc mặc định');
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeRangeModal();
+          closeChargerModal();
+        }
+      });
+
       document.getElementById('hotels-grid').addEventListener('click', e => {
         const btn = e.target.closest('[data-action="apply-hotel"]');
         if (!btn) return;
@@ -3957,6 +4568,7 @@
 
     // Init
     loadState();
+    loadChargers();
     bindEvents();
     renderTripMeta();
     renderKPIs();
@@ -3966,6 +4578,7 @@
     renderHotels();
     renderExpenses();
     renderChecklist();
+    handleIncomingShareTarget();
     if (window.lucide) lucide.createIcons();
   </script>
 
@@ -3973,7 +4586,7 @@
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.1</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.2</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -3992,7 +4605,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.1.1';
+    const APP_VERSION = '1.1.2';
 
     async function checkForAppUpdate(manual = false) {
       try {
