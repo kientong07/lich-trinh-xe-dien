@@ -1,8 +1,9 @@
-# Lịch trình (PWA v1.2.1)
+# Lịch trình (PWA v1.2.2)
 
 Ứng dụng web (PWA) tối ưu cho điện thoại giúp theo dõi lộ trình, ước tính tầm chạy theo % pin, quản lý kho trạm sạc và tổng hợp chi tiêu cho chuyến đi xe điện.
 
-## Khởi tạo sạch & Nạp dữ liệu từ JSON
-- Khi cài mới hoặc mở lần đầu, ứng dụng chỉ hiển thị màn hình chào mừng và chờ bạn nạp file `.json` lịch trình.
-- File dữ liệu mẫu `lich_trinh_tet_dinh_mui_2027.json` được tách riêng để bạn lưu trên GitHub/điện thoại và nạp vào bằng nút **Nhập**.
-- Khi bấm **Xuất JSON**, ứng dụng lưu đè trực tiếp (nếu trình duyệt hỗ trợ) hoặc xuất ra đúng tên file `.json` bạn đã nạp.
+## Cập nhật v1.2.2
+- **Khung "Mốc tiếp theo" dịu mắt (Phương án B):** Nền trắng, thanh viền nhấn xanh ngọc, dải tiêu đề xanh nhạt `#edf7ef` kèm chấm nhịp trạng thái, dễ đọc ngoài nắng.
+- **Tối ưu không gian mobile:** Thu gọn khoảng cách đầu trang và lưới KPI để khung Mốc tiếp theo hiện sớm hơn.
+- **Hiệu ứng mượt, siêu nhẹ:** Chuyển tab, mở popup và trượt mở khung nhập % pin bằng CSS thuần (chạy trên GPU, tự tắt khi máy bật Reduce Motion).
+- **Tối ưu hiệu năng icon:** Quét vẽ lại icon theo từng vùng thay đổi (`refreshIcons`) giúp thao tác phản hồi nhanh hơn.

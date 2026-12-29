@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "updated": "2026-12-29",
-  "notes": "Xóa sạch toàn bộ dữ liệu & văn bản mặc định của chuyến đi (chặng đường, tên chuyến đi, thông số xe, bảng VETC, checklist mẫu, liên kết tài liệu), chỉ hiển thị lời chào mừng chờ nạp file JSON."
+  "notes": "Cân đối lại màu khung Mốc tiếp theo (nền trắng, viền nhấn xanh ngọc, tiêu đề xanh dịu), thu gọn khoảng cách đầu trang trên mobile, tối ưu tốc độ vẽ icon theo vùng và thêm hiệu ứng chuyển tab/popup mượt bằng CSS thuần."
 }
