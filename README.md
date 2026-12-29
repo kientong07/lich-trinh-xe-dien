@@ -1,29 +1,16 @@
-# Hành Trình Tết Đinh Mùi 2027 (PWA · v1.0.0)
+# Lịch trình (PWA v1.2.0)
 
-Bộ file đã sẵn sàng để deploy lên **GitHub Pages** và cài thành ứng dụng từ **Chrome**.
+Ứng dụng web (PWA) tối ưu cho điện thoại giúp theo dõi lộ trình, ước tính tầm chạy theo % pin, quản lý kho trạm sạc và tổng hợp chi tiêu cho chuyến đi xe điện.
 
-## Cấu trúc thư mục
-- `index.html` — Giao diện chính (từ bản mới nhất, đã gắn PWA & thanh phiên bản)
-- `manifest.json` — Khai báo tên app, màu nền và icon cài đặt
-- `sw.js` — Service Worker hỗ trợ offline & quản lý cache theo version
-- `version.json` — File phiên bản để app tự phát hiện bản cập nhật mới
-- `icons/` — Bộ icon PNG (`192×192`, `512×512`, `maskable`, `apple-touch-icon`)
+## Tính năng chính (v1.2.0)
+- **Nạp & Xuất JSON hợp nhất (lưu đè / xuất đúng tên file đã nạp):** Gộp toàn bộ lộ trình, kho trạm sạc, chi tiêu, checklist và cấu hình tầm chạy vào 1 file `.json`. File lịch trình mẫu `lich_trinh_tet_dinh_mui_2027.json` được tách riêng để bạn lưu trên GitHub và nạp khi cài mới.
+- **Thẻ ghim "Mốc tiếp theo":** Luôn hiển thị điểm dừng kế tiếp ở đầu tab Lộ trình kèm nút **Đã đến / Xuất phát tiếp** có nhập % pin để tự tính lại pin và ETA các mốc sau.
+- **Tự sắp xếp Checkpoint:** Tự động sắp xếp thứ tự các mốc dừng theo `kmFromStart` khi thêm mới hoặc chỉnh sửa cự ly.
+- **Chia sẻ thẳng từ Google Maps (Web Share Target):** Chọn lưu địa điểm vừa chia sẻ vào **Kho Trạm sạc** hoặc thả thẳng làm **Checkpoint** vào một chặng.
+- **Chọn nhanh từ Kho Trạm sạc:** Chọn trạm đã lưu ngay bên trong popup Thêm/Sửa Checkpoint.
+- **Tóm tắt gửi Zalo:** Sao chép 1 chạm bản tóm tắt tiến độ lộ trình, hiệu suất pin và chi tiêu chuẩn bố cục Zalo.
 
-## 1. Deploy lên GitHub Pages
-1. Tạo 1 repository mới trên GitHub (ví dụ: `tet-2027-tracker`).
-2. Giải nén toàn bộ file trong thư mục này và **upload thẳng vào root** của repository (cùng cấp với `index.html`).
-3. Vào **Settings → Pages → Build and deployment → Source: Deploy from a branch**, chọn branch `main` và folder `/ (root)` → **Save**.
-4. Sau 1–2 phút, mở link `https://<ten-github>.github.io/tet-2027-tracker/`.
-
-## 2. Cài app từ Chrome (Android)
-1. Mở link GitHub Pages bằng **Chrome**.
-2. Bấm dấu **⋮** (góc trên phải) → **Cài đặt ứng dụng** hoặc **Thêm vào màn hình chính**.
-3. Mở icon trên màn hình chính để dùng toàn màn hình như app gốc.
-
-## 3. Cách nâng version khi sửa app
-Mỗi lần cập nhật code mới, đổi **cùng 1 số phiên bản** (ví dụ `1.0.0` → `1.1.0`) ở 3 chỗ:
-1. `version.json` (`"version": "1.1.0"` + ghi chú thay đổi)
-2. `sw.js` (`const APP_VERSION = '1.1.0';`)
-3. `index.html` (`const APP_VERSION = '1.1.0';` và dòng `Phiên bản v1.1.0`)
-
-Khi người dùng mở app (hoặc bấm **Kiểm tra cập nhật**), app sẽ hiện thanh thông báo **Đã có bản mới** để tải lại — toàn bộ dữ liệu lịch trình trong `localStorage` vẫn được giữ nguyên.
+## Hướng dẫn triển khai lên GitHub Pages
+1. Đẩy toàn bộ các file (`index.html`, `manifest.json`, `sw.js`, `version.json`, thư mục `icons/`) lên repository GitHub Pages của bạn.
+2. Lưu kèm file `lich_trinh_tet_dinh_mui_2027.json` trên GitHub hoặc điện thoại để nạp vào app bằng nút **Nhập**.
+3. Vì `manifest.json` đã đổi tên ứng dụng sang **Lịch trình** và dùng bộ icon mới, hãy gỡ icon cũ trên màn hình chính Android rồi cài đặt lại từ Chrome để áp dụng icon & tên mới ngay.

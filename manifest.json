@@ -1,12 +1,12 @@
 {
-  "name": "Hành Trình Tết Đinh Mùi 2027",
-  "short_name": "Lịch trình Tết",
-  "description": "App theo dõi lịch trình đường bộ, pin và trạm sạc VinFast VF 6 Plus",
+  "name": "Lịch trình",
+  "short_name": "Lịch trình",
+  "description": "Ứng dụng theo dõi lộ trình, ước tính pin, kho trạm sạc và chi tiêu cho chuyến đi xe điện",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#ea580c",
+  "theme_color": "#064e3b",
   "background_color": "#f6f4ef",
   "lang": "vi",
   "icons": [

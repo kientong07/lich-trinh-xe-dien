@@ -1,5 +1,5 @@
 {
-  "version": "1.1.7",
+  "version": "1.2.0",
   "updated": "2026-12-29",
-  "notes": "Áp dụng bộ phân tích link Google Maps mới (hỗ trợ Share App nhiều dòng, tự mở rộng link rút gọn maps.app.goo.gl, giải mã URL 2 lớp & tách tên sạch) vào popup thêm/sửa Checkpoint bên tab Lộ trình."
+  "notes": "Đổi tên sang Lịch trình, bộ icon Mẫu 3 mới, xóa dữ liệu mặc định cứng để nạp từ file JSON (Xuất lưu lại đúng file đã nạp), gộp Trạm sạc vào JSON, thẻ ghim Mốc tiếp theo có nhập % pin, chọn nơi lưu khi Share Google Maps, chọn nhanh từ kho Trạm sạc trong Checkpoint và tóm tắt gửi Zalo."
 }

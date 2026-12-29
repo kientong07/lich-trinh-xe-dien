@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#ea580c" />
+  <meta name="theme-color" content="#064e3b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Lịch trình Tết" />
+  <meta name="apple-mobile-web-app-title" content="Lịch trình" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <title>Hành Trình Tết Đinh Mùi 2027 · TP.HCM – Đô Lương</title>
+  <title>Lịch trình</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -66,38 +66,46 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200/80 shadow-xs text-[11px] sm:text-xs font-semibold text-stone-700">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-              <span id="trip-meta-badge">Tết Đinh Mùi 2027 · 29/01 – 12/02 (15 ngày)</span>
+              <span id="trip-meta-badge">Chưa nạp lịch trình · Bấm Nhập JSON</span>
             </div>
             <button id="btn-edit-trip-meta" type="button" title="Sửa tên và thông tin chuyến đi" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-stone-900 hover:text-white border border-stone-200/80 text-[11px] font-semibold text-stone-600 transition cursor-pointer active:scale-95">
               <i data-lucide="pencil" class="w-3 h-3"></i>
               <span>Sửa tiêu đề</span>
             </button>
+            <span id="loaded-file-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#edf7ef] border border-[#cbe7d0] text-[11px] font-semibold text-emerald-800 max-w-[220px] truncate" title="File JSON đang nạp">
+              <i data-lucide="file-json" class="w-3 h-3 shrink-0"></i>
+              <span id="loaded-file-name" class="truncate"></span>
+            </span>
           </div>
           <h1 id="trip-meta-title" class="text-xl sm:text-3xl font-extrabold tracking-tight leading-tight text-stone-900 cursor-pointer hover:text-stone-700 transition" title="Bấm để sửa tiêu đề chuyến đi">
-            TP.HCM <span class="text-emerald-600">⇄</span> Đô Lương, Nghệ An
+            Lịch trình
           </h1>
           <p class="text-xs sm:text-sm text-stone-500 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-            <span id="trip-meta-vehicle-wrap" class="inline-flex items-center gap-1 font-medium text-stone-600"><i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span id="trip-meta-vehicle">VF 6 Plus (thực tế ~360 km · trừ hao 300 km)</span></span>
-            <span id="trip-meta-travelers-wrap" class="inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i><span id="trip-meta-travelers">2 vợ chồng &amp; bé 15 tháng</span></span>
+            <span id="trip-meta-vehicle-wrap" class="inline-flex items-center gap-1 font-medium text-stone-600"><i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span id="trip-meta-vehicle">Xe điện (thực tế ~360 km · trừ hao 300 km)</span></span>
+            <span id="trip-meta-travelers-wrap" class="hidden inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i><span id="trip-meta-travelers"></span></span>
           </p>
         </div>
 
-        <div class="grid grid-cols-[1fr_auto_auto_auto] sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-          <button id="btn-open-add" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
+        <div class="grid grid-cols-[1fr_auto_auto_auto_auto] sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+          <button id="btn-open-add" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
             <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
             <span>Thêm chặng</span>
           </button>
-          <button id="btn-export" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap">
-            <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+          <button id="btn-open-zalo" type="button" title="Tóm tắt hành trình & chi tiêu gửi Zalo" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl bg-[#edf7ef] hover:bg-[#ddf0e0] active:scale-[0.98] border border-[#cbe7d0] text-emerald-800 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Zalo</span>
+          </button>
+          <button id="btn-export" type="button" title="Xuất / Lưu đè đúng file JSON đã nạp" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Xuất<span class="hidden sm:inline"> JSON</span></span>
           </button>
-          <button id="btn-import-trigger" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap">
-            <i data-lucide="upload" class="w-4 h-4 shrink-0"></i>
+          <button id="btn-import-trigger" type="button" title="Nạp file JSON lịch trình" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Nhập</span>
           </button>
-          <input id="input-import-file" type="file" accept="application/json" class="hidden" />
-          <button id="btn-open-reset" type="button" title="Đặt lại dữ liệu mặc định" class="inline-flex items-center justify-center px-2.5 py-2 rounded-2xl bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:scale-[0.98] border border-stone-200/90 text-stone-500 text-xs sm:text-sm transition cursor-pointer">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btn-open-reset" type="button" title="Xóa toàn bộ dữ liệu hiện tại" class="inline-flex items-center justify-center px-2.5 py-2 rounded-2xl bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:scale-[0.98] border border-stone-200/90 text-stone-500 text-xs sm:text-sm transition cursor-pointer">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
@@ -185,6 +193,8 @@
   <main class="max-w-6xl mx-auto px-3 sm:px-6 py-3.5 sm:py-6 pb-28 sm:pb-16">
     <!-- TAB 1: ITINERARY -->
     <section id="tab-itinerary" class="space-y-4">
+      <!-- Pinned Next Milestone Card -->
+      <div id="next-milestone-container"></div>
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
           <button data-phase="all" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer">Tất cả (9)</button>
@@ -299,9 +309,9 @@
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Thêm trạm sạc</span>
             </button>
-            <button id="btn-reset-chargers" type="button" title="Khôi phục danh sách trạm sạc mặc định" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-600 text-xs font-medium transition cursor-pointer whitespace-nowrap">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              <span class="hidden sm:inline">Mặc định</span>
+            <button id="btn-reset-chargers" type="button" title="Xóa toàn bộ kho trạm sạc" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:scale-[0.98] border border-stone-200/90 text-stone-600 text-xs font-medium transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Xóa hết</span>
             </button>
           </div>
         </div>
@@ -759,6 +769,24 @@
               </div>
             </div>
 
+            <!-- Feature 4: Pick from Saved Chargers -->
+            <div class="p-3 rounded-xl bg-[#edf7ef]/70 border border-[#cbe7d0] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-emerald-950 inline-flex items-center gap-1.5">
+                  <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-emerald-700"></i>
+                  Chọn nhanh từ Kho Trạm sạc
+                </span>
+                <button id="btn-toggle-cp-charger-picker" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-700 hover:text-white border border-emerald-200 text-emerald-800 text-[11px] font-semibold transition cursor-pointer">
+                  <i data-lucide="search" class="w-3 h-3"></i>
+                  <span id="cp-charger-picker-btn-text">Mở kho trạm</span>
+                </button>
+              </div>
+              <div id="cp-charger-picker-panel" class="hidden space-y-2 pt-1">
+                <input id="cp-charger-picker-search" type="text" placeholder="Tìm khu vực, tên trạm trong kho..." class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
+                <div id="cp-charger-picker-list" class="max-h-44 overflow-y-auto space-y-1.5 pr-0.5"></div>
+              </div>
+            </div>
+
             <div class="p-3 rounded-xl bg-[#f4f3ef] border border-stone-200/80 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <label for="cp-gmaps-input" class="text-[11px] font-bold text-stone-800 inline-flex items-center gap-1.5">
@@ -839,13 +867,13 @@
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="text-sm font-bold text-stone-900">Đặt lại dữ liệu gốc?</h3>
-          <p class="text-xs text-stone-600 mt-1 leading-relaxed">Toàn bộ chỉnh sửa trạng thái, chi phí, khách sạn và checklist bạn vừa nhập sẽ quay về bản lịch trình mặc định ban đầu.</p>
+          <h3 class="text-sm font-bold text-stone-900">Xóa toàn bộ dữ liệu hiện tại?</h3>
+          <p class="text-xs text-stone-600 mt-1 leading-relaxed">Toàn bộ chặng đi, kho trạm sạc, chi tiêu và checklist đang lưu trên máy sẽ được làm trống để bạn tạo mới hoặc nạp file JSON khác.</p>
         </div>
       </div>
       <div class="flex items-center justify-end gap-2">
         <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 cursor-pointer">Hủy</button>
-        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Đặt lại ngay</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Xóa trắng ngay</button>
       </div>
     </div>
   </div>
@@ -1013,6 +1041,108 @@
     </div>
   </div>
 
+  <!-- Share Target Chooser Modal (Feature 3) -->
+  <div id="share-target-modal" class="hidden fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-3 pb-16 sm:p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-2xl bg-[#ddf0e0] text-emerald-700 inline-flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-stone-900 truncate">Nhận địa điểm từ Google Maps</h3>
+            <p class="text-[11px] text-stone-500">Chọn nơi bạn muốn lưu địa điểm này</p>
+          </div>
+        </div>
+        <button id="btn-close-share-modal" type="button" aria-label="Đóng" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="rounded-2xl bg-[#f6f4ef] border border-stone-200/80 p-3">
+          <div class="text-[10px] font-semibold uppercase tracking-wide text-stone-400 mb-1">Nội dung vừa chia sẻ</div>
+          <p id="share-preview-text" class="text-xs text-stone-800 whitespace-pre-line break-all max-h-24 overflow-y-auto leading-relaxed"></p>
+        </div>
+
+        <button id="btn-share-to-charger" type="button" class="w-full p-3.5 rounded-2xl bg-[#edf7ef] hover:bg-[#ddf0e0] border border-[#cbe7d0] text-left flex items-center gap-3 transition cursor-pointer">
+          <span class="w-10 h-10 rounded-xl bg-emerald-700 text-white inline-flex items-center justify-center shrink-0">
+            <i data-lucide="battery-charging" class="w-5 h-5"></i>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-emerald-950">Lưu vào Kho Trạm sạc</div>
+            <div class="text-[11px] text-emerald-800/80">Tự tách khu vực, tên trạm &amp; địa chỉ</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+        </button>
+
+        <div id="share-to-checkpoint-box" class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/90 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-stone-900 text-white inline-flex items-center justify-center shrink-0">
+              <i data-lucide="route" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-stone-900">Thêm làm Checkpoint vào Lộ trình</div>
+              <div class="text-[11px] text-stone-500">Tự tách tên, tọa độ &amp; tính cự ly km</div>
+            </div>
+          </div>
+          <div id="share-leg-select-wrap" class="flex items-center gap-2">
+            <select id="share-target-leg-select" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"></select>
+            <button id="btn-share-to-checkpoint" type="button" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">Tiếp tục</button>
+          </div>
+          <p id="share-no-leg-hint" class="hidden text-[11px] text-amber-800">Chưa có chặng nào trong lộ trình. Hãy nạp file JSON hoặc tạo chặng trước nhé.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zalo Summary Modal (Feature 6) -->
+  <div id="zalo-summary-modal" class="hidden fixed inset-0 z-[88] modal-backdrop flex items-center justify-center p-2.5 pb-16 sm:p-4">
+    <div class="w-full max-w-lg max-h-[86dvh] overflow-y-auto rounded-3xl bg-white border border-stone-200 shadow-2xl">
+      <div class="sticky top-0 z-10 px-5 py-4 bg-white/95 backdrop-blur border-b border-stone-100 flex items-center justify-between gap-2 rounded-t-3xl">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-2xl bg-[#ddf0e0] text-emerald-700 inline-flex items-center justify-center shrink-0">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-stone-900 truncate">Tóm tắt hành trình gửi Zalo</h3>
+            <p class="text-[11px] text-stone-500">Định dạng gọn đẹp, sao chép 1 chạm</p>
+          </div>
+        </div>
+        <button id="btn-close-zalo-modal" type="button" aria-label="Đóng" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-zalo-scope="all" class="zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white cursor-pointer">Toàn bộ chuyến đi</button>
+          <button type="button" data-zalo-scope="progress" class="zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Chặng đang đi &amp; đã xong</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone-700">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="zalo-opt-itinerary" type="checkbox" checked class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Kèm lộ trình &amp; hiệu suất pin</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="zalo-opt-expenses" type="checkbox" checked class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Kèm tổng hợp chi tiêu</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="zalo-opt-expense-items" type="checkbox" class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Chi tiết từng khoản chi</span>
+          </label>
+        </div>
+        <textarea id="zalo-summary-output" rows="12" readonly class="w-full p-3.5 rounded-2xl border border-stone-200 bg-[#f6f4ef] text-xs font-mono text-stone-800 leading-relaxed focus:outline-none"></textarea>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-cancel-zalo-modal" type="button" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50 cursor-pointer">Đóng</button>
+          <button id="btn-copy-zalo-summary" type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Sao chép gửi Zalo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-16 sm:top-auto sm:bottom-5 left-1/2 -translate-x-1/2 z-[95] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-stone-900 text-white border border-stone-700 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2.5">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -1023,382 +1153,36 @@
   <script>
     const STORAGE_KEY = 'tet2027_vf6_tracker_v1';
 
-    const DEFAULT_LEGS = [
-      {
-        id: 'leg-1',
-        startCoords: { lat: 10.6913, lng: 106.6421 },
-        endCoords: { lat: 13.0875, lng: 109.3084 },
-        phase: 'Lượt đi',
-        date: 'Thứ Sáu, 29/01/2027',
-        lunar: '22 tháng Chạp',
-        route: 'TP.HCM – Phú Yên',
-        distance: 552,
-        depart: '06:00 – 06:30',
-        arrive: '17:00 – 17:35',
-        charge: '1) Nghỉ sáng Km41+100 (CT01 · 30p, không sạc); 2) Trạm sạc VinFast Lương Sơn – Đại Ninh (787W+66X · sạc 100% & ăn trưa sớm 1h25p); 3) Trạm sạc VinFast Tân Định (ngay cao tốc CT01 · sạc 80%, nghỉ 50p; dự phòng: Vincom Ninh Hòa 24/7). Tối sạc Vincom Plaza Tuy Hòa.',
-        overnight: 'Tuy Hòa (Phú Yên)',
-        hotel: '',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://maps.app.goo.gl/h2ULQQY8ZqrbKRFw9',
-        notes: 'Xuất phát từ Chung cư Lovera Vista theo Nguyễn Văn Linh → Cầu Phú Mỹ → Võ Chí Công → CT01. Nghỉ sáng 30p tại Trạm dừng nghỉ Km41+100 cho bé ăn sáng/vệ sinh, sau đó chạy 180 km tới Lương Sơn – Đại Ninh sạc 100% & ăn trưa sớm. Đoạn cao tốc Lương Sơn – Đại Ninh → Tân Định → Phú Yên giới hạn 90 km/h nên VF 6 Plus tiết kiệm pin; ghé trạm VinFast Tân Định ngay cao tốc CT01 (dự phòng: Vincom Ninh Hòa), đoạn cuối về Tuy Hòa chỉ còn 92 km.',
-        plannedStartMins: 390,
-        checkpoints: [
-          { id: 'cp-1-1', name: 'Chung cư Lovera Vista (Xuất phát)', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/?q=10.6913,106.6421', lat: 10.6913, lng: 106.6421 },
-          { id: 'cp-1-2', name: 'Trạm dừng nghỉ Km41+100 (Nghỉ sáng 30p)', type: 'rest', kmFromStart: 68, driveMinsFromPrev: 85, stopMins: 30, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.app.goo.gl/5gXLuRFmguc1ZhPX8', lat: 10.8445, lng: 107.0981 },
-          { id: 'cp-1-3', name: 'Trạm sạc VinFast Lương Sơn – Đại Ninh (Ăn trưa & Sạc)', type: 'lunch', targetBattery: 100, kmFromStart: 248, driveMinsFromPrev: 145, stopMins: 85, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/search/?api=1&query=787W%2B66X%2C+L%C6%B0%C6%A1ng+S%C6%A1n+-+%C4%90%E1%BA%A1i+Ninh%2C+L%C6%B0%C6%A1ng+S%C6%A1n%2C+L%C3%A2m+%C4%90%E1%BB%93ng', lat: 11.2633, lng: 108.3457 },
-          { id: 'cp-1-4', name: 'Trạm sạc VinFast Tân Định (Cao tốc CT01)', type: 'charge', targetBattery: 80, kmFromStart: 460, driveMinsFromPrev: 170, stopMins: 50, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.app.goo.gl/h2ULQQY8ZqrbKRFw9', lat: 12.5063, lng: 109.0705 },
-          { id: 'cp-1-5', name: 'Tuy Hòa, Phú Yên (Đích & Sạc đêm)', type: 'arrive', kmFromStart: 552, driveMinsFromPrev: 95, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=2558344328536391900', lat: 13.0875, lng: 109.3084 }
-        ]
-      },
-      {
-        id: 'leg-2',
-        startCoords: { lat: 13.0875, lng: 109.3084 },
-        endCoords: { lat: 15.8685, lng: 108.3267 },
-        phase: 'Lượt đi',
-        date: 'Thứ Bảy, 30/01/2027',
-        lunar: '23 tháng Chạp',
-        route: 'Phú Yên – Hội An',
-        distance: 382,
-        depart: '08:00',
-        arrive: '16:15 – 16:30',
-        charge: 'Trạm dừng nghỉ Hoài Nhơn – Quy Nhơn FUTA (CT01, nghỉ ngắn 20p). Vincom Plaza Quảng Ngãi (250kW, ăn trưa & sạc 95% trong 2h trước khi vào cao tốc ĐN–QN). Dự phòng sạc: VinFast QL1A Bồng Sơn (cách CT01 ~5,2 km). Tối sạc 07 Trường Sa (250kW).',
-        overnight: 'Hội An',
-        hotel: '',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x316852d57476f683:0x85cab5ef02410edb?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-        notes: '08:00 rời Tuy Hòa → Trạm dừng nghỉ Hoài Nhơn – Quy Nhơn FUTA (CT01) 132 km (~1h59p), nghỉ ngắn 20p → Vincom Plaza Quảng Ngãi 123 km (~1h54p, tổng 255 km). Trưa xuống sạc 95% trụ 250kW (~2h) trước khi chạy cao tốc ĐN–QN dốc nhiều, ít exit. Chặng cuối 127 km (~2h03p) tới Hội An khoảng 16:15–16:30. Dự phòng sạc giữa đường: Trạm sạc VinFast QL1A Bồng Sơn (cách CT01 ~5,2 km / ~3p, tránh vào trung tâm Quy Nhơn).',
-        plannedStartMins: 480,
-        checkpoints: [
-          { id: 'cp-2-1', name: 'Tuy Hòa (Xuất phát 08:00)', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=2558344328536391900', lat: 13.0875, lng: 109.3084 },
-          { id: 'cp-2-2', name: 'Trạm dừng nghỉ Hoài Nhơn – Quy Nhơn FUTA (Nghỉ ngắn)', type: 'rest', kmFromStart: 132, driveMinsFromPrev: 119, stopMins: 20, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x316f31001776639d:0xb9bdc6b4ce9a910e?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 14.132215, lng: 109.031717 },
-          { id: 'cp-2-3', name: 'Vincom Plaza Quảng Ngãi (250kW · Ăn trưa 2h)', type: 'lunch', targetBattery: 95, kmFromStart: 255, driveMinsFromPrev: 114, stopMins: 120, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x316852d57476f683:0x85cab5ef02410edb?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 15.113528, lng: 108.810172 },
-          { id: 'cp-2-4', name: 'Hội An (Đích & Sạc 07 Trường Sa)', type: 'arrive', kmFromStart: 382, driveMinsFromPrev: 123, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=14511429187846508936', lat: 15.8685, lng: 108.3267 }
-        ]
-      },
-      {
-        id: 'leg-3',
-        startCoords: { lat: 15.8685, lng: 108.3267 },
-        endCoords: { lat: 16.4637, lng: 107.5909 },
-        phase: 'Lượt đi',
-        date: 'Chủ Nhật, 31/01/2027',
-        lunar: '24 tháng Chạp',
-        route: 'Hội An – Huế',
-        distance: 130,
-        depart: '14:00',
-        arrive: '16:30',
-        charge: 'Không cần sạc dọc đường. Tối sạc SVĐ Tự Do (14 trụ 60kW, 1 trụ 250kW) hoặc Vincom Plaza Huế.',
-        overnight: 'TP. Huế',
-        hotel: '',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://maps.google.com/maps?cid=17115274014846586513',
-        notes: 'Ngày chạy nhẹ để bé hồi sức. Sáng và trưa nghỉ ngơi tại Hội An, chiều qua hầm Hải Vân (~2,5 tiếng), tối dạo sông Hương và sạc đầy pin.',
-        plannedStartMins: 840,
-        checkpoints: [
-          { id: 'cp-3-1', name: 'Hội An (Xuất phát 14:00)', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=14511429187846508936', lat: 15.8685, lng: 108.3267 },
-          { id: 'cp-3-2', name: 'Hầm Hải Vân / Lăng Cô', type: 'rest', kmFromStart: 65, driveMinsFromPrev: 75, stopMins: 15, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/?q=16.2165,108.0815', lat: 16.2165, lng: 108.0815 },
-          { id: 'cp-3-3', name: 'TP. Huế (Đích & Sạc SVĐ Tự Do)', type: 'arrive', kmFromStart: 130, driveMinsFromPrev: 75, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=17115274014846586513', lat: 16.4637, lng: 107.5909 }
-        ]
-      },
-      {
-        id: 'leg-4',
-        startCoords: { lat: 16.4637, lng: 107.5909 },
-        endCoords: { lat: 18.8968, lng: 105.2956 },
-        phase: 'Lượt đi',
-        date: 'Thứ Hai, 01/02/2027',
-        lunar: '25 tháng Chạp',
-        route: 'Huế – Đô Lương, Nghệ An',
-        distance: 444,
-        depart: '08:00',
-        arrive: '17:15 – 17:30',
-        charge: 'Trạm dừng nghỉ Thiên Phúc Đồng Hới (VinFast 24/24, ăn trưa & sạc 95% trong 1h30p); dự phòng sát cạnh tại nhà hàng Mộc Môn Trang (Nam Trạch, ~400m). Nghỉ chiều ngắn 20p tại Xuân Khiêm - Hà Tĩnh (CT01, có trụ Charge+ 180kW trả phí). Dự phòng sạc thuần VinFast: Vincom+ Kỳ Anh (lệch ~10,4 km / ~16p) hoặc VinFast Bạch Hà (ĐH1, lệch ~550m, cách Đô Lương 15,6 km).',
-        overnight: 'Đô Lương (Nghệ An)',
-        hotel: 'Nhà ở quê',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x314757a2df169421:0x169cddae05d341b8?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-        notes: '08:00 rời Huế → Trạm dừng nghỉ Thiên Phúc Đồng Hới 188 km (~3h06p), ăn trưa & sạc 95% (~1h30p) → Trạm dừng nghỉ Xuân Khiêm - Hà Tĩnh (Hàm Nghi – Vũng Áng, CT01) 126 km (~2h08p), nghỉ ngắn 20p → Đô Lương 130 km (~2h13p, tổng 444 km). Dự phòng: Mộc Môn Trang (VinFast 4.9/5, cách Thiên Phúc ~400m) nếu Thiên Phúc đông; Xuân Khiêm - Hà Tĩnh có trụ Charge+ (180kW hướng Nam→Bắc, trả phí qua app); nếu cần sạc thuần VinFast thì rẽ Vincom+ Kỳ Anh (24/24, lệch ~10,4 km / ~16p), Cẩm Trung (180kW, lệch ~15,3 km) hoặc đoạn gần về quê là Trạm sạc VinFast Bạch Hà (ĐH1, Nghệ An, 4.6/5, lệch ~550m / ~2p, cách Đô Lương 15,6 km).',
-        plannedStartMins: 480,
-        checkpoints: [
-          { id: 'cp-4-1', name: 'TP. Huế (Xuất phát 08:00)', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=17115274014846586513', lat: 16.4637, lng: 107.5909 },
-          { id: 'cp-4-2', name: 'Trạm dừng nghỉ Thiên Phúc Đồng Hới (Ăn trưa & Sạc)', type: 'lunch', targetBattery: 95, kmFromStart: 188, driveMinsFromPrev: 186, stopMins: 90, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x314757a2df169421:0x169cddae05d341b8?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 17.475094, lng: 106.573899 },
-          { id: 'cp-4-3', name: 'Trạm dừng nghỉ Xuân Khiêm - Hà Tĩnh (Nghỉ chiều 20p)', type: 'rest', kmFromStart: 314, driveMinsFromPrev: 128, stopMins: 20, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x3138590075346821:0x369f86f4c36627ab?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 18.199471, lng: 106.016175 },
-          { id: 'cp-4-4', name: 'Đô Lương, Nghệ An (Về tới quê)', type: 'arrive', kmFromStart: 444, driveMinsFromPrev: 133, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=16981750157822441035', lat: 18.8968, lng: 105.2956 }
-        ]
-      },
-      {
-        id: 'leg-5',
-        phase: 'Ở quê',
-        date: '01/02 – 08/02/2027',
-        lunar: 'Chiều 25 Tết – Mùng 3',
-        route: 'Đón Tết Đinh Mùi tại Đô Lương',
-        distance: 0,
-        depart: '—',
-        arrive: '—',
-        charge: 'Trạm VinFast QL15 Đô Lương hoặc Siêu thị The City (60kW, 4 cổng).',
-        overnight: 'Đô Lương (Nghệ An)',
-        hotel: 'Nhà ở quê',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://maps.google.com/maps?cid=16981750157822441035',
-        notes: '8 ngày ở quê (25–29 Tết & Mùng 1–3; tháng Chạp thiếu chỉ có 29 ngày, Giao thừa tối Thứ Sáu 05/02 tức 29 Tết, Mùng 1 Thứ Bảy 06/02). Chiều Mùng 3 chủ động sạc đầy 100% pin xe.',
-        plannedStartMins: null,
-        checkpoints: [
-          { id: 'cp-5-1', name: 'Sắm Tết & Tất niên (25–29 Tết · Giao thừa tối 29)', type: 'activity', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: '', lat: 18.8968, lng: 105.2956 },
-          { id: 'cp-5-2', name: 'Chúc Tết gia đình (Mùng 1–3)', type: 'activity', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: '', lat: 18.8968, lng: 105.2956 },
-          { id: 'cp-5-3', name: 'Sạc đầy 100% pin chiều Mùng 3 (QL15)', type: 'charge', targetBattery: 100, kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 60, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=16981750157822441035', lat: 18.8968, lng: 105.2956 }
-        ]
-      },
-      {
-        id: 'leg-6',
-        startCoords: { lat: 18.8968, lng: 105.2956 },
-        endCoords: { lat: 16.0600, lng: 108.2111 },
-        phase: 'Lượt về',
-        date: 'Thứ Ba, 09/02/2027',
-        lunar: 'Mùng 4 Tết',
-        route: 'Đô Lương – Đà Nẵng',
-        distance: 542,
-        depart: '07:30',
-        arrive: '18:15 – 18:30',
-        charge: 'Xuân Khiêm – Hà Tĩnh (CT01, nghỉ sáng 20p). Trạm dừng nghỉ Thiên Phúc Đồng Hới (VinFast 24/24, ăn trưa & sạc 100% trong 1h30p). Tối sạc 31 Ngũ Hành Sơn Đà Nẵng. Dự phòng: VinFast Bạch Hà (đầu Nghệ An), Mộc Môn Trang (sát Thiên Phúc), SVĐ Tự Do Huế (nếu bé mỏi chiều).',
-        overnight: 'Đà Nẵng',
-        hotel: '',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x314757a2df169421:0x169cddae05d341b8?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-        notes: '07:30 rời Đô Lương → Trạm dừng nghỉ Xuân Khiêm – Hà Tĩnh (Hàm Nghi – Vũng Áng, CT01) 130 km (~2h13p), nghỉ sáng 20p → Trạm dừng nghỉ Thiên Phúc Đồng Hới 126 km (~2h08p, tổng 256 km), ăn trưa & sạc 100% (1h30p) → Đà Nẵng – Mỹ Khê 286 km (~4h40p, tổng 542 km, về tới nơi còn ~21% pin). Dự phòng: VinFast Bạch Hà (ĐH1, Nghệ An, cách Đô Lương 15,6 km), Charge+ Xuân Khiêm – Hà Tĩnh (120kW hướng Bắc→Nam, trả phí qua app), Mộc Môn Trang (VinFast 4.9/5 sát Thiên Phúc ~400m) hoặc ghé nghỉ/sạc nhẹ ở SVĐ Tự Do Huế nếu bé mỏi chặng chiều.',
-        plannedStartMins: 450,
-        checkpoints: [
-          { id: 'cp-6-1', name: 'Đô Lương (Xuất phát 07:30)', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=16981750157822441035', lat: 18.8968, lng: 105.2956 },
-          { id: 'cp-6-2', name: 'Trạm dừng nghỉ Xuân Khiêm – Hà Tĩnh (Nghỉ sáng 20p)', type: 'rest', kmFromStart: 130, driveMinsFromPrev: 133, stopMins: 20, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x3138590075346821:0x369f86f4c36627ab?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 18.199471, lng: 106.016175 },
-          { id: 'cp-6-3', name: 'Trạm dừng nghỉ Thiên Phúc Đồng Hới (Ăn trưa & Sạc)', type: 'lunch', targetBattery: 100, kmFromStart: 256, driveMinsFromPrev: 128, stopMins: 90, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x314757a2df169421:0x169cddae05d341b8?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 17.475094, lng: 106.573899 },
-          { id: 'cp-6-4', name: 'Đà Nẵng – Mỹ Khê (Đích & Sạc 31 Ngũ Hành Sơn)', type: 'arrive', kmFromStart: 542, driveMinsFromPrev: 280, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=16611725539458478396', lat: 16.050638, lng: 108.238636 }
-        ]
-      },
-      {
-        id: 'leg-7',
-        phase: 'Lượt về',
-        date: 'Thứ Tư, 10/02/2027',
-        lunar: 'Mùng 5 Tết',
-        route: 'Nghỉ trọn ngày tại Đà Nẵng',
-        distance: 0,
-        depart: '—',
-        arrive: '—',
-        charge: 'Sạc đầy 100% pin buổi tối tại 31 Ngũ Hành Sơn (5 trụ 120kW, 1 trụ 60kW).',
-        overnight: 'Đà Nẵng',
-        hotel: '',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://maps.google.com/maps?cid=16611725539458478396',
-        notes: 'Tránh di chuyển đường dài ngày Mùng 5. Cả nhà đi đường hoa sông Hàn, chơi biển Mỹ Khê, cà phê và nghỉ dưỡng.',
-        plannedStartMins: null,
-        checkpoints: [
-          { id: 'cp-7-1', name: 'Nghỉ dưỡng biển Mỹ Khê & đường hoa sông Hàn', type: 'activity', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: '', lat: 16.06, lng: 108.2111 },
-          { id: 'cp-7-2', name: 'Sạc đầy 100% tối Mùng 5 (31 Ngũ Hành Sơn)', type: 'charge', targetBattery: 100, kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 60, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=16611725539458478396', lat: 16.06, lng: 108.2111 }
-        ]
-      },
-      {
-        id: 'leg-8',
-        startCoords: { lat: 16.0600, lng: 108.2111 },
-        endCoords: { lat: 13.0875, lng: 109.3084 },
-        phase: 'Lượt về',
-        date: 'Thứ Năm, 11/02/2027',
-        lunar: 'Mùng 6 Tết',
-        route: 'Đà Nẵng – Phú Yên',
-        distance: 406,
-        depart: '08:00',
-        arrive: '15:50 – 16:15',
-        charge: 'Vincom Plaza Quảng Ngãi (250kW, sạc 95% & nghỉ 1h30p). Trạm dừng nghỉ Hoài Nhơn – Quy Nhơn FUTA (CT01, nghỉ 20p). Dự phòng sạc: VinFast QL1A Bồng Sơn (cách CT01 ~5,2 km). Tối sạc Vincom Plaza Tuy Hòa.',
-        overnight: 'Tuy Hòa (Phú Yên)',
-        hotel: '',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x316852d57476f683:0x85cab5ef02410edb?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-        notes: '08:00 rời Đà Nẵng → Vincom Plaza Quảng Ngãi 151 km (~2h11p), sạc 95% & nghỉ 1h30p → Trạm dừng nghỉ Hoài Nhơn – Quy Nhơn FUTA (CT01) 123 km (~1h54p, tổng 274 km), nghỉ ngắn 20p → Tuy Hòa 132 km (~1h59p, tổng 406 km, tới nơi khoảng 15:54, còn ~24% pin). Dự phòng sạc giữa đường: Trạm sạc VinFast QL1A Bồng Sơn (cách CT01 ~5,2 km / ~3p, tránh vào trung tâm Quy Nhơn).',
-        plannedStartMins: 480,
-        checkpoints: [
-          { id: 'cp-8-1', name: 'Đà Nẵng (Xuất phát 08:00)', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=16611725539458478396', lat: 16.06, lng: 108.2111 },
-          { id: 'cp-8-2', name: 'Vincom Plaza Quảng Ngãi (250kW · Sạc 95%)', type: 'charge', targetBattery: 95, kmFromStart: 151, driveMinsFromPrev: 131, stopMins: 90, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x316852d57476f683:0x85cab5ef02410edb?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 15.113528, lng: 108.810172 },
-          { id: 'cp-8-3', name: 'Trạm dừng nghỉ Hoài Nhơn – Quy Nhơn FUTA (CT01 · Nghỉ 20p)', type: 'rest', kmFromStart: 274, driveMinsFromPrev: 114, stopMins: 20, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x316f31001776639d:0xb9bdc6b4ce9a910e?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 14.132215, lng: 109.031717 },
-          { id: 'cp-8-4', name: 'Tuy Hòa, Phú Yên (Đích & Sạc đêm)', type: 'arrive', kmFromStart: 406, driveMinsFromPrev: 119, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=2558344328536391900', lat: 13.0875, lng: 109.3084 }
-        ]
-      },
-      {
-        id: 'leg-9',
-        startCoords: { lat: 13.0875, lng: 109.3084 },
-        endCoords: { lat: 10.6913, lng: 106.6421 },
-        phase: 'Lượt về',
-        date: 'Thứ Sáu, 12/02/2027',
-        lunar: 'Mùng 7 Tết',
-        route: 'Phú Yên – TP.HCM',
-        distance: 552,
-        depart: '06:30',
-        arrive: '17:20 – 17:35',
-        charge: '1) VinFast Tân Định (CT01, sạc 90% trong 45p); 2) VinFast Lương Sơn – Đại Ninh (24/24, sạc 100% & ăn trưa 1h25p); 3) Nghỉ chiều Trạm Km41+100 (30p, không sạc). Dự phòng sạc cho Tân Định: Vincom Ninh Hòa (24/24).',
-        overnight: 'TP.HCM',
-        hotel: 'Nhà (Lovera Vista, Bình Chánh)',
-        cost: 0,
-        status: 'Chưa đi',
-        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x317039007fa69e7b:0x17c605f31207ba4f?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-        notes: '06:30 rời Tuy Hòa → VinFast Tân Định (G34C+H6, ngay cao tốc CT01) 92 km (~1h34p), sạc 90% (45p) → VinFast Lương Sơn – Đại Ninh (787W+66X, 24/24) 212 km (~2h47p, tổng 304 km), ăn trưa & sạc 100% (1h25p) → Trạm dừng nghỉ Km41+100 (CT01) 180 km (~2h24p, tổng 484 km), nghỉ chiều 30p → Chung cư Lovera Vista 68 km (~1h25p, tổng 552 km, về tới nhà khoảng 17:20 còn ~31% pin). Dự phòng sạc cho Tân Định: VinFast Vincom Ninh Hòa (24/24, 4.9/5).',
-        plannedStartMins: 390,
-        checkpoints: [
-          { id: 'cp-9-1', name: 'Tuy Hòa (Xuất phát 06:30)', type: 'start', kmFromStart: 0, driveMinsFromPrev: 0, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps?cid=2558344328536391900', lat: 13.0875, lng: 109.3084 },
-          { id: 'cp-9-2', name: 'Trạm sạc VinFast Tân Định (CT01 · Sạc 90%)', type: 'charge', targetBattery: 90, kmFromStart: 92, driveMinsFromPrev: 94, stopMins: 45, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x317039007fa69e7b:0x17c605f31207ba4f?entry=gemini&utm_source=gemini&utm_campaign=gem-default', lat: 12.5063, lng: 109.0705 },
-          { id: 'cp-9-3', name: 'Trạm sạc VinFast Lương Sơn – Đại Ninh (Ăn trưa & Sạc)', type: 'lunch', targetBattery: 100, kmFromStart: 304, driveMinsFromPrev: 167, stopMins: 85, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/maps/search/?api=1&query=Tr%E1%BA%A1m+s%E1%BA%A1c+VinFast+787W%2B66X+L%C6%B0%C6%A1ng+S%C6%A1n+L%C3%A2m+%C4%90%E1%BB%93ng', lat: 11.2633, lng: 108.3457 },
-          { id: 'cp-9-4', name: 'Trạm dừng nghỉ Km41+100 (CT01 · Nghỉ chiều 30p)', type: 'rest', kmFromStart: 484, driveMinsFromPrev: 144, stopMins: 30, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.app.goo.gl/5gXLuRFmguc1ZhPX8', lat: 10.8075, lng: 107.1856 },
-          { id: 'cp-9-5', name: 'Chung cư Lovera Vista (Về tới nhà)', type: 'arrive', kmFromStart: 552, driveMinsFromPrev: 85, stopMins: 0, status: 'pending', activity: '', actualTime: '', batteryPct: null, mapUrl: 'https://maps.google.com/?q=10.6913,106.6421', lat: 10.6913, lng: 106.6421 }
-        ]
-      }
-    ];
+    const DEFAULT_LEGS = [];
 
-    const CHARGERS = [
-      {
-        area: 'Lương Sơn – Đại Ninh (Lượt đi)',
-        when: 'Ăn trưa sớm Ngày 1',
-        primary: 'Trạm sạc VinFast Lương Sơn – Đại Ninh (787W+66X)',
-        detail: '787W+66X, Lương Sơn – Đại Ninh, Lương Sơn, Lâm Đồng · Mở cửa 24/7',
-        backup: 'Trạm sạc VinFast 785W+C79 (QL28B) hoặc 6927+VH4 (Lương Bắc) ngay lân cận',
-        note: 'Cách Km41+100 đúng 180 km (~2h25p). Sạc đầy 100% kết hợp ăn trưa sớm trước khi chạy cao tốc 90 km/h ra Ninh Hòa.',
-        mapUrl: 'https://www.google.com/maps/search/?api=1&query=787W%2B66X%2C+L%C6%B0%C6%A1ng+S%C6%A1n+-+%C4%90%E1%BA%A1i+Ninh%2C+L%C6%B0%C6%A1ng+S%C6%A1n%2C+L%C3%A2m+%C4%90%E1%BB%93ng'
-      },
-      {
-        area: 'Tân Định / Ninh Hòa (Lượt đi)',
-        when: 'Sạc chiều Ngày 1',
-        primary: 'Trạm sạc VinFast Tân Định (G34C+H6 · Cao tốc CT01)',
-        detail: 'G34C+H6, Tân Định, Khánh Hòa · Ngay trục cao tốc CT01 · 4.5/5 (27 đánh giá)',
-        backup: 'Vincom Ninh Hòa (đường 2/4 · mở 24/7, 4.9/5 sao) hoặc Bến xe phía Nam Nha Trang',
-        note: 'Thuận đường cao tốc nhất, cách Lương Sơn – Đại Ninh 212 km (~2h47p), ghi nhận sạc thành công ổn định 30 ngày gần nhất; còn 92 km tới Tuy Hòa.',
-        mapUrl: 'https://maps.app.goo.gl/h2ULQQY8ZqrbKRFw9'
-      },
-      {
-        area: 'Phan Thiết / Vĩnh Hảo (Lượt về)',
-        when: 'Ăn trưa Mùng 7 & Dự phòng Ngày 1',
-        primary: 'Trạm dừng nghỉ TTC Châu Thành (Km205)',
-        detail: 'Km 205+092 Vĩnh Hảo – Phan Thiết · 7 trụ (14 cổng) phải tuyến, 6 trụ (12 cổng) trái tuyến',
-        backup: 'Các trạm VinFast gần nút giao Phan Thiết',
-        note: 'Bãi xe rộng có mái che, WC sạch sẽ, dùng chính cho lượt về Mùng 7 hoặc dự phòng lượt đi.',
-        mapUrl: 'https://maps.google.com/maps?cid=18044842960989706799'
-      },
-      {
-        area: 'Cam Lâm (Lượt về)',
-        when: 'Sạc chiều Mùng 7',
-        primary: 'Cây xăng Trung Hòa – Cam Lâm',
-        detail: 'QL1, Suối Tân, Cam Lâm · 8 cổng 120kW, 6 cổng 60kW, 6 cổng 20kW · 24/7',
-        backup: 'Bến xe phía Nam Nha Trang (2 cổng 250kW, 8 cổng 80kW · 24/7)',
-        note: 'Thuận chiều vào Nam trên lượt về. Rất nhiều cổng sạc, có mái che, WC sạch sẽ, hạn chế xếp hàng dịp Tết.',
-        mapUrl: 'https://maps.google.com/maps?cid=13828890632803888834'
-      },
-      {
-        area: 'Tuy Hòa, Phú Yên',
-        when: 'Nghỉ đêm Ngày 1 & Mùng 6',
-        primary: 'Vincom Plaza Tuy Hòa (Hầm B1)',
-        detail: 'ĐL Hùng Vương · 6 trụ 60kW & 6 trụ 30kW',
-        backup: 'Bưu cục cấp 3 Hùng Vương, Bình Kiến (250kW, 60kW)',
-        note: 'Ngay TTTM tiện mua đồ cho bé; có thêm 6 trụ 30kW dưới hầm ít đông.',
-        mapUrl: 'https://maps.google.com/maps?cid=2558344328536391900'
-      },
-      {
-        area: 'Quy Nhơn',
-        when: 'Nghỉ ngắn Ngày 2 & Mùng 6',
-        primary: 'MM Mega Market Quy Nhơn',
-        detail: 'QL1D, bãi xe siêu thị · 120kW, 60kW',
-        backup: 'Các trạm VinFast trung tâm TP. Quy Nhơn',
-        note: 'Bãi xe rộng, tiện cho bé nghỉ giữa chừng trên chặng Tuy Hòa – Quảng Ngãi. Lưu ý trạm Quê Hương Đức Phổ đã ngừng hoạt động.',
-        mapUrl: 'https://maps.google.com/maps?cid=7556388693179415696'
-      },
-      {
-        area: 'TP. Quảng Ngãi',
-        when: 'Bắt buộc sạc Ngày 2 & Mùng 6',
-        primary: 'Vincom Plaza Quảng Ngãi (Hầm B1 / sau TTTM)',
-        detail: '26 Lê Thánh Tôn, Cẩm Thành · 1 cổng 250kW, 1 cổng 30kW, 1 cổng 11kW · 24/7',
-        backup: 'Trạm VinFast Đ. Phạm Quang Ảnh, Nghĩa Lộ (4 trụ/8 cổng, phòng lạnh)',
-        note: 'Sạc đầy trước/sau cao tốc Đà Nẵng – Quảng Ngãi vì đường rừng núi dốc nhiều, ít exit. Cách Tuy Hòa 257 km (~3h54p), Hội An 127 km (~2h03p), Đà Nẵng 151 km (~2h11p).',
-        mapUrl: 'https://maps.google.com/maps?cid=11551685013887107669'
-      },
-      {
-        area: 'Hội An',
-        when: 'Nghỉ đêm Ngày 2',
-        primary: 'Trạm sạc VinFast 07 Trường Sa',
-        detail: '07 Trường Sa, Ngũ Hành Sơn · 1 cổng 250kW, 10 cổng 60kW · 24/7',
-        backup: 'CHXD PE Số 3 (158 Nguyễn Tất Thành · 120kW, 60kW)',
-        note: 'Công suất lớn, bãi rộng, có cả chỗ đỗ riêng sau khi sạc xong.',
-        mapUrl: 'https://maps.google.com/maps?cid=14511429187846508936'
-      },
-      {
-        area: 'TP. Huế',
-        when: 'Nghỉ đêm Ngày 3',
-        primary: 'Trạm sạc VinFast SVĐ Tự Do',
-        detail: 'Bà Triệu / 48 Nguyễn Thái Học · 14 trụ 60kW, 1 trụ 250kW',
-        backup: 'Vincom Plaza Huế (50A Hùng Vương · 60kW, 24/7)',
-        note: 'Số lượng trụ cực lớn ngay trung tâm Huế, bãi đỗ mênh mông.',
-        mapUrl: 'https://maps.google.com/maps?cid=17115274014846586513'
-      },
-      {
-        area: 'Đồng Hới / Hà Tĩnh',
-        when: 'Ăn trưa Ngày 4 & Mùng 4',
-        primary: 'Trạm dừng nghỉ Thiên Phúc',
-        detail: 'Đường tránh TP. Đồng Hới · DC 60kW+ · Mở 24/7 (35+ trạm quanh Đồng Hới)',
-        backup: 'Vincom Plaza Đồng Hới hoặc DV Thành Sen (TP. Hà Tĩnh · 120kW)',
-        note: 'Ra vào đường tránh nhanh; nên mang sẵn đồ ăn nhẹ cho bé.',
-        mapUrl: 'https://maps.google.com/maps?cid=1629420904693055928'
-      },
-      {
-        area: 'Đô Lương, Nghệ An',
-        when: 'Ở quê 8 ngày',
-        primary: 'Trạm sạc VinFast QL15 Đô Lương',
-        detail: 'Quốc lộ 15, Đô Lương, Nghệ An',
-        backup: 'Siêu thị The City Đô Lương (60kW, 4 cổng) & CHXD Thái Sơn (120kW)',
-        note: 'Chiều Mùng 3 chủ động sạc đầy 100% trước khi rời quê sáng Mùng 4.',
-        mapUrl: 'https://maps.google.com/maps?cid=16981750157822441035'
-      },
-      {
-        area: 'Đà Nẵng',
-        when: 'Nghỉ Mùng 4 & Mùng 5',
-        primary: 'Trạm sạc VinFast 31 Ngũ Hành Sơn',
-        detail: '31 Ngũ Hành Sơn · 8 cổng 120kW, 4 cổng 60kW · 24/7',
-        backup: 'PVOIL 491 Lê Văn Hiến (6 cổng 360kW) · Vincom Ngô Quyền (250kW/180kW)',
-        note: 'Gần biển Mỹ Khê, rộng rãi, có quán cafe và chỗ rửa xe miễn phí.',
-        mapUrl: 'https://maps.google.com/maps?cid=16611725539458478396'
-      }
-    ];
+    const CHARGERS = [];
 
 
-    const DEFAULT_CHECKLIST = [
-      { id: 'c1', group: 'Xe điện VF 6 Plus', text: 'Kiểm tra áp suất lốp, lốp dự phòng/bơm mini & nước rửa kính', done: false },
-      { id: 'c2', group: 'Xe điện VF 6 Plus', text: 'Vệ sinh thẻ nhớ camera hành trình 70mai A510 & kiểm tra pin chìa khóa CR2032', done: false },
-      { id: 'c3', group: 'Xe điện VF 6 Plus', text: 'Nạp tiền ví VETC / ePass qua trạm thu phí không dừng', done: false },
-      { id: 'c4', group: 'Xe điện VF 6 Plus', text: 'Cài sẵn & cập nhật app VinFast, sạc đầy 100% tối 28/01', done: false },
-      { id: 'c5', group: 'Bé 15 tháng tuổi', text: 'Ghế ô tô chuyên dụng (car seat) lắp chắc chắn ở hàng ghế sau', done: false },
-      { id: 'c6', group: 'Bé 15 tháng tuổi', text: 'Bỉm/tã, khăn ướt, bình sữa, sữa bột/sữa hộp & bình nước ấm', done: false },
-      { id: 'c7', group: 'Bé 15 tháng tuổi', text: 'Đồ ăn vặt, bánh ăn dặm, cháo tươi dự phòng & túi thuốc cơ bản cho bé', done: false },
-      { id: 'c8', group: 'Bé 15 tháng tuổi', text: 'Đồ chơi nhỏ, gối tựa cổ, chăn mỏng & 1–2 bộ đồ dễ thay ngay trên xe', done: false },
-      { id: 'c9', group: 'Gia đình & Quà Tết', text: 'CCCD, GPLX, giấy đăng ký xe, bảo hiểm & giấy khai sinh (bản sao) của bé', done: false },
-      { id: 'c10', group: 'Gia đình & Quà Tết', text: 'Chốt & lưu xác nhận đặt phòng khách sạn (đã gồm buffet sáng)', done: false },
-      { id: 'c11', group: 'Gia đình & Quà Tết', text: 'Quà Tết biếu ông bà, họ hàng & phong bao lì xì (tiền lẻ)', done: false },
-      { id: 'c12', group: 'Gia đình & Quà Tết', text: 'Áo ấm & mũ len (thời tiết Huế – Nghệ An cuối tháng 1 đầu tháng 2 khá lạnh)', done: false }
-    ];
+    const DEFAULT_CHECKLIST = [];
+
+    const DEFAULT_TRIP_META = {
+      badge: 'Chưa nạp lịch trình · Bấm Nhập JSON',
+      title: 'Lịch trình',
+      vehicle: 'Xe điện (thực tế ~360 km · trừ hao 300 km)',
+      travelers: ''
+    };
+
+    let loadedFileHandle = null;
 
     let state = {
-      legs: JSON.parse(JSON.stringify(DEFAULT_LEGS)),
-      checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
+      legs: [],
+      checklist: [],
       activeTab: 'itinerary',
       activePhase: 'all',
       batteryPct: 85,
-      tripMeta: {
-        badge: 'Tết Đinh Mùi 2027 · 29/01 – 12/02 (15 ngày)',
-        title: 'TP.HCM ⇄ Đô Lương, Nghệ An',
-        vehicle: 'VF 6 Plus (thực tế ~360 km · trừ hao 300 km)',
-        travelers: '2 vợ chồng & bé 15 tháng'
-      },
+      tripMeta: { ...DEFAULT_TRIP_META },
       driveMode: 'real360',
       driveModeRanges: { real360: 360, eco90: 300, fast110: 255, dash418: 418 },
       chargerQuery: '',
-      expandedLegs: { 'leg-1': true, 'leg-2': true, 'leg-3': true, 'leg-4': true, 'leg-5': true, 'leg-6': true, 'leg-7': true, 'leg-8': true, 'leg-9': true },
+      expandedLegs: {},
       expenses: [],
-      expenseFilter: 'all'
+      expenseFilter: 'all',
+      loadedFileName: ''
     };
 
     const EXPENSE_CATEGORIES = [
@@ -1559,6 +1343,9 @@
             dash418: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.dash418) || 418))
           };
         }
+        if (typeof parsed.loadedFileName === 'string') {
+          state.loadedFileName = parsed.loadedFileName;
+        }
       } catch (e) {
         // Ignore storage errors inside restricted environments
       }
@@ -1574,6 +1361,7 @@
           batteryPct: state.batteryPct,
           driveMode: state.driveMode,
           driveModeRanges: state.driveModeRanges,
+          loadedFileName: state.loadedFileName || '',
           driveModeV2: true
         }));
       } catch (e) {
@@ -2022,6 +1810,17 @@
         travEl.textContent = meta.travelers || '';
         travWrap.classList.toggle('hidden', !meta.travelers);
       }
+      const fileBadge = document.getElementById('loaded-file-badge');
+      const fileNameEl = document.getElementById('loaded-file-name');
+      if (fileBadge && fileNameEl) {
+        if (state.loadedFileName) {
+          fileNameEl.textContent = state.loadedFileName;
+          fileBadge.classList.remove('hidden');
+        } else {
+          fileNameEl.textContent = '';
+          fileBadge.classList.add('hidden');
+        }
+      }
     }
 
     function openTripMetaModal() {
@@ -2230,7 +2029,155 @@
       }
     }
 
+    let nextMilestoneInlineMode = null;
+
+    function getNextMilestoneTarget() {
+      if (!Array.isArray(state.legs) || state.legs.length === 0) return null;
+      const leg = state.legs.find(l => l.status === 'Đang đi')
+        || state.legs.find(l => l.status !== 'Hoàn thành');
+      if (!leg) return null;
+      ensureLegCheckpoints(leg);
+      const cps = leg.checkpoints || [];
+      if (cps.length === 0) return null;
+      const idx = cps.findIndex(c => c.status === 'active' || c.status === 'pending');
+      if (idx === -1) return null;
+      return { leg, cp: cps[idx], idx, nextCp: cps[idx + 1] || null };
+    }
+
+    function computePreviewNextArrivalPct(leg, curIdx, departPct) {
+      const cps = leg.checkpoints || [];
+      const nextCp = cps[curIdx + 1];
+      if (!nextCp || departPct === null || isNaN(departPct)) return null;
+      const m = computeLegMetrics(leg);
+      const effRange = m.effectiveRangeKm || 300;
+      const curKm = Number(cps[curIdx].kmFromStart) || 0;
+      const nextKm = Number(nextCp.kmFromStart) || curKm;
+      const segKm = Math.max(0, nextKm - curKm);
+      const usedPct = (segKm / effRange) * 100;
+      return Math.max(0, Math.min(100, Math.round(departPct - usedPct)));
+    }
+
+    function renderNextMilestone() {
+      const host = document.getElementById('next-milestone-container');
+      if (!host) return;
+      const target = getNextMilestoneTarget();
+      if (!target) {
+        host.innerHTML = '';
+        return;
+      }
+
+      const { leg, cp, idx, nextCp } = target;
+      const m = computeLegMetrics(leg);
+      const etaMins = m.cpETAs[idx];
+      const estBat = m.cpEstBattery ? m.cpEstBattery[idx] : null;
+      const isStopped = cp.status === 'active';
+      const isStart = cp.type === 'start';
+      const isArrive = cp.type === 'arrive';
+
+      let actionType = 'arrive';
+      let actionLabel = 'Đã đến';
+      let statusBadge = 'Mốc tiếp theo';
+      let badgeCls = 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
+
+      if (isStart && cp.status === 'pending') {
+        actionType = 'depart';
+        actionLabel = 'Đã xuất phát';
+        statusBadge = 'Chuẩn bị xuất phát';
+        badgeCls = 'bg-sky-500/20 text-sky-200 border-sky-400/30';
+      } else if (isStopped) {
+        actionType = 'depart';
+        actionLabel = 'Xuất phát tiếp';
+        statusBadge = 'Đang dừng tại mốc';
+        badgeCls = 'bg-amber-500/20 text-amber-200 border-amber-400/30';
+      } else if (isArrive) {
+        actionType = 'arrive';
+        actionLabel = 'Đã đến đích';
+        statusBadge = 'Đích đến chặng này';
+        badgeCls = 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
+      }
+
+      const mapHref = cp.mapUrl || (cp.lat && cp.lng ? `https://www.google.com/maps?q=${cp.lat},${cp.lng}` : (leg.mapUrl || ''));
+      const defaultBat = actionType === 'depart'
+        ? (cp.batteryDepart ?? cp.targetBattery ?? (isStart ? state.batteryPct : (estBat ?? 80)))
+        : (cp.batteryArrive ?? estBat ?? state.batteryPct);
+
+      const inlineOpen = nextMilestoneInlineMode === `${leg.id}:${cp.id}:${actionType}`;
+      const previewNextPct = (inlineOpen && actionType === 'depart' && nextCp)
+        ? computePreviewNextArrivalPct(leg, idx, Number(defaultBat))
+        : null;
+
+      host.innerHTML = `
+        <div class="rounded-3xl bg-gradient-to-br from-stone-900 via-[#1a2621] to-[#064e3b] text-white p-4 sm:p-5 shadow-md border border-emerald-900/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${badgeCls} shrink-0">${statusBadge}</span>
+              <span class="text-xs text-stone-300 truncate">${escapeHtml(leg.route)}${leg.date ? ' · ' + escapeHtml(leg.date) : ''}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${mapHref ? `<a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-300"></i>
+                <span>Maps</span>
+              </a>` : ''}
+              <button type="button" data-action="nm-edit-cp" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 text-[11px] font-medium transition cursor-pointer">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+                <span>Sửa</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <h3 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-snug">${escapeHtml(cp.name)}</h3>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-300">
+                <span class="inline-flex items-center gap-1 tabular-nums"><i data-lucide="milestone" class="w-3.5 h-3.5 text-emerald-300"></i>Km ${formatNumber(cp.kmFromStart || 0)}</span>
+                ${etaMins !== null && etaMins !== undefined ? `<span class="inline-flex items-center gap-1 tabular-nums"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-300"></i>Dự kiến ${formatHHMM(etaMins)}</span>` : ''}
+                ${estBat !== null && estBat !== undefined ? `<span class="inline-flex items-center gap-1 tabular-nums font-semibold ${estBat <= 20 ? 'text-rose-300' : 'text-emerald-300'}"><i data-lucide="battery-charging" class="w-3.5 h-3.5"></i>Pin dự kiến ~${estBat}%</span>` : ''}
+                ${cp.targetBattery ? `<span class="inline-flex items-center gap-1 tabular-nums text-sky-300">Mục tiêu sạc ${cp.targetBattery}%</span>` : ''}
+              </div>
+            </div>
+            <button type="button" data-action="nm-toggle-inline" data-key="${escapeHtml(leg.id + ':' + cp.id + ':' + actionType)}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl ${isStopped ? 'bg-emerald-500 hover:bg-emerald-400 text-stone-950' : 'bg-white hover:bg-stone-100 text-stone-900'} text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap shrink-0">
+              <i data-lucide="${actionType === 'depart' ? 'navigation' : 'check-circle-2'}" class="w-4 h-4"></i>
+              <span>${actionLabel}</span>
+            </button>
+          </div>
+
+          ${inlineOpen ? `
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
+                <div class="flex-1 min-w-0">
+                  <label for="nm-bat-input" class="block text-[11px] font-semibold text-emerald-200 mb-1">
+                    ${actionType === 'depart' ? '% Pin lúc xuất phát (để tính lại các mốc sau)' : '% Pin lúc đến (tùy chọn, dùng hiệu chuẩn km/%)'}
+                  </label>
+                  <div class="relative">
+                    <input id="nm-bat-input" type="number" inputmode="numeric" min="0" max="100" step="1" value="${defaultBat !== null && defaultBat !== undefined ? defaultBat : ''}" placeholder="VD: ${actionType === 'depart' ? '90' : '35'}" class="w-full px-3 py-2 pr-8 rounded-xl bg-white text-stone-900 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400">%</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-action="nm-cancel-inline" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 text-xs font-semibold cursor-pointer">Hủy</button>
+                  <button type="button" data-action="nm-confirm-inline" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" data-mode="${actionType}" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-bold cursor-pointer">Xác nhận</button>
+                </div>
+              </div>
+              ${actionType === 'depart' ? `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] text-stone-300">Chọn nhanh:</span>
+                    ${[80, 85, 90, 95, 100].map(v => `<button type="button" data-action="nm-bat-chip" data-val="${v}" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-emerald-500 hover:text-stone-950 text-white text-[11px] font-bold tabular-nums cursor-pointer transition">${v}%</button>`).join('')}
+                  </div>
+                  ${nextCp ? `<div id="nm-next-bat-preview" data-leg-id="${escapeHtml(leg.id)}" data-cur-idx="${idx}" class="text-[11px] font-semibold text-emerald-200 tabular-nums">
+                    ${previewNextPct !== null ? `→ Tới ${escapeHtml(nextCp.name)} còn ~${previewNextPct}% pin` : ''}
+                  </div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderItinerary() {
+      renderNextMilestone();
       renderLegStatsTable();
       const container = document.getElementById('itinerary-list');
       const filtered = state.activePhase === 'all'
@@ -2248,6 +2195,30 @@
         }
       });
 
+      if (state.legs.length === 0) {
+        container.innerHTML = `
+          <div class="bento-card border border-stone-200/80 p-8 text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-[#ddf0e0] text-emerald-700 flex items-center justify-center">
+              <i data-lucide="file-json" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1 max-w-md mx-auto">
+              <h3 class="text-base font-bold text-stone-900">Chưa có lịch trình nào được nạp</h3>
+              <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">Tải file JSON lịch trình bạn đã lưu trên GitHub/điện thoại để nạp đầy đủ chặng đi, trạm sạc và checklist — hoặc tạo chặng mới ngay.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button type="button" data-action="empty-import-json" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Nạp file JSON lịch trình</span>
+              </button>
+              <button type="button" data-action="empty-add-leg" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Tạo chặng đầu tiên</span>
+              </button>
+            </div>
+          </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
       if (filtered.length === 0) {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">Chưa có chặng nào trong mục này.</div>`;
         return;
@@ -3206,6 +3177,40 @@
       });
     }
 
+    let pendingSharePayload = null;
+
+    function openShareTargetModal(combined, titleHint) {
+      pendingSharePayload = { combined, titleHint };
+      const preview = document.getElementById('share-preview-text');
+      if (preview) preview.textContent = combined || titleHint || '';
+
+      const sel = document.getElementById('share-target-leg-select');
+      const wrap = document.getElementById('share-leg-select-wrap');
+      const noLegHint = document.getElementById('share-no-leg-hint');
+      if (sel && wrap && noLegHint) {
+        if (state.legs.length > 0) {
+          const activeLeg = state.legs.find(l => l.status === 'Đang đi')
+            || state.legs.find(l => l.status !== 'Hoàn thành')
+            || state.legs[0];
+          sel.innerHTML = state.legs.map(l =>
+            `<option value="${escapeHtml(l.id)}" ${activeLeg && l.id === activeLeg.id ? 'selected' : ''}>${escapeHtml(l.route)}${l.date ? ' (' + escapeHtml(l.date) + ')' : ''}</option>`
+          ).join('');
+          wrap.classList.remove('hidden');
+          noLegHint.classList.add('hidden');
+        } else {
+          sel.innerHTML = '';
+          wrap.classList.add('hidden');
+          noLegHint.classList.remove('hidden');
+        }
+      }
+      document.getElementById('share-target-modal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeShareTargetModal() {
+      document.getElementById('share-target-modal')?.classList.add('hidden');
+    }
+
     function handleIncomingShareTarget() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -3220,16 +3225,10 @@
         if (shareUrl && !shareText.includes(shareUrl)) parts.push(shareUrl);
         const combined = parts.join('\n').trim();
 
-        switchTab('chargers');
-        openChargerModal(null);
-        const rawBox = document.getElementById('chg-gmaps-raw');
-        if (rawBox) rawBox.value = combined;
-        parseAndFillChargerFromMaps(combined, shareTitle);
-
-        // Clean query params so page reload doesn't re-trigger modal
         const cleanUrl = window.location.pathname + window.location.hash;
         window.history.replaceState({}, document.title, cleanUrl);
-        showToast('Đã nhận địa điểm chia sẻ từ Google Maps');
+
+        openShareTargetModal(combined, shareTitle);
       } catch (e) {
         // ignore URL parse issues
       }
@@ -3842,6 +3841,9 @@
       if (isEdit) delBtn.classList.remove('hidden');
       else delBtn.classList.add('hidden');
 
+      document.getElementById('cp-charger-picker-panel')?.classList.add('hidden');
+      const cpPickTxt = document.getElementById('cp-charger-picker-btn-text');
+      if (cpPickTxt) cpPickTxt.textContent = `Mở kho trạm (${chargersList.length})`;
       document.getElementById('checkpoint-modal').classList.remove('hidden');
     }
 
@@ -3853,25 +3855,244 @@
       document.getElementById('leg-modal').classList.add('hidden');
     }
 
-    function exportJSON() {
-      const payload = {
-        app: 'Road Trip Tracker - VF6 Plus',
+    function buildExportPayload() {
+      return {
+        app: 'Lịch trình',
+        version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '1.2.0',
         exportedAt: new Date().toISOString(),
         tripMeta: state.tripMeta,
+        batteryPct: state.batteryPct,
+        driveMode: state.driveMode,
+        driveModeRanges: state.driveModeRanges,
         legs: state.legs,
+        chargers: chargersList,
         checklist: state.checklist,
         expenses: state.expenses
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    }
+
+    async function exportJSON() {
+      const payload = buildExportPayload();
+      const jsonText = JSON.stringify(payload, null, 2);
+      const targetName = (state.loadedFileName && state.loadedFileName.trim())
+        ? state.loadedFileName.trim()
+        : 'lich-trinh.json';
+
+      // Write directly back into the exact loaded file if File System Access API handle is active
+      if (loadedFileHandle && typeof loadedFileHandle.createWritable === 'function') {
+        try {
+          const writable = await loadedFileHandle.createWritable();
+          await writable.write(jsonText);
+          await writable.close();
+          showToast(`Đã lưu đè trực tiếp vào "${targetName}"`);
+          return;
+        } catch (err) {
+          // Fall back to browser download with the exact loaded filename
+        }
+      }
+
+      const blob = new Blob([jsonText], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'lich-trinh-tet-2027-vf6.json';
+      a.download = targetName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Đã xuất file JSON lịch trình');
+      showToast(`Đã xuất file "${targetName}"`);
+    }
+
+    function applyImportedJSON(parsed, fileName = '') {
+      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+      if (parsed.tripMeta && typeof parsed.tripMeta === 'object') {
+        state.tripMeta = { ...DEFAULT_TRIP_META, ...parsed.tripMeta };
+      }
+      if (Array.isArray(parsed.legs)) {
+        state.legs = parsed.legs.map(ensureLegCheckpoints);
+        state.expandedLegs = {};
+        state.legs.forEach(l => { state.expandedLegs[l.id] = true; });
+      }
+      if (Array.isArray(parsed.chargers)) {
+        chargersList = parsed.chargers.map((c, idx) => ({
+          id: c.id || `chg-imp-${Date.now()}-${idx}`,
+          area: String(c.area || '').trim(),
+          when: String(c.when || '').trim(),
+          primary: String(c.primary || '').trim(),
+          detail: String(c.detail || '').trim(),
+          backup: String(c.backup || '').trim(),
+          note: String(c.note || '').trim(),
+          mapUrl: String(c.mapUrl || '').trim()
+        }));
+        saveChargers();
+      }
+      if (Array.isArray(parsed.checklist)) state.checklist = parsed.checklist;
+      if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
+      if (typeof parsed.batteryPct === 'number') state.batteryPct = parsed.batteryPct;
+      if (parsed.driveMode) state.driveMode = parsed.driveMode;
+      if (parsed.driveModeRanges && typeof parsed.driveModeRanges === 'object') {
+        state.driveModeRanges = {
+          real360: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.real360) || 360)),
+          eco90: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.eco90) || 300)),
+          fast110: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.fast110) || 255)),
+          dash418: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.dash418) || 418))
+        };
+      }
+      if (fileName) state.loadedFileName = fileName;
+      state.activePhase = 'all';
+      saveState();
+      renderTripMeta();
+      renderKPIs();
+      renderItinerary();
+      renderEstimator();
+      renderChargers();
+      renderExpenses();
+      renderChecklist();
+      const chgNote = Array.isArray(parsed.chargers) ? ` · ${chargersList.length} trạm sạc` : '';
+      showToast(`Đã nạp "${fileName || 'file JSON'}" (${state.legs.length} chặng${chgNote})`);
+    }
+
+    async function triggerImportJSON() {
+      if (typeof window.showOpenFilePicker === 'function') {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{ description: 'JSON lịch trình', accept: { 'application/json': ['.json'] } }]
+          });
+          if (!handle) return;
+          const file = await handle.getFile();
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          loadedFileHandle = handle;
+          applyImportedJSON(parsed, file.name);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      document.getElementById('input-import-file')?.click();
+    }
+
+    function renderCpChargerPickerList(query = '') {
+      const listEl = document.getElementById('cp-charger-picker-list');
+      if (!listEl) return;
+      const q = normalizeVN(query).trim();
+      const items = !q
+        ? chargersList
+        : chargersList.filter(c =>
+            normalizeVN(c.area).includes(q) ||
+            normalizeVN(c.primary).includes(q) ||
+            normalizeVN(c.detail).includes(q)
+          );
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="text-[11px] text-stone-500 text-center py-3 bg-white rounded-lg border border-stone-200">${chargersList.length === 0 ? 'Kho Trạm sạc đang trống. Hãy nạp file JSON hoặc thêm trạm trước.' : 'Không tìm thấy trạm sạc phù hợp.'}</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(c => `
+        <button type="button" data-action="pick-cp-charger" data-id="${escapeHtml(c.id)}" class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-[#ddf0e0]/60 border border-stone-200/80 hover:border-emerald-300 transition cursor-pointer flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-emerald-700">${escapeHtml(c.area || 'Trạm sạc')}</div>
+            <div class="text-xs font-bold text-stone-900 truncate">${escapeHtml(c.primary)}</div>
+            ${c.detail ? `<div class="text-[11px] text-stone-500 truncate">${escapeHtml(c.detail)}</div>` : ''}
+          </div>
+          <span class="shrink-0 px-2 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-semibold">Chọn</span>
+        </button>
+      `).join('');
+    }
+
+    let zaloScope = 'all';
+
+    function generateZaloSummaryText() {
+      const includeItin = document.getElementById('zalo-opt-itinerary')?.checked ?? true;
+      const includeExp = document.getElementById('zalo-opt-expenses')?.checked ?? true;
+      const includeExpItems = document.getElementById('zalo-opt-expense-items')?.checked ?? false;
+
+      const lines = [];
+      const title = state.tripMeta.title || 'Lịch trình';
+      lines.push(`🚗 ${title.toUpperCase()}`);
+      if (state.tripMeta.badge) lines.push(`📅 ${state.tripMeta.badge}`);
+      if (state.tripMeta.vehicle) lines.push(`⚡ ${state.tripMeta.vehicle}`);
+
+      if (includeItin && state.legs.length > 0) {
+        const legsPool = zaloScope === 'progress'
+          ? state.legs.filter(l => l.status === 'Đang đi' || l.status === 'Hoàn thành')
+          : state.legs;
+        const totalKm = legsPool.reduce((s, l) => s + (Number(l.distance) || 0), 0);
+        const doneKm = legsPool.reduce((s, l) => s + computeLegMetrics(l).kmDone, 0);
+        const doneLegs = legsPool.filter(l => l.status === 'Hoàn thành').length;
+
+        lines.push('');
+        lines.push(`📍 TIẾN ĐỘ LỘ TRÌNH (${doneLegs}/${legsPool.length} chặng · ${formatNumber(doneKm)}/${formatNumber(totalKm)} km)`);
+        if (legsPool.length === 0) {
+          lines.push('- Chưa có chặng nào đang chạy hoặc hoàn thành.');
+        } else {
+          legsPool.forEach((l, i) => {
+            const m = computeLegMetrics(l);
+            const icon = l.status === 'Hoàn thành' ? '✅' : (l.status === 'Đang đi' ? '▶️' : '⏳');
+            const kmPart = Number(l.distance) > 0 ? `${formatNumber(l.distance)} km` : 'Nghỉ';
+            const batPart = m.isBatCalibrated ? ` · ~${(m.effectiveRangeKm / 100).toFixed(2).replace('.', ',')} km/%` : '';
+            lines.push(`${icon} ${i + 1}. ${l.route} (${kmPart}${batPart})`);
+          });
+        }
+      }
+
+      if (includeExp) {
+        const totalExp = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        lines.push('');
+        lines.push(`💰 TỔNG CHI TIÊU: ${formatNumber(totalExp)} đ`);
+        if (state.expenses.length === 0) {
+          lines.push('- Chưa ghi nhận khoản chi nào.');
+        } else {
+          const byCat = {};
+          state.expenses.forEach(e => {
+            const cat = e.category || 'Khác';
+            byCat[cat] = (byCat[cat] || 0) + (Number(e.amount) || 0);
+          });
+          Object.entries(byCat)
+            .sort((a, b) => b[1] - a[1])
+            .forEach(([cat, sum]) => {
+              lines.push(`- ${cat}: ${formatNumber(sum)} đ`);
+            });
+          if (includeExpItems) {
+            lines.push('');
+            lines.push('📋 CHI TIẾT KHOẢN CHI:');
+            state.expenses.forEach((e, idx) => {
+              const notePart = e.note ? ` (${e.note})` : '';
+              lines.push(`${idx + 1}. ${e.category}: ${formatNumber(e.amount)} đ${notePart}`);
+            });
+          }
+        }
+      }
+
+      return lines.join('\n');
+    }
+
+    function openZaloSummaryModal() {
+      const out = document.getElementById('zalo-summary-output');
+      if (out) out.value = generateZaloSummaryText();
+      document.getElementById('zalo-summary-modal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeZaloSummaryModal() {
+      document.getElementById('zalo-summary-modal')?.classList.add('hidden');
+    }
+
+    function sortAndRebalanceCheckpoints(leg, changedCpId = '') {
+      if (!leg || !Array.isArray(leg.checkpoints) || leg.checkpoints.length <= 1) return;
+      const startCps = leg.checkpoints.filter(c => c.type === 'start');
+      const arriveCps = leg.checkpoints.filter(c => c.type === 'arrive');
+      const midCps = leg.checkpoints
+        .filter(c => c.type !== 'start' && c.type !== 'arrive')
+        .sort((a, b) => (Number(a.kmFromStart) || 0) - (Number(b.kmFromStart) || 0));
+      leg.checkpoints = [...startCps, ...midCps, ...arriveCps];
+
+      for (let i = 1; i < leg.checkpoints.length; i++) {
+        const dKm = Math.max(0, (Number(leg.checkpoints[i].kmFromStart) || 0) - (Number(leg.checkpoints[i - 1].kmFromStart) || 0));
+        if (!changedCpId || leg.checkpoints[i].id === changedCpId || leg.checkpoints[i - 1].id === changedCpId) {
+          leg.checkpoints[i].driveMinsFromPrev = Math.max(10, Math.round((dKm / 72) * 60));
+        }
+      }
     }
 
     // Event bindings
@@ -4193,17 +4414,13 @@
             lat: latRaw !== '' ? parseFloat(latRaw) : null,
             lng: lngRaw !== '' ? parseFloat(lngRaw) : null
           };
-          // Insert sorted by kmFromStart (before final destination if possible)
           leg.checkpoints.push(newCp);
-          leg.checkpoints.sort((a, b) => (Number(a.kmFromStart) || 0) - (Number(b.kmFromStart) || 0));
-          // Rebalance driveMinsFromPrev proportionally for newly inserted stops
-          for (let i = 1; i < leg.checkpoints.length; i++) {
-            const dKm = Math.max(0, (Number(leg.checkpoints[i].kmFromStart) || 0) - (Number(leg.checkpoints[i - 1].kmFromStart) || 0));
-            if (leg.checkpoints[i].id === newCp.id || (i > 0 && leg.checkpoints[i - 1].id === newCp.id)) {
-              leg.checkpoints[i].driveMinsFromPrev = Math.max(10, Math.round((dKm / 72) * 60));
-            }
-          }
+          sortAndRebalanceCheckpoints(leg, newCp.id);
           targetIdx = leg.checkpoints.findIndex(c => c.id === newCp.id);
+        }
+        if (cpId) {
+          sortAndRebalanceCheckpoints(leg, cpId);
+          targetIdx = leg.checkpoints.findIndex(c => c.id === cpId);
         }
 
         // If marked active or done, mark earlier checkpoints as done
@@ -4391,11 +4608,241 @@
       });
 
       document.getElementById('btn-reset-chargers')?.addEventListener('click', () => {
-        if (!window.confirm('Khôi phục danh sách trạm sạc về mặc định? (Lộ trình và chi tiêu không bị ảnh hưởng)')) return;
-        chargersList = JSON.parse(JSON.stringify(DEFAULT_CHARGERS_LIST));
+        if (chargersList.length === 0) return;
+        if (!window.confirm('Xóa toàn bộ danh sách trạm sạc hiện tại? (Lộ trình và chi tiêu không bị ảnh hưởng)')) return;
+        chargersList = [];
         saveChargers();
         renderChargers();
-        showToast('Đã khôi phục danh sách trạm sạc mặc định');
+        showToast('Đã xóa toàn bộ kho trạm sạc');
+      });
+
+      // Empty itinerary onboarding buttons
+      document.getElementById('itinerary-list')?.addEventListener('click', e => {
+        if (e.target.closest('[data-action="empty-import-json"]')) {
+          triggerImportJSON();
+          return;
+        }
+        if (e.target.closest('[data-action="empty-add-leg"]')) {
+          openLegModal(null);
+        }
+      });
+
+      // Next Milestone Pinned Card events (Feature 2)
+      const nmHost = document.getElementById('next-milestone-container');
+      nmHost?.addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-action="nm-edit-cp"]');
+        if (editBtn) {
+          openCheckpointModal(editBtn.getAttribute('data-leg-id'), editBtn.getAttribute('data-cp-id'));
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-action="nm-toggle-inline"]');
+        if (toggleBtn) {
+          const key = toggleBtn.getAttribute('data-key');
+          nextMilestoneInlineMode = (nextMilestoneInlineMode === key) ? null : key;
+          renderNextMilestone();
+          if (nextMilestoneInlineMode) document.getElementById('nm-bat-input')?.focus();
+          return;
+        }
+        if (e.target.closest('[data-action="nm-cancel-inline"]')) {
+          nextMilestoneInlineMode = null;
+          renderNextMilestone();
+          return;
+        }
+        const chipBtn = e.target.closest('[data-action="nm-bat-chip"]');
+        if (chipBtn) {
+          const val = chipBtn.getAttribute('data-val');
+          const inp = document.getElementById('nm-bat-input');
+          if (inp) {
+            inp.value = val;
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          return;
+        }
+        const confirmBtn = e.target.closest('[data-action="nm-confirm-inline"]');
+        if (confirmBtn) {
+          const legId = confirmBtn.getAttribute('data-leg-id');
+          const cpId = confirmBtn.getAttribute('data-cp-id');
+          const mode = confirmBtn.getAttribute('data-mode');
+          const leg = state.legs.find(l => l.id === legId);
+          if (!leg) return;
+          ensureLegCheckpoints(leg);
+          const idx = leg.checkpoints.findIndex(c => c.id === cpId);
+          if (idx === -1) return;
+          const cp = leg.checkpoints[idx];
+          const batRaw = (document.getElementById('nm-bat-input')?.value || '').trim();
+          const batVal = batRaw === '' ? null : Math.min(100, Math.max(0, Number(batRaw)));
+          const now = new Date();
+          const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+          if (mode === 'depart') {
+            cp.status = 'done';
+            cp.actualTime = nowStr;
+            cp.actualDepartTime = nowStr;
+            if (batVal !== null) {
+              cp.batteryDepart = batVal;
+              cp.batteryPct = batVal;
+              state.batteryPct = batVal;
+              renderEstimator();
+            }
+            for (let i = 0; i < idx; i++) {
+              if (leg.checkpoints[i].status !== 'done') leg.checkpoints[i].status = 'done';
+            }
+          } else {
+            cp.status = cp.type === 'arrive' ? 'done' : 'active';
+            cp.actualTime = nowStr;
+            cp.actualArriveTime = nowStr;
+            if (batVal !== null) {
+              cp.batteryArrive = batVal;
+              cp.batteryPct = batVal;
+              state.batteryPct = batVal;
+              renderEstimator();
+            }
+            for (let i = 0; i < idx; i++) {
+              if (leg.checkpoints[i].status !== 'done') leg.checkpoints[i].status = 'done';
+            }
+          }
+
+          nextMilestoneInlineMode = null;
+          syncLegStatusFromCheckpoints(leg);
+          saveState();
+          renderKPIs();
+          renderItinerary();
+          const verb = mode === 'depart' ? 'Đã xuất phát từ' : 'Đã đến';
+          showToast(`${verb} "${cp.name}"${batVal !== null ? ` · Pin ${batVal}%` : ''}`);
+        }
+      });
+
+      nmHost?.addEventListener('input', e => {
+        if (e.target.id === 'nm-bat-input') {
+          const previewEl = document.getElementById('nm-next-bat-preview');
+          if (!previewEl) return;
+          const leg = state.legs.find(l => l.id === previewEl.getAttribute('data-leg-id'));
+          const curIdx = Number(previewEl.getAttribute('data-cur-idx'));
+          const val = Number(e.target.value);
+          if (!leg || isNaN(val) || e.target.value.trim() === '') {
+            previewEl.textContent = '';
+            return;
+          }
+          const nextCp = leg.checkpoints[curIdx + 1];
+          const pct = computePreviewNextArrivalPct(leg, curIdx, val);
+          previewEl.textContent = (nextCp && pct !== null) ? `→ Tới ${nextCp.name} còn ~${pct}% pin` : '';
+        }
+      });
+
+      // Share Target Chooser Modal events (Feature 3)
+      document.getElementById('btn-close-share-modal')?.addEventListener('click', closeShareTargetModal);
+      document.getElementById('share-target-modal')?.addEventListener('click', e => {
+        if (e.target.id === 'share-target-modal') closeShareTargetModal();
+      });
+      document.getElementById('btn-share-to-charger')?.addEventListener('click', () => {
+        const p = pendingSharePayload || { combined: '', titleHint: '' };
+        closeShareTargetModal();
+        switchTab('chargers');
+        openChargerModal(null);
+        const rawBox = document.getElementById('chg-gmaps-raw');
+        if (rawBox) rawBox.value = p.combined;
+        parseAndFillChargerFromMaps(p.combined, p.titleHint);
+      });
+      document.getElementById('btn-share-to-checkpoint')?.addEventListener('click', () => {
+        const p = pendingSharePayload || { combined: '', titleHint: '' };
+        const legId = document.getElementById('share-target-leg-select')?.value;
+        if (!legId) return;
+        closeShareTargetModal();
+        switchTab('itinerary');
+        openCheckpointModal(legId, null);
+        const adv = document.getElementById('cp-advanced-details');
+        if (adv) adv.open = true;
+        const inp = document.getElementById('cp-gmaps-input');
+        if (inp) inp.value = p.combined;
+        document.getElementById('btn-parse-gmaps')?.click();
+      });
+
+      // Feature 4: Charger Picker inside Checkpoint Modal
+      document.getElementById('btn-toggle-cp-charger-picker')?.addEventListener('click', () => {
+        const panel = document.getElementById('cp-charger-picker-panel');
+        const txt = document.getElementById('cp-charger-picker-btn-text');
+        if (!panel) return;
+        const willOpen = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !willOpen);
+        if (txt) txt.textContent = willOpen ? 'Thu gọn' : `Mở kho trạm (${chargersList.length})`;
+        if (willOpen) {
+          const s = document.getElementById('cp-charger-picker-search');
+          if (s) s.value = '';
+          renderCpChargerPickerList('');
+          s?.focus();
+        }
+      });
+      document.getElementById('cp-charger-picker-search')?.addEventListener('input', e => {
+        renderCpChargerPickerList(e.target.value);
+      });
+      document.getElementById('cp-charger-picker-list')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="pick-cp-charger"]');
+        if (!btn) return;
+        const chg = chargersList.find(c => c.id === btn.getAttribute('data-id'));
+        if (!chg) return;
+        const nameEl = document.getElementById('cp-name');
+        const mapEl = document.getElementById('cp-mapurl');
+        const gmapsEl = document.getElementById('cp-gmaps-input');
+        const actEl = document.getElementById('cp-activity');
+        if (nameEl) nameEl.value = chg.area ? `${chg.primary} (${chg.area})` : chg.primary;
+        if (mapEl && chg.mapUrl) mapEl.value = chg.mapUrl;
+        if (actEl && !actEl.value.trim()) actEl.value = chg.detail || 'Sạc điện';
+        document.getElementById('cp-charger-picker-panel')?.classList.add('hidden');
+        const txt = document.getElementById('cp-charger-picker-btn-text');
+        if (txt) txt.textContent = `Mở kho trạm (${chargersList.length})`;
+        if (gmapsEl && chg.mapUrl) {
+          gmapsEl.value = `${chg.primary}
+${chg.mapUrl}`;
+          document.getElementById('btn-parse-gmaps')?.click();
+        } else {
+          showToast(`Đã chọn trạm "${chg.primary}"`);
+        }
+      });
+
+      // Feature 6: Zalo Summary Modal events
+      document.getElementById('btn-open-zalo')?.addEventListener('click', openZaloSummaryModal);
+      document.getElementById('btn-close-zalo-modal')?.addEventListener('click', closeZaloSummaryModal);
+      document.getElementById('btn-cancel-zalo-modal')?.addEventListener('click', closeZaloSummaryModal);
+      document.getElementById('zalo-summary-modal')?.addEventListener('click', e => {
+        if (e.target.id === 'zalo-summary-modal') closeZaloSummaryModal();
+      });
+      document.querySelectorAll('.zalo-scope-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          zaloScope = btn.getAttribute('data-zalo-scope') || 'all';
+          document.querySelectorAll('.zalo-scope-btn').forEach(b => {
+            const active = b.getAttribute('data-zalo-scope') === zaloScope;
+            b.className = active
+              ? 'zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white cursor-pointer'
+              : 'zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer';
+          });
+          const out = document.getElementById('zalo-summary-output');
+          if (out) out.value = generateZaloSummaryText();
+        });
+      });
+      ['zalo-opt-itinerary', 'zalo-opt-expenses', 'zalo-opt-expense-items'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          const out = document.getElementById('zalo-summary-output');
+          if (out) out.value = generateZaloSummaryText();
+        });
+      });
+      document.getElementById('btn-copy-zalo-summary')?.addEventListener('click', async () => {
+        const text = document.getElementById('zalo-summary-output')?.value || '';
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.getElementById('zalo-summary-output');
+            ta.select();
+            document.execCommand('copy');
+          }
+          showToast('Đã sao chép tóm tắt gửi Zalo!');
+        } catch (err) {
+          const ta = document.getElementById('zalo-summary-output');
+          ta?.select();
+          document.execCommand('copy');
+          showToast('Đã sao chép tóm tắt gửi Zalo!');
+        }
       });
 
       document.addEventListener('keydown', e => {
@@ -4405,6 +4852,8 @@
           closeCheckpointModal();
           closeLegModal();
           closeTripMetaModal();
+          closeShareTargetModal();
+          closeZaloSummaryModal();
         }
       });
 
@@ -4590,7 +5039,7 @@
 
       document.getElementById('btn-export').addEventListener('click', exportJSON);
       document.getElementById('btn-import-trigger').addEventListener('click', () => {
-        document.getElementById('input-import-file').click();
+        triggerImportJSON();
       });
 
       document.getElementById('input-import-file').addEventListener('change', e => {
@@ -4600,19 +5049,8 @@
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (parsed.tripMeta && typeof parsed.tripMeta === 'object') {
-              state.tripMeta = { ...state.tripMeta, ...parsed.tripMeta };
-            }
-            if (Array.isArray(parsed.legs)) state.legs = parsed.legs.map(ensureLegCheckpoints);
-            if (Array.isArray(parsed.checklist)) state.checklist = parsed.checklist;
-            if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
-            saveState();
-            renderTripMeta();
-            renderKPIs();
-            renderItinerary();
-            renderExpenses();
-            renderChecklist();
-            showToast('Đã nhập dữ liệu lịch trình thành công');
+            loadedFileHandle = null;
+            applyImportedJSON(parsed, file.name);
           } catch (err) {
             showToast('File JSON không hợp lệ');
           }
@@ -4628,29 +5066,30 @@
         document.getElementById('reset-modal').classList.add('hidden');
       });
       document.getElementById('btn-confirm-reset').addEventListener('click', () => {
-        state.tripMeta = {
-          badge: 'Tết Đinh Mùi 2027 · 29/01 – 12/02 (15 ngày)',
-          title: 'TP.HCM ⇄ Đô Lương, Nghệ An',
-          vehicle: 'VF 6 Plus (thực tế ~360 km · trừ hao 300 km)',
-          travelers: '2 vợ chồng & bé 15 tháng'
-        };
-        state.legs = JSON.parse(JSON.stringify(DEFAULT_LEGS));
-        state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+        state.tripMeta = { ...DEFAULT_TRIP_META };
+        state.legs = [];
+        state.checklist = [];
         state.expenses = [];
         state.expenseFilter = 'all';
         state.batteryPct = 85;
         state.driveMode = 'real360';
         state.driveModeRanges = { ...DEFAULT_DRIVE_MODE_RANGES };
         state.activePhase = 'all';
+        state.expandedLegs = {};
+        state.loadedFileName = '';
+        loadedFileHandle = null;
+        chargersList = [];
+        saveChargers();
         saveState();
         document.getElementById('reset-modal').classList.add('hidden');
         renderTripMeta();
         renderKPIs();
         renderItinerary();
         renderEstimator();
+        renderChargers();
         renderExpenses();
         renderChecklist();
-        showToast('Đã đặt lại dữ liệu gốc');
+        showToast('Đã xóa trắng dữ liệu hiện tại');
       });
     }
 
@@ -4753,7 +5192,7 @@
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.7</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.0</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -4772,7 +5211,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.1.7';
+    const APP_VERSION = '1.2.0';
 
     async function checkForAppUpdate(manual = false) {
       try {
