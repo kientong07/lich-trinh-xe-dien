@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated": "2026-12-29",
-  "notes": "Bản PWA đầu tiên: hoàn thiện lộ trình lượt đi & lượt về (2.990 km), tính pin thực tế 3,6 km/% và theo dõi tiêu hao từng checkpoint."
+  "notes": "Cho phép chỉnh sửa cả 4 mức tầm chạy (km/100%), tự lấy từ hiệu suất thực tế và đồng bộ trực tiếp sang toàn bộ Lịch trình."
 }
