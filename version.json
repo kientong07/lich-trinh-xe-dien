@@ -1,5 +1,5 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "updated": "2026-12-30",
-  "notes": "Đồng bộ biểu đồ cơ cấu chi tiêu với danh mục cũ, dọn sạch code thừa VETC, áp dụng vẽ lại icon theo vùng trên toàn bộ ứng dụng và cache thư viện CDN (Tailwind, Lucide, Fonts) để chạy offline ổn định hơn."
+  "notes": "Thay toàn bộ 6 ô chọn select mặc định của Android bằng nút bấm (chip) và Bottom Sheet nền sáng đồng bộ giao diện (Danh mục chi tiêu, Gắn với chặng, Nhóm Checklist, Giai đoạn & Trạng thái chặng, Chọn chặng khi Share từ Google Maps)."
 }

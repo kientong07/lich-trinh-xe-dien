@@ -1,9 +1,10 @@
-# Lịch trình (PWA v1.2.3)
+# Lịch trình (PWA v1.2.4)
 
 Ứng dụng web (PWA) tối ưu cho điện thoại giúp theo dõi lộ trình, ước tính tầm chạy theo % pin, quản lý kho trạm sạc và tổng hợp chi tiêu cho chuyến đi xe điện.
 
-## Cập nhật v1.2.3
-- **Đồng bộ biểu đồ chi tiêu:** Cột cơ cấu theo danh mục tự động hiển thị cả các danh mục cũ (như `Sạc điện VF 6`) khi nạp lại file JSON phiên bản trước.
-- **Dọn mã thừa:** Gỡ bỏ hoàn toàn các đoạn xử lý sự kiện bảng giá VETC không còn dùng.
-- **Tối ưu hiệu năng icon:** Áp dụng `refreshIcons(root)` giới hạn theo từng vùng thay đổi ở toàn bộ các tab và hộp thoại.
-- **Chạy offline ổn định hơn:** Service Worker (`sw.js`) lưu bộ nhớ đệm cho các tài nguyên CDN (`tailwindcss`, `lucide`, `Google Fonts`) để giữ nguyên giao diện khi mất sóng.
+## Cập nhật v1.2.4
+- **Xóa sạch hộp chọn `<select>` mặc định của Android:** Toàn bộ 6 vị trí chọn trong app đều dùng giao diện sáng đồng bộ:
+  - **Danh mục chi tiêu:** Lưới nút bấm (chip) có icon chọn 1 chạm.
+  - **Gắn với chặng (Chi tiêu) & Chọn chặng (Share Google Maps):** Dùng chung Bottom Sheet nền trắng sứ trượt mượt từ dưới lên, đánh dấu mục đang chọn bằng nền xanh nhạt `#edf7ef` và dấu tích xanh ngọc.
+  - **Nhóm Checklist:** Hàng chip chọn nhanh ngay trên ô nhập.
+  - **Giai đoạn & Trạng thái chặng:** 2 hàng nút bấm 3 ô nằm ngang trong popup Thêm/Sửa chặng.

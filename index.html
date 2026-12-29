@@ -82,8 +82,13 @@
     .modal-backdrop:not(.hidden) > div { animation: modalCardPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .nm-panel-enter { animation: panelSlideDown 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .nm-pulse-dot { animation: statusPulse 1.8s ease-in-out infinite; }
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .picker-sheet-card { animation: sheetSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
     @media (prefers-reduced-motion: reduce) {
-      .tab-enter, .modal-backdrop:not(.hidden), .modal-backdrop:not(.hidden) > div, .nm-panel-enter, .nm-pulse-dot {
+      .tab-enter, .modal-backdrop:not(.hidden), .modal-backdrop:not(.hidden) > div, .nm-panel-enter, .nm-pulse-dot, .picker-sheet-card {
         animation: none !important;
       }
       .tab-btn, .card-hover, .progress-bar { transition: none !important; }
@@ -411,7 +416,7 @@
             <input type="hidden" id="exp-edit-id" value="" />
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+              <div class="sm:col-span-2">
                 <label for="exp-amount" class="block text-xs font-semibold text-stone-700 mb-1">Số tiền (VNĐ) *</label>
                 <input id="exp-amount" type="number" inputmode="numeric" min="1" step="1000" placeholder="Ví dụ: 150000" required class="w-full px-3 py-2.5 text-base sm:text-sm rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500 tabular-nums" />
                 <div class="flex flex-wrap gap-1.5 mt-1.5">
@@ -422,16 +427,10 @@
                 </div>
               </div>
 
-              <div>
-                <label for="exp-category" class="block text-xs font-semibold text-stone-700 mb-1">Danh mục</label>
-                <select id="exp-category" class="w-full px-3 py-2.5 text-base sm:text-sm rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500">
-                  <option value="VETC / Cầu đường">VETC / Cầu đường</option>
-                  <option value="Sạc điện">Sạc điện</option>
-                  <option value="Ăn uống">Ăn uống</option>
-                  <option value="Khách sạn">Khách sạn</option>
-                  <option value="Bé & Gia đình">Bé & Gia đình</option>
-                  <option value="Khác">Khác</option>
-                </select>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Danh mục</label>
+                <input type="hidden" id="exp-category" value="VETC / Cầu đường" />
+                <div id="exp-category-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
               </div>
             </div>
 
@@ -442,10 +441,12 @@
               </div>
 
               <div>
-                <label for="exp-leg" class="block text-xs font-semibold text-stone-700 mb-1">Gắn với chặng (tùy chọn)</label>
-                <select id="exp-leg" class="w-full px-3 py-2.5 text-base sm:text-sm rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500">
-                  <option value="">Chung / Không gắn chặng</option>
-                </select>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Gắn với chặng (tùy chọn)</label>
+                <input type="hidden" id="exp-leg" value="" />
+                <button type="button" id="btn-exp-leg-picker" class="w-full px-3 py-2.5 text-left text-sm rounded-xl border border-stone-200 bg-stone-50 hover:bg-white hover:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 flex items-center justify-between gap-2 transition cursor-pointer">
+                  <span id="exp-leg-label" class="truncate text-stone-700 font-medium">Chung / Không gắn chặng</span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 shrink-0"></i>
+                </button>
               </div>
             </div>
 
@@ -493,16 +494,15 @@
     <!-- TAB 4: CHECKLIST -->
     <section id="tab-checklist" class="hidden space-y-5">
       <div class="max-w-3xl mx-auto space-y-4">
-        <div class="bento-card border border-stone-200/80 p-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
-          <select id="new-check-group" class="px-3 py-2 text-sm rounded-xl border border-stone-200 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500">
-            <option value="Xe điện">Xe điện</option>
-            <option value="Hành lý & Gia đình">Hành lý &amp; Gia đình</option>
-            <option value="Giấy tờ & Khác">Giấy tờ &amp; Khác</option>
-          </select>
-          <input id="new-check-text" type="text" placeholder="Thêm đồ cần chuẩn bị..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
+        <div class="bento-card border border-stone-200/80 p-4 space-y-2.5">
+          <input type="hidden" id="new-check-group" value="Xe điện" />
+          <div id="new-check-group-chips" class="flex flex-wrap items-center gap-1.5"></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <input id="new-check-text" type="text" placeholder="Thêm đồ cần chuẩn bị..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
           <button id="btn-add-check" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer whitespace-nowrap">
             Thêm mục
           </button>
+          </div>
         </div>
 
         <div id="checklist-groups" class="space-y-4"></div>
@@ -527,20 +527,22 @@
             <input id="f-route" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
           </div>
           <div>
-            <label for="f-phase" class="block text-xs font-semibold text-stone-600 mb-1">Giai đoạn</label>
-            <select id="f-phase" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white">
-              <option value="Lượt đi">Lượt đi</option>
-              <option value="Ở quê">Ở quê</option>
-              <option value="Lượt về">Lượt về</option>
-            </select>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Giai đoạn</label>
+            <input type="hidden" id="f-phase" value="Lượt đi" />
+            <div id="f-phase-pills" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-seg-val="Lượt đi" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Lượt đi</button>
+              <button type="button" data-seg-val="Ở quê" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Ở quê</button>
+              <button type="button" data-seg-val="Lượt về" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Lượt về</button>
+            </div>
           </div>
           <div>
-            <label for="f-status" class="block text-xs font-semibold text-stone-600 mb-1">Trạng thái</label>
-            <select id="f-status" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white">
-              <option value="Chưa đi">Chưa đi</option>
-              <option value="Đang đi">Đang đi</option>
-              <option value="Hoàn thành">Hoàn thành</option>
-            </select>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Trạng thái</label>
+            <input type="hidden" id="f-status" value="Chưa đi" />
+            <div id="f-status-pills" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-seg-val="Chưa đi" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Chưa đi</button>
+              <button type="button" data-seg-val="Đang đi" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Đang đi</button>
+              <button type="button" data-seg-val="Hoàn thành" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Hoàn thành</button>
+            </div>
           </div>
           <div>
             <label for="f-date" class="block text-xs font-semibold text-stone-600 mb-1">Ngày Dương lịch</label>
@@ -1040,7 +1042,11 @@
             </div>
           </div>
           <div id="share-leg-select-wrap" class="flex items-center gap-2">
-            <select id="share-target-leg-select" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"></select>
+            <input type="hidden" id="share-target-leg-select" value="" />
+            <button type="button" id="btn-share-leg-picker" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:border-emerald-400 text-left text-xs font-medium text-stone-800 flex items-center justify-between gap-2 transition cursor-pointer">
+              <span id="share-leg-picker-label" class="truncate">Chọn chặng...</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
+            </button>
             <button id="btn-share-to-checkpoint" type="button" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">Tiếp tục</button>
           </div>
           <p id="share-no-leg-hint" class="hidden text-[11px] text-amber-800">Chưa có chặng nào trong lộ trình. Hãy nạp file JSON hoặc tạo chặng trước nhé.</p>
@@ -1094,6 +1100,22 @@
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Unified Bottom Sheet Picker (v1.2.4) -->
+  <div id="custom-picker-sheet" class="modal-backdrop hidden fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-4">
+    <div class="picker-sheet-card bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200/80 overflow-hidden flex flex-col max-h-[82vh]">
+      <div class="pt-2.5 pb-1 flex justify-center sm:hidden">
+        <div class="w-10 h-1 rounded-full bg-stone-300"></div>
+      </div>
+      <div class="px-5 py-3 border-b border-stone-100 flex items-center justify-between gap-3">
+        <h3 id="picker-sheet-title" class="text-sm sm:text-base font-bold text-stone-900 truncate">Chọn mục</h3>
+        <button type="button" id="btn-close-picker-sheet" class="p-1.5 rounded-xl text-stone-500 hover:bg-stone-100 transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="picker-sheet-options" class="p-3 overflow-y-auto space-y-1.5"></div>
     </div>
   </div>
 
@@ -3084,6 +3106,7 @@
       if (preview) preview.textContent = combined || titleHint || '';
 
       const sel = document.getElementById('share-target-leg-select');
+      const labelEl = document.getElementById('share-leg-picker-label');
       const wrap = document.getElementById('share-leg-select-wrap');
       const noLegHint = document.getElementById('share-no-leg-hint');
       if (sel && wrap && noLegHint) {
@@ -3091,13 +3114,13 @@
           const activeLeg = state.legs.find(l => l.status === 'Đang đi')
             || state.legs.find(l => l.status !== 'Hoàn thành')
             || state.legs[0];
-          sel.innerHTML = state.legs.map(l =>
-            `<option value="${escapeHtml(l.id)}" ${activeLeg && l.id === activeLeg.id ? 'selected' : ''}>${escapeHtml(l.route)}${l.date ? ' (' + escapeHtml(l.date) + ')' : ''}</option>`
-          ).join('');
+          sel.value = activeLeg ? activeLeg.id : state.legs[0].id;
+          if (labelEl) labelEl.textContent = getLegPickerLabel(sel.value, 'Chọn chặng...');
           wrap.classList.remove('hidden');
           noLegHint.classList.add('hidden');
         } else {
-          sel.innerHTML = '';
+          sel.value = '';
+          if (labelEl) labelEl.textContent = 'Chưa có chặng';
           wrap.classList.add('hidden');
           noLegHint.classList.remove('hidden');
         }
@@ -3201,11 +3224,25 @@
         const g = (i.group || '').trim();
         if (g && !dynamicGroups.includes(g)) dynamicGroups.push(g);
       });
-      if (sel) {
-        const curVal = sel.value;
+      const chipHost = document.getElementById('new-check-group-chips');
+      if (sel && chipHost) {
         const opts = dynamicGroups.length > 0 ? [...new Set([...dynamicGroups, ...baseGroups])] : baseGroups;
-        sel.innerHTML = opts.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-        if (opts.includes(curVal)) sel.value = curVal;
+        const curVal = opts.includes(sel.value) ? sel.value : opts[0];
+        sel.value = curVal;
+        chipHost.innerHTML = opts.map(g => {
+          const active = g === curVal;
+          return `<button type="button" data-check-group="${escapeHtml(g)}" class="px-3 py-1.5 rounded-xl border text-xs transition cursor-pointer ${
+            active
+              ? 'bg-[#edf7ef] border-emerald-500 text-emerald-900 font-bold shadow-xs'
+              : 'bg-stone-50 border-stone-200 text-stone-600 font-medium hover:bg-white hover:border-stone-300'
+          }">${escapeHtml(g)}</button>`;
+        }).join('');
+        chipHost.querySelectorAll('[data-check-group]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sel.value = btn.getAttribute('data-check-group');
+            renderChecklist();
+          });
+        });
       }
 
       if (state.checklist.length === 0) {
@@ -3257,13 +3294,134 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    // =========================================================
+    // Custom Light-Theme Pickers (Bottom Sheet, Chips, Pills) - v1.2.4
+    // =========================================================
+    let activePickerOnSelect = null;
+
+    function closePickerSheet() {
+      const sheet = document.getElementById('custom-picker-sheet');
+      if (sheet) sheet.classList.add('hidden');
+      activePickerOnSelect = null;
+    }
+
+    function openPickerSheet({ title, options, selectedValue, onSelect }) {
+      const sheet = document.getElementById('custom-picker-sheet');
+      const titleEl = document.getElementById('picker-sheet-title');
+      const listEl = document.getElementById('picker-sheet-options');
+      if (!sheet || !titleEl || !listEl) return;
+
+      titleEl.textContent = title || 'Chọn mục';
+      activePickerOnSelect = onSelect;
+
+      listEl.innerHTML = options.map((opt, idx) => {
+        const isSelected = String(opt.value) === String(selectedValue ?? '');
+        return `
+          <button type="button" data-picker-idx="${idx}" class="w-full text-left px-3.5 py-3 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ${
+            isSelected
+              ? 'bg-[#edf7ef] border-emerald-400 text-emerald-950 shadow-xs'
+              : 'bg-white border-stone-200/80 text-stone-800 hover:bg-stone-50 hover:border-stone-300'
+          }">
+            <div class="min-w-0 flex-1">
+              <div class="text-sm ${isSelected ? 'font-bold text-emerald-950' : 'font-semibold text-stone-800'} leading-snug">${escapeHtml(opt.label)}</div>
+              ${opt.sublabel ? `<div class="text-[11px] ${isSelected ? 'text-emerald-700' : 'text-stone-500'} mt-0.5">${escapeHtml(opt.sublabel)}</div>` : ''}
+            </div>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
+              isSelected ? 'bg-emerald-700 text-white' : 'border border-stone-300 bg-white'
+            }">
+              ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-picker-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-picker-idx'));
+          const chosen = options[i];
+          const cb = activePickerOnSelect;
+          closePickerSheet();
+          if (chosen && typeof cb === 'function') cb(chosen.value, chosen);
+        });
+      });
+
+      sheet.classList.remove('hidden');
+      refreshIcons(sheet);
+    }
+
+    function renderExpenseCategoryChips(selectedVal) {
+      const input = document.getElementById('exp-category');
+      const host = document.getElementById('exp-category-chips');
+      if (!input || !host) return;
+      const cur = selectedVal !== undefined ? selectedVal : (input.value || EXPENSE_CATEGORIES[0].id);
+      input.value = cur;
+
+      const cats = [...EXPENSE_CATEGORIES];
+      if (cur && !cats.some(c => c.id === cur)) {
+        cats.push(getExpenseCatMeta(cur));
+      }
+
+      host.innerHTML = cats.map(c => {
+        const active = c.id === cur;
+        return `
+          <button type="button" data-exp-cat="${escapeHtmlExp(c.id)}" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs transition cursor-pointer min-w-0 ${
+            active
+              ? 'bg-[#edf7ef] border-emerald-500 text-emerald-900 font-bold shadow-xs'
+              : 'bg-stone-50 border-stone-200 text-stone-700 font-medium hover:bg-white hover:border-stone-300'
+          }">
+            <i data-lucide="${c.icon}" class="w-3.5 h-3.5 shrink-0 ${active ? 'text-emerald-700' : 'text-stone-400'}"></i>
+            <span class="truncate">${escapeHtmlExp(c.id)}</span>
+          </button>
+        `;
+      }).join('');
+
+      host.querySelectorAll('[data-exp-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          renderExpenseCategoryChips(btn.getAttribute('data-exp-cat'));
+        });
+      });
+      refreshIcons(host);
+    }
+
+    function getLegPickerLabel(legId, emptyLabel) {
+      if (!legId) return emptyLabel;
+      const leg = state.legs.find(l => l.id === legId);
+      if (!leg) return emptyLabel;
+      return leg.date ? `${leg.route} (${leg.date})` : leg.route;
+    }
+
+    function syncSegmentedControl(inputId, containerId, val) {
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(containerId);
+      if (!input || !box) return;
+      input.value = val;
+      box.querySelectorAll('[data-seg-val]').forEach(btn => {
+        const active = btn.getAttribute('data-seg-val') === val;
+        btn.className = active
+          ? 'px-2 py-2 rounded-xl border border-emerald-600 bg-[#edf7ef] text-emerald-900 text-xs font-bold shadow-xs transition cursor-pointer'
+          : 'px-2 py-2 rounded-xl border border-stone-200 bg-stone-50 hover:bg-white text-stone-600 text-xs font-medium transition cursor-pointer';
+      });
+    }
+
+    function bindSegmentedControl(inputId, containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.querySelectorAll('[data-seg-val]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncSegmentedControl(inputId, containerId, btn.getAttribute('data-seg-val'));
+        });
+      });
+    }
+
     function populateExpenseLegSelect() {
-      const sel = document.getElementById('exp-leg');
-      if (!sel) return;
-      const current = sel.value;
-      sel.innerHTML = '<option value="">Chung / Không gắn chặng</option>' +
-        state.legs.map(l => `<option value="${escapeHtmlExp(l.id)}">${escapeHtmlExp(l.route)}${l.date ? ` (${escapeHtmlExp(l.date)})` : ''}</option>`).join('');
-      if ([...sel.options].some(o => o.value === current)) sel.value = current;
+      const input = document.getElementById('exp-leg');
+      const labelEl = document.getElementById('exp-leg-label');
+      if (!input || !labelEl) return;
+      const current = input.value;
+      if (current && !state.legs.some(l => l.id === current)) {
+        input.value = '';
+      }
+      labelEl.textContent = getLegPickerLabel(input.value, 'Chung / Không gắn chặng');
     }
 
     function resetExpenseForm() {
@@ -3271,6 +3429,8 @@
       document.getElementById('exp-amount').value = '';
       document.getElementById('exp-note').value = '';
       document.getElementById('exp-leg').value = '';
+      populateExpenseLegSelect();
+      renderExpenseCategoryChips(document.getElementById('exp-category')?.value || EXPENSE_CATEGORIES[0].id);
       const dateEl = document.getElementById('exp-date');
       if (dateEl && !dateEl.value) {
         const now = new Date();
@@ -3288,9 +3448,10 @@
       populateExpenseLegSelect();
       document.getElementById('exp-edit-id').value = item.id;
       document.getElementById('exp-amount').value = item.amount || '';
-      document.getElementById('exp-category').value = item.category || 'Khác';
+      renderExpenseCategoryChips(item.category || 'Khác');
       document.getElementById('exp-date').value = item.date || '';
       document.getElementById('exp-leg').value = item.legId || '';
+      populateExpenseLegSelect();
       document.getElementById('exp-note').value = item.note || '';
       document.getElementById('exp-form-title').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-amber-600"></i> Chỉnh sửa khoản chi';
       document.getElementById('btn-exp-submit-text').textContent = 'Lưu thay đổi';
@@ -3453,8 +3614,8 @@
       document.getElementById('modal-title').textContent = isEdit ? 'Chỉnh sửa chặng di chuyển' : 'Thêm chặng mới';
       document.getElementById('f-id').value = isEdit ? leg.id : '';
       document.getElementById('f-route').value = isEdit ? leg.route : '';
-      document.getElementById('f-phase').value = isEdit ? leg.phase : 'Lượt đi';
-      document.getElementById('f-status').value = isEdit ? leg.status : 'Chưa đi';
+      syncSegmentedControl('f-phase', 'f-phase-pills', isEdit ? leg.phase : 'Lượt đi');
+      syncSegmentedControl('f-status', 'f-status-pills', isEdit ? leg.status : 'Chưa đi');
       document.getElementById('f-date').value = isEdit ? leg.date : '';
       document.getElementById('f-lunar').value = isEdit ? leg.lunar : '';
       document.getElementById('f-distance').value = isEdit ? (leg.distance ?? 0) : 0;
@@ -5098,6 +5259,61 @@ ${chg.mapUrl}`;
     renderItinerary();
     renderEstimator();
     renderChargers();
+    // Bind custom picker controls (v1.2.4)
+    document.getElementById('btn-close-picker-sheet')?.addEventListener('click', closePickerSheet);
+    document.getElementById('custom-picker-sheet')?.addEventListener('click', (e) => {
+      if (e.target.id === 'custom-picker-sheet') closePickerSheet();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const sheet = document.getElementById('custom-picker-sheet');
+        if (sheet && !sheet.classList.contains('hidden')) closePickerSheet();
+      }
+    });
+    document.getElementById('btn-exp-leg-picker')?.addEventListener('click', () => {
+      const curVal = document.getElementById('exp-leg')?.value || '';
+      const opts = [
+        { value: '', label: 'Chung / Không gắn chặng', sublabel: 'Áp dụng cho toàn chuyến đi' },
+        ...state.legs.map(l => ({
+          value: l.id,
+          label: l.route,
+          sublabel: [l.date, l.phase].filter(Boolean).join(' · ')
+        }))
+      ];
+      openPickerSheet({
+        title: 'Gắn với chặng di chuyển',
+        options: opts,
+        selectedValue: curVal,
+        onSelect: (val) => {
+          const inp = document.getElementById('exp-leg');
+          if (inp) inp.value = val;
+          populateExpenseLegSelect();
+        }
+      });
+    });
+    document.getElementById('btn-share-leg-picker')?.addEventListener('click', () => {
+      const curVal = document.getElementById('share-target-leg-select')?.value || '';
+      const opts = state.legs.map(l => ({
+        value: l.id,
+        label: l.route,
+        sublabel: [l.date, l.status].filter(Boolean).join(' · ')
+      }));
+      openPickerSheet({
+        title: 'Chọn chặng để thêm mốc dừng',
+        options: opts,
+        selectedValue: curVal,
+        onSelect: (val) => {
+          const inp = document.getElementById('share-target-leg-select');
+          const lbl = document.getElementById('share-leg-picker-label');
+          if (inp) inp.value = val;
+          if (lbl) lbl.textContent = getLegPickerLabel(val, 'Chọn chặng...');
+        }
+      });
+    });
+    bindSegmentedControl('f-phase', 'f-phase-pills');
+    bindSegmentedControl('f-status', 'f-status-pills');
+    renderExpenseCategoryChips(document.getElementById('exp-category')?.value || EXPENSE_CATEGORIES[0].id);
+
     renderExpenses();
     renderChecklist();
     handleIncomingShareTarget();
@@ -5108,7 +5324,7 @@ ${chg.mapUrl}`;
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.3</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.4</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -5127,7 +5343,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.2.3';
+    const APP_VERSION = '1.2.4';
 
     async function checkForAppUpdate(manual = false) {
       try {
