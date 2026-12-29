@@ -1,5 +1,13 @@
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.2.3';
 const CACHE_NAME = `tet-roadtrip-v${APP_VERSION}`;
+const CDN_CACHE_NAME = 'tet-roadtrip-cdn-v1';
+const ALLOWED_CDN_HOSTS = [
+  'cdn.tailwindcss.com',
+  'unpkg.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
+];
+
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -23,7 +31,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith('tet-roadtrip-') && key !== CACHE_NAME)
+          .filter((key) => key.startsWith('tet-roadtrip-v') && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     )
@@ -58,7 +66,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for icons/static assets
+  // Cache-first with background refresh for external CDN assets (Tailwind, Lucide, Fonts)
+  if (ALLOWED_CDN_HOSTS.includes(url.hostname)) {
+    event.respondWith(
+      caches.open(CDN_CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const networkFetch = fetch(event.request)
+            .then((res) => {
+              if (res && (res.ok || res.type === 'opaque')) {
+                cache.put(event.request, res.clone());
+              }
+              return res;
+            })
+            .catch(() => cached);
+          return cached || networkFetch;
+        })
+      )
+    );
+    return;
+  }
+
+  // Cache-first for same-origin static assets (icons, manifest)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

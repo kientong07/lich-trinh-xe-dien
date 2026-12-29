@@ -2091,7 +2091,7 @@
               </button>
             </div>
           </div>`;
-        if (window.lucide) lucide.createIcons();
+        refreshIcons(container);
         return;
       }
 
@@ -2476,7 +2476,7 @@
         `;
       }).join('');
 
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(container);
     }
 
     function renderEstimator() {
@@ -3051,7 +3051,7 @@
       const statusEl = document.getElementById('chg-gmaps-status');
       if (statusEl) statusEl.classList.add('hidden');
       modal?.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(modal);
     }
 
     function closeChargerModal() {
@@ -3102,8 +3102,9 @@
           noLegHint.classList.remove('hidden');
         }
       }
-      document.getElementById('share-target-modal')?.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      const sm = document.getElementById('share-target-modal');
+      sm?.classList.remove('hidden');
+      refreshIcons(sm);
     }
 
     function closeShareTargetModal() {
@@ -3188,7 +3189,7 @@
         </div>
       `).join('');
 
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(document.getElementById('chargers-grid'));
     }
 
     function renderChecklist() {
@@ -3245,7 +3246,7 @@
         `;
       }).join('');
 
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(container);
     }
 
     function getExpenseCatMeta(catId) {
@@ -3278,7 +3279,7 @@
       document.getElementById('exp-form-title').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4 text-emerald-700"></i> Thêm khoản chi tiêu mới';
       document.getElementById('btn-exp-submit-text').textContent = 'Thêm khoản chi';
       document.getElementById('btn-exp-cancel-edit').classList.add('hidden');
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(document.getElementById('expense-form'));
     }
 
     function editExpense(id) {
@@ -3296,7 +3297,7 @@
       document.getElementById('btn-exp-cancel-edit').classList.remove('hidden');
       document.getElementById('expense-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
       document.getElementById('exp-amount').focus();
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(document.getElementById('expense-form'));
     }
 
     function deleteExpense(id) {
@@ -3347,7 +3348,7 @@
 
       // Breakdown bars
       const brkEl = document.getElementById('exp-breakdown');
-      brkEl.innerHTML = EXPENSE_CATEGORIES.map(c => {
+      brkEl.innerHTML = activeCatList.map(c => {
         const sum = list.filter(e => e.category === c.id).reduce((s, e) => s + (Number(e.amount) || 0), 0);
         const pct = total > 0 ? Math.round((sum / total) * 100) : 0;
         return `
@@ -3417,7 +3418,7 @@
         }).join('');
       }
 
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(document.getElementById('tab-expenses'));
     }
 
     function switchTab(tabName) {
@@ -3443,7 +3444,7 @@
           btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer';
         }
       });
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(document.getElementById(`tab-${tabName}`));
     }
 
     function openLegModal(leg = null) {
@@ -3516,7 +3517,7 @@
           btnReset.textContent = 'Đặt lại chưa tới';
         }
       }
-      if (window.lucide) lucide.createIcons();
+      refreshIcons(document.getElementById('checkpoint-modal'));
 
       document.querySelectorAll('.cp-status-btn').forEach(btn => {
         const s = btn.getAttribute('data-cp-status');
@@ -4006,8 +4007,9 @@
     function openZaloSummaryModal() {
       const out = document.getElementById('zalo-summary-output');
       if (out) out.value = generateZaloSummaryText();
-      document.getElementById('zalo-summary-modal')?.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      const zm = document.getElementById('zalo-summary-modal');
+      zm?.classList.remove('hidden');
+      refreshIcons(zm);
     }
 
     function closeZaloSummaryModal() {
@@ -4841,29 +4843,6 @@ ${chg.mapUrl}`;
       const kpiExpCard = document.getElementById('kpi-card-expenses');
       if (kpiExpCard) kpiExpCard.addEventListener('click', () => switchTab('expenses'));
 
-      // Toggle VETC reference table
-      const btnToggleVetc = document.getElementById('btn-toggle-vetc-ref');
-      if (btnToggleVetc) {
-        btnToggleVetc.addEventListener('click', () => {
-          const box = document.getElementById('vetc-ref-details');
-          const hidden = box.classList.toggle('hidden');
-          btnToggleVetc.textContent = hidden ? 'Xem bảng giá' : 'Ẩn bảng giá';
-        });
-      }
-
-      // Quick prefill VETC into form
-      const btnPrefillVetc = document.getElementById('btn-prefill-vetc');
-      if (btnPrefillVetc) {
-        btnPrefillVetc.addEventListener('click', () => {
-          document.getElementById('exp-edit-id').value = '';
-          document.getElementById('exp-amount').value = 3500000;
-          document.getElementById('exp-category').value = 'VETC / Cầu đường';
-          document.getElementById('exp-note').value = 'Nạp ví VETC khứ hồi (dự toán + hầm Hải Vân & dự phòng)';
-          document.getElementById('exp-amount').focus();
-          showToast('Đã điền mẫu nạp ví VETC 3.500.000 đ — bấm "Thêm khoản chi" để lưu');
-        });
-      }
-
       // Quick amount chips
       document.querySelectorAll('.exp-quick-amt').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5048,8 +5027,9 @@ ${chg.mapUrl}`;
         if (inp) inp.value = ranges[k] ?? DEFAULT_DRIVE_MODE_RANGES[k];
       });
       updateRangePreviewLabels();
-      document.getElementById('range-modes-modal')?.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      const rm = document.getElementById('range-modes-modal');
+      rm?.classList.remove('hidden');
+      refreshIcons(rm);
     }
 
     function closeRangeModal() {
@@ -5121,14 +5101,14 @@ ${chg.mapUrl}`;
     renderExpenses();
     renderChecklist();
     handleIncomingShareTarget();
-    if (window.lucide) lucide.createIcons();
+    refreshIcons();
   </script>
 
 
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.2</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.3</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -5147,7 +5127,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.2.2';
+    const APP_VERSION = '1.2.3';
 
     async function checkForAppUpdate(manual = false) {
       try {
