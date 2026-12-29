@@ -239,7 +239,7 @@
               <span class="w-7 h-7 rounded-xl bg-[#ddf0e0] text-emerald-700 inline-flex items-center justify-center shrink-0">
                 <i data-lucide="gauge" class="w-4 h-4"></i>
               </span>
-              Ước tính nhanh tầm chạy VF 6 Plus
+              Ước tính nhanh tầm chạy của xe
             </h2>
             <p class="text-xs text-stone-500">Đồng hồ xe báo 418 km/100% pin; mặc định dùng mức thực tế xe bạn (~360 km ở 90 km/h — đi Đại Ninh còn &gt;30%), có thể đổi nhanh sang Trừ hao 300 km.</p>
           </div>
@@ -835,6 +835,69 @@
         <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 cursor-pointer">Hủy</button>
         <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Đặt lại ngay</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Range Modes Edit Modal -->
+  <div id="range-modes-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-stone-900/45 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
+        <div>
+          <h3 class="text-base font-bold text-stone-900">Chỉnh sửa tầm chạy (km/100%)</h3>
+          <p class="text-[11px] text-stone-500 mt-0.5">Lưu xong sẽ đồng bộ thẳng sang pin dự kiến ở Lịch trình.</p>
+        </div>
+        <button id="close-range-modal-btn" type="button" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="range-modes-form" class="p-5 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <label for="input-range-real360" class="w-20 text-sm font-semibold text-stone-800 shrink-0">Thực tế</label>
+          <div class="relative flex-1">
+            <input id="input-range-real360" type="number" min="100" max="800" step="1" required class="w-full px-3.5 py-2 pr-10 rounded-xl border border-stone-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">km</span>
+          </div>
+          <span id="preview-range-real360" class="w-20 text-right text-xs font-medium text-stone-500 tabular-nums shrink-0">~3,6 km/%</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <label for="input-range-eco90" class="w-20 text-sm font-semibold text-stone-800 shrink-0">Trừ hao</label>
+          <div class="relative flex-1">
+            <input id="input-range-eco90" type="number" min="100" max="800" step="1" required class="w-full px-3.5 py-2 pr-10 rounded-xl border border-stone-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">km</span>
+          </div>
+          <span id="preview-range-eco90" class="w-20 text-right text-xs font-medium text-stone-500 tabular-nums shrink-0">~3,0 km/%</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <label for="input-range-fast110" class="w-20 text-sm font-semibold text-stone-800 shrink-0">Cao tốc</label>
+          <div class="relative flex-1">
+            <input id="input-range-fast110" type="number" min="100" max="800" step="1" required class="w-full px-3.5 py-2 pr-10 rounded-xl border border-stone-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">km</span>
+          </div>
+          <span id="preview-range-fast110" class="w-20 text-right text-xs font-medium text-stone-500 tabular-nums shrink-0">~2,6 km/%</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <label for="input-range-dash418" class="w-20 text-sm font-semibold text-stone-800 shrink-0">Xe báo</label>
+          <div class="relative flex-1">
+            <input id="input-range-dash418" type="number" min="100" max="800" step="1" required class="w-full px-3.5 py-2 pr-10 rounded-xl border border-stone-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">km</span>
+          </div>
+          <span id="preview-range-dash418" class="w-20 text-right text-xs font-medium text-stone-500 tabular-nums shrink-0">~4,2 km/%</span>
+        </div>
+
+        <button id="range-use-actual-btn" type="button" class="w-full mt-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-[#edf7ef] text-xs font-semibold text-emerald-800 hover:bg-[#ddf0e0] cursor-pointer">
+          <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+          Lấy theo hiệu suất thực tế đã đi
+        </button>
+
+        <div class="pt-3 flex items-center justify-between gap-2 border-t border-stone-100">
+          <button id="range-reset-default-btn" type="button" class="px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-50 cursor-pointer">
+            Mặc định
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 shadow-xs cursor-pointer">
+            Lưu &amp; đồng bộ lịch trình
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3860,9 +3923,9 @@
       state.legs.forEach(leg => {
         if ((Number(leg.distance) || 0) <= 0) return;
         const st = computeLegActualStats(leg);
-        if (st && st.batKmDone > 0 && st.batUsed > 0) {
+        if (st && st.batKmDone > 0 && st.batUsedPct > 0) {
           sumBatKm += st.batKmDone;
-          sumBat += st.batUsed;
+          sumBat += st.batUsedPct;
         }
       });
       if (sumBat > 0 && sumBatKm > 0) {
@@ -3906,73 +3969,11 @@
     if (window.lucide) lucide.createIcons();
   </script>
 
-  <!-- Range Modes Edit Modal -->
-  <div id="range-modes-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-stone-900/45 backdrop-blur-xs">
-    <div class="w-full max-w-md rounded-3xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-        <div>
-          <h3 class="text-base font-bold text-stone-900">Chỉnh sửa tầm chạy (km/100%)</h3>
-          <p class="text-[11px] text-stone-500 mt-0.5">Lưu xong sẽ đồng bộ thẳng sang pin dự kiến ở Lịch trình.</p>
-        </div>
-        <button id="close-range-modal-btn" type="button" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="range-modes-form" class="p-5 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <label for="input-range-real360" class="w-20 text-sm font-semibold text-stone-800 shrink-0">Thực tế</label>
-          <div class="relative flex-1">
-            <input id="input-range-real360" type="number" min="100" max="800" step="1" required class="w-full px-3.5 py-2 pr-10 rounded-xl border border-stone-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">km</span>
-          </div>
-          <span id="preview-range-real360" class="w-20 text-right text-xs font-medium text-stone-500 tabular-nums shrink-0">~3,6 km/%</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <label for="input-range-eco90" class="w-20 text-sm font-semibold text-stone-800 shrink-0">Trừ hao</label>
-          <div class="relative flex-1">
-            <input id="input-range-eco90" type="number" min="100" max="800" step="1" required class="w-full px-3.5 py-2 pr-10 rounded-xl border border-stone-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">km</span>
-          </div>
-          <span id="preview-range-eco90" class="w-20 text-right text-xs font-medium text-stone-500 tabular-nums shrink-0">~3,0 km/%</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <label for="input-range-fast110" class="w-20 text-sm font-semibold text-stone-800 shrink-0">Cao tốc</label>
-          <div class="relative flex-1">
-            <input id="input-range-fast110" type="number" min="100" max="800" step="1" required class="w-full px-3.5 py-2 pr-10 rounded-xl border border-stone-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">km</span>
-          </div>
-          <span id="preview-range-fast110" class="w-20 text-right text-xs font-medium text-stone-500 tabular-nums shrink-0">~2,6 km/%</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <label for="input-range-dash418" class="w-20 text-sm font-semibold text-stone-800 shrink-0">Xe báo</label>
-          <div class="relative flex-1">
-            <input id="input-range-dash418" type="number" min="100" max="800" step="1" required class="w-full px-3.5 py-2 pr-10 rounded-xl border border-stone-200 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">km</span>
-          </div>
-          <span id="preview-range-dash418" class="w-20 text-right text-xs font-medium text-stone-500 tabular-nums shrink-0">~4,2 km/%</span>
-        </div>
-
-        <button id="range-use-actual-btn" type="button" class="w-full mt-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-[#edf7ef] text-xs font-semibold text-emerald-800 hover:bg-[#ddf0e0] cursor-pointer">
-          <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
-          Lấy theo hiệu suất thực tế đã đi
-        </button>
-
-        <div class="pt-3 flex items-center justify-between gap-2 border-t border-stone-100">
-          <button id="range-reset-default-btn" type="button" class="px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-50 cursor-pointer">
-            Mặc định
-          </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 shadow-xs cursor-pointer">
-            Lưu &amp; đồng bộ lịch trình
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
 
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.0</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.1.1</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -3991,7 +3992,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.1.0';
+    const APP_VERSION = '1.1.1';
 
     async function checkForAppUpdate(manual = false) {
       try {

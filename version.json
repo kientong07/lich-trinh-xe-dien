@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "updated": "2026-12-29",
-  "notes": "Cho phép chỉnh sửa cả 4 mức tầm chạy (km/100%), tự lấy từ hiệu suất thực tế và đồng bộ trực tiếp sang toàn bộ Lịch trình."
+  "notes": "Sửa lỗi nút X và các nút trong popup chỉnh sửa tầm chạy (tab Trạm sạc), sửa lấy hiệu suất thực tế và đổi tiêu đề sang Ước tính nhanh tầm chạy của xe."
 }
