@@ -1,5 +1,5 @@
 {
-  "version": "1.2.8",
+  "version": "1.2.9",
   "updated": "2026-12-30",
-  "notes": "Áp dụng bảng màu Xanh Ngọc (Emerald) kiểu Soft-Tinted cho toàn bộ tab, chip lọc, bộ chọn chế độ và nút hành động chính, thay thế các nút màu đen đậm."
+  "notes": "Sửa lỗi popup thông báo (toast) không tự tắt và thêm hiệu ứng giọt mưa rơi dọc trục lộ trình từ checkpoint đã xuất phát xuống checkpoint tiếp theo."
 }

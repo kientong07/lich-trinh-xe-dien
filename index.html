@@ -213,8 +213,37 @@
       animation: tNumberPop var(--num-duration) var(--t-ease-snappy) both;
     }
     .t-toast-enter {
-      animation: tToastIn var(--toast-duration) var(--t-ease-spring) both;
+      animation: tToastIn var(--toast-duration) var(--t-ease-spring) backwards;
     }
+
+    /* Raindrop flow between departed checkpoint and next checkpoint */
+    @keyframes cpRainFall {
+      0% { transform: translateY(-20%); opacity: 0; }
+      14% { opacity: 0.95; }
+      82% { opacity: 0.9; }
+      100% { transform: translateY(100%); opacity: 0; }
+    }
+    .cp-rain-lane {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: cpRainFall 1.35s linear infinite;
+    }
+    .cp-rain-lane.d2 { animation-delay: 0.45s; animation-duration: 1.45s; }
+    .cp-rain-lane.d3 { animation-delay: 0.9s; animation-duration: 1.25s; }
+    .cp-rain-drop {
+      display: block;
+      width: 3px;
+      height: 13px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0) 0%, #34d399 45%, #059669 100%);
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45);
+    }
+    .cp-rain-lane.d2 .cp-rain-drop { width: 2.5px; height: 10px; transform: translateX(-1.5px); opacity: 0.85; }
+    .cp-rain-lane.d3 .cp-rain-drop { width: 2.5px; height: 11px; transform: translateX(1.5px); opacity: 0.9; }
     .t-shake {
       animation: tErrorShake 320ms var(--t-ease-out) both;
     }
@@ -243,9 +272,11 @@
       .picker-sheet-card,
       .t-num-pop,
       .t-toast-enter,
-      .t-shake {
+      .t-shake,
+      .cp-rain-lane {
         animation: none !important;
       }
+      .cp-rain-lane { opacity: 0 !important; }
       .bento-card,
       .tab-btn,
       .card-hover,
@@ -1426,7 +1457,7 @@
       if (toastTimer) clearTimeout(toastTimer);
       const duration = options.duration || (typeof options.onUndo === 'function' ? 4500 : 2400);
       toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100', 'pointer-events-auto');
+        el.classList.remove('opacity-100', 'pointer-events-auto', 't-toast-enter');
         el.classList.add('opacity-0', 'pointer-events-none');
         toastUndoHandler = null;
         if (undoBtn) undoBtn.classList.add('hidden');
@@ -1438,7 +1469,7 @@
         toastUndoHandler = null;
         fn();
         const el = document.getElementById('toast');
-        el?.classList.remove('opacity-100', 'pointer-events-auto');
+        el?.classList.remove('opacity-100', 'pointer-events-auto', 't-toast-enter');
         el?.classList.add('opacity-0', 'pointer-events-none');
         document.getElementById('toast-undo-btn')?.classList.add('hidden');
         if (toastTimer) clearTimeout(toastTimer);
@@ -2363,6 +2394,8 @@
           const isCpDone = cp.status === 'done';
           const isCpActive = cp.status === 'active';
           const isLast = idx === cps.length - 1;
+          const nextCp = !isLast ? cps[idx + 1] : null;
+          const isEnRouteNext = isCpDone && nextCp && nextCp.status !== 'done';
 
           // Timeline dot & connector
           const dotInnerCls = isCpDone
@@ -2497,7 +2530,14 @@
                 <button type="button" data-action="quick-toggle-cp" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" title="Bấm nhanh để đổi trạng thái mốc" class="relative z-10 mt-2.5 w-6 h-6 flex items-center justify-center rounded-full cursor-pointer transition active:scale-90">
                   <span class="block transition-all ${dotInnerCls}"></span>
                 </button>
-                ${!isLast ? `<div class="flex-1 my-1 ${lineCls}"></div>` : ''}
+                ${!isLast ? (isEnRouteNext
+                  ? `<div class="relative flex-1 my-0.5 w-3 flex justify-center overflow-hidden" aria-hidden="true">
+                      <div class="w-[2px] h-full rounded-full bg-emerald-200/90"></div>
+                      <span class="cp-rain-lane"><i class="cp-rain-drop"></i></span>
+                      <span class="cp-rain-lane d2"><i class="cp-rain-drop"></i></span>
+                      <span class="cp-rain-lane d3"><i class="cp-rain-drop"></i></span>
+                    </div>`
+                  : `<div class="flex-1 my-1 ${lineCls}"></div>`) : ''}
               </div>
 
               <!-- Compact Bento mini-card (tap card to open Update modal) -->
@@ -5511,7 +5551,7 @@ ${chg.mapUrl}`;
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.8</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.9</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -5530,7 +5570,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.2.8';
+    const APP_VERSION = '1.2.9';
 
     async function checkForAppUpdate(manual = false) {
       try {
