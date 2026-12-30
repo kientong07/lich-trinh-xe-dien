@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "updated": "2026-12-30",
-  "notes": "v1.3.0: Thêm nút mở Google Maps nhiều điểm (chỉ gồm checkpoint chưa đi), chuyển thanh điều hướng xuống dưới đáy trên điện thoại (Bottom Nav), thêm biểu đồ % pin dọc chặng và thao tác vuốt phải trên checkpoint (vẫn giữ chạm thẻ để nhập chi tiết)."
+  "notes": "v1.3.1: Sửa lỗi không bấm được nút Mở rộng để xem checkpoint & biểu đồ pin; đưa nhãn phiên bản và nút icon Kiểm tra cập nhật lên góc đầu trang."
 }
