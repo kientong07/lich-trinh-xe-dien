@@ -271,7 +271,7 @@
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
               <span id="trip-meta-badge">Chào mừng đến với Lịch trình</span>
             </div>
-            <button id="btn-edit-trip-meta" type="button" title="Sửa tên và thông tin chuyến đi" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-stone-900 hover:text-white border border-stone-200/80 text-[11px] font-semibold text-stone-600 transition cursor-pointer active:scale-95">
+            <button id="btn-edit-trip-meta" type="button" title="Sửa tên và thông tin chuyến đi" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-stone-200/80 text-[11px] font-semibold text-stone-600 transition cursor-pointer active:scale-95">
               <i data-lucide="pencil" class="w-3 h-3"></i>
               <span>Sửa tiêu đề</span>
             </button>
@@ -293,7 +293,7 @@
         </div>
 
         <div class="grid grid-cols-[1fr_auto_auto_auto_auto] sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-          <button id="btn-open-add" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
+          <button id="btn-open-add" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
             <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
             <span>Thêm chặng</span>
           </button>
@@ -375,19 +375,19 @@
   <nav class="sticky top-0 z-30 bg-[#f6f4ef]/90 backdrop-blur-md border-b border-stone-200/70 py-2">
     <div class="max-w-6xl mx-auto px-3 sm:px-6">
       <div class="bg-white rounded-2xl p-1 border border-stone-200/80 shadow-xs grid grid-cols-4 sm:inline-flex sm:items-center sm:gap-1">
-        <button data-tab="itinerary" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer">
+        <button data-tab="itinerary" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/90 shadow-xs whitespace-nowrap cursor-pointer">
           <i data-lucide="map" class="w-4 h-4 shrink-0"></i>
           <span>Lộ trình</span>
         </button>
-        <button data-tab="chargers" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
+        <button data-tab="chargers" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 hover:bg-emerald-50/50 whitespace-nowrap cursor-pointer">
           <i data-lucide="battery-charging" class="w-4 h-4 shrink-0"></i>
           <span>Trạm sạc</span>
         </button>
-        <button data-tab="expenses" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
+        <button data-tab="expenses" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 hover:bg-emerald-50/50 whitespace-nowrap cursor-pointer">
           <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
           <span>Chi tiêu</span>
         </button>
-        <button data-tab="checklist" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer">
+        <button data-tab="checklist" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 hover:bg-emerald-50/50 whitespace-nowrap cursor-pointer">
           <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
           <span>Checklist</span>
         </button>
@@ -403,7 +403,7 @@
       <div id="next-milestone-container"></div>
       <div id="itinerary-controls-bar" class="hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
         <div id="phase-filter-bar" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
-          <button data-phase="all" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer">Tất cả (0)</button>
+          <button data-phase="all" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs whitespace-nowrap cursor-pointer">Tất cả (0)</button>
         </div>
 
         <div class="flex items-center justify-end gap-2">
@@ -458,7 +458,7 @@
               Sửa mức km
             </button>
             <div class="grid grid-cols-2 sm:grid-cols-4 w-full md:w-auto md:inline-flex gap-1 rounded-2xl bg-[#f4f3ef] border border-stone-200/80 p-1 text-[11px] sm:text-xs font-medium">
-            <button data-mode="real360" type="button" class="mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-stone-900 text-white shadow-xs cursor-pointer text-center leading-tight">Thực tế<br class="sm:hidden" /> (~360 km)</button>
+            <button data-mode="real360" type="button" class="mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/90 font-semibold shadow-xs cursor-pointer text-center leading-tight">Thực tế<br class="sm:hidden" /> (~360 km)</button>
             <button data-mode="eco90" type="button" class="mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-stone-600 cursor-pointer text-center leading-tight">Trừ hao<br class="sm:hidden" /> (~300 km)</button>
             <button data-mode="fast110" type="button" class="mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-stone-600 cursor-pointer text-center leading-tight">Cao tốc<br class="sm:hidden" /> (~255 km)</button>
             <button data-mode="dash418" type="button" class="mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-stone-600 cursor-pointer text-center leading-tight">Xe báo<br class="sm:hidden" /> (418 km)</button>
@@ -508,7 +508,7 @@
             <span id="chargers-count-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-stone-200/80 text-[11px] font-semibold text-stone-600 tabular-nums">0 trạm</span>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-open-add-charger" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
+            <button id="btn-open-add-charger" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Thêm trạm sạc</span>
             </button>
@@ -621,7 +621,7 @@
             </div>
 
             <div class="flex justify-end pt-1">
-              <button type="submit" id="btn-exp-submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <button type="submit" id="btn-exp-submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span id="btn-exp-submit-text">Thêm khoản chi</span>
               </button>
@@ -664,7 +664,7 @@
           <div id="new-check-group-chips" class="flex flex-wrap items-center gap-1.5"></div>
           <div class="flex flex-col sm:flex-row sm:items-center gap-2">
           <input id="new-check-text" type="text" placeholder="Thêm đồ cần chuẩn bị..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
-          <button id="btn-add-check" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer whitespace-nowrap">
+          <button id="btn-add-check" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer whitespace-nowrap">
             Thêm mục
           </button>
           </div>
@@ -761,7 +761,7 @@
           </button>
           <div class="flex items-center gap-2 ml-auto">
             <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 text-sm font-medium cursor-pointer">Hủy</button>
-            <button type="submit" class="px-5 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-sm cursor-pointer">Lưu thay đổi</button>
+            <button type="submit" class="px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Lưu thay đổi</button>
           </div>
         </div>
       </form>
@@ -918,7 +918,7 @@
               </div>
               <textarea id="cp-gmaps-input" rows="2" placeholder="Dán nội dung chia sẻ từ Google Maps, link maps.app.goo.gl, URL đầy đủ hoặc tọa độ (VD: 15.1135, 108.8102)..." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500"></textarea>
               <div class="flex items-center justify-between gap-2">
-                <button id="btn-parse-gmaps" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                <button id="btn-parse-gmaps" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">
                   <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
                   <span>Phân tích &amp; Tính km</span>
                 </button>
@@ -933,7 +933,7 @@
           <button id="btn-delete-cp" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 cursor-pointer">Xóa điểm</button>
           <div class="flex items-center gap-2 ml-auto">
             <button id="btn-cancel-cp-modal" type="button" class="px-4 py-2 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 text-sm font-medium cursor-pointer">Hủy</button>
-            <button type="submit" class="px-5 py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-sm cursor-pointer">Lưu</button>
+            <button type="submit" class="px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Lưu</button>
           </div>
         </div>
       </form>
@@ -975,7 +975,7 @@
         </div>
         <div class="pt-2 flex items-center justify-end gap-2">
           <button id="btn-cancel-trip-meta" type="button" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer">Hủy</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold cursor-pointer">Lưu tiêu đề</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Lưu tiêu đề</button>
         </div>
       </form>
     </div>
@@ -1094,7 +1094,7 @@
           </div>
           <textarea id="chg-gmaps-raw" rows="2" placeholder="Dán nội dung chia sẻ từ Google Maps, URL đầy đủ có @lat,lng hoặc tọa độ (VD: 13.0875, 109.3084)..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"></textarea>
           <div class="flex items-center justify-between gap-2">
-            <button id="btn-parse-charger-gmaps" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer">
+            <button id="btn-parse-charger-gmaps" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer">
               <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
               <span>Phân tích &amp; Điền</span>
             </button>
@@ -1198,7 +1198,7 @@
 
         <div id="share-to-checkpoint-box" class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/90 space-y-2.5">
           <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-stone-900 text-white inline-flex items-center justify-center shrink-0">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center justify-center shrink-0">
               <i data-lucide="route" class="w-4 h-4"></i>
             </span>
             <div class="min-w-0">
@@ -1212,7 +1212,7 @@
               <span id="share-leg-picker-label" class="truncate">Chọn chặng...</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
             </button>
-            <button id="btn-share-to-checkpoint" type="button" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">Tiếp tục</button>
+            <button id="btn-share-to-checkpoint" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">Tiếp tục</button>
           </div>
           <p id="share-no-leg-hint" class="hidden text-[11px] text-amber-800">Chưa có chặng nào trong lộ trình. Hãy nạp file JSON hoặc tạo chặng trước nhé.</p>
         </div>
@@ -1239,7 +1239,7 @@
       </div>
       <div class="p-5 space-y-3.5">
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" data-zalo-scope="all" class="zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white cursor-pointer">Toàn bộ chuyến đi</button>
+          <button type="button" data-zalo-scope="all" class="zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">Toàn bộ chuyến đi</button>
           <button type="button" data-zalo-scope="progress" class="zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Chặng đang đi &amp; đã xong</button>
         </div>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone-700">
@@ -1285,7 +1285,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-16 sm:top-auto sm:bottom-5 left-1/2 -translate-x-1/2 z-[95] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-stone-900 text-white border border-stone-700 text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2.5">
+  <div id="toast" class="fixed top-16 sm:top-auto sm:bottom-5 left-1/2 -translate-x-1/2 z-[95] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-emerald-950/95 text-emerald-50 border border-emerald-800/80 backdrop-blur-md text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2.5">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
     <span id="toast-text" class="truncate">Đã cập nhật</span>
     <button id="toast-undo-btn" type="button" class="hidden shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer">Hoàn tác</button>
@@ -2275,7 +2275,7 @@
                 <i data-lucide="upload" class="w-4 h-4"></i>
                 <span>Nạp file JSON lịch trình</span>
               </button>
-              <button type="button" data-action="empty-add-leg" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
+              <button type="button" data-action="empty-add-leg" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Tạo chặng mới</span>
               </button>
@@ -2299,7 +2299,7 @@
         phaseBar.innerHTML = allItems.map(item => {
           const active = item.key === state.activePhase;
           const cls = active
-            ? 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer'
+            ? 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs whitespace-nowrap cursor-pointer'
             : 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 whitespace-nowrap cursor-pointer';
           return `<button data-phase="${escapeHtml(item.key)}" type="button" class="${cls}">${escapeHtml(item.label)}</button>`;
         }).join('');
@@ -2705,7 +2705,7 @@
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
         if (btn.getAttribute('data-mode') === state.driveMode) {
-          btn.className = 'mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-stone-900 text-white shadow-xs cursor-pointer text-center leading-tight';
+          btn.className = 'mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/90 font-semibold shadow-xs cursor-pointer text-center leading-tight';
         } else {
           btn.className = 'mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-stone-600 cursor-pointer text-center leading-tight';
         }
@@ -3385,7 +3385,7 @@
             ${c.note ? `<p class="text-xs text-stone-500 leading-relaxed bg-[#f6f4ef] rounded-2xl p-2.5 border border-stone-200/60">${escapeHtml(c.note)}</p>` : ''}
           </div>
           <div class="flex items-center gap-1.5 pt-1">
-            ${c.mapUrl ? `<a href="${escapeHtml(c.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-stone-900 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+            ${c.mapUrl ? `<a href="${escapeHtml(c.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
               <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
               Mở Google Maps
             </a>` : `<span class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-stone-100 text-stone-400 text-xs font-medium">Chưa có link Maps</span>`}
@@ -3686,11 +3686,11 @@
       });
       const activeCatList = [...EXPENSE_CATEGORIES, ...extraCatObjs];
       chipsEl.innerHTML = [
-        `<button type="button" data-exp-filter="all" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${allActive ? 'bg-stone-900 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-100'}">Tất cả (${list.length})</button>`,
+        `<button type="button" data-exp-filter="all" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${allActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-emerald-50/50 hover:text-emerald-700'}">Tất cả (${list.length})</button>`,
         ...activeCatList.map(c => {
           const cnt = list.filter(e => e.category === c.id).length;
           const active = state.expenseFilter === c.id;
-          return `<button type="button" data-exp-filter="${escapeHtmlExp(c.id)}" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${active ? 'bg-stone-900 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-100'}">${escapeHtmlExp(c.id)}${cnt > 0 ? ` (${cnt})` : ''}</button>`;
+          return `<button type="button" data-exp-filter="${escapeHtmlExp(c.id)}" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-emerald-50/50 hover:text-emerald-700'}">${escapeHtmlExp(c.id)}${cnt > 0 ? ` (${cnt})` : ''}</button>`;
         })
       ].join('');
 
@@ -3787,9 +3787,9 @@
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const t = btn.getAttribute('data-tab');
         if (t === tabName) {
-          btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold bg-stone-900 text-white shadow-xs whitespace-nowrap cursor-pointer';
+          btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/90 shadow-xs whitespace-nowrap cursor-pointer';
         } else {
-          btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-stone-900 hover:bg-stone-100/80 whitespace-nowrap cursor-pointer';
+          btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 hover:bg-emerald-50/50 whitespace-nowrap cursor-pointer';
         }
       });
       refreshIcons(document.getElementById(`tab-${tabName}`));
@@ -3879,7 +3879,7 @@
         if (s === val) {
           if (s === 'done') btn.className = 'cp-status-btn px-3 py-3 rounded-2xl border-2 text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 bg-emerald-600 text-white border-emerald-600 shadow-xs';
           else if (s === 'active') btn.className = 'cp-status-btn px-3 py-3 rounded-2xl border-2 text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 bg-[#fde6c4] text-amber-950 border-[#f5c77e] shadow-xs';
-          else btn.className = 'cp-status-btn px-3 py-3 rounded-2xl border-2 text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 bg-stone-900 text-white border-stone-900 shadow-xs';
+          else btn.className = 'cp-status-btn px-3 py-3 rounded-2xl border-2 text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 bg-emerald-50 text-emerald-700 border-emerald-300 shadow-xs';
         } else {
           btn.className = 'cp-status-btn px-3 py-3 rounded-2xl border-2 text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 bg-white text-stone-600 border-stone-200 hover:bg-stone-50';
         }
@@ -5098,7 +5098,7 @@ ${chg.mapUrl}`;
           document.querySelectorAll('.zalo-scope-btn').forEach(b => {
             const active = b.getAttribute('data-zalo-scope') === zaloScope;
             b.className = active
-              ? 'zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white cursor-pointer'
+              ? 'zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer'
               : 'zalo-scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer';
           });
           const out = document.getElementById('zalo-summary-output');
@@ -5511,7 +5511,7 @@ ${chg.mapUrl}`;
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.7</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.8</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -5530,7 +5530,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.2.7';
+    const APP_VERSION = '1.2.8';
 
     async function checkForAppUpdate(manual = false) {
       try {

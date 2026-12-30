@@ -1,5 +1,5 @@
 {
-  "version": "1.2.7",
+  "version": "1.2.8",
   "updated": "2026-12-30",
-  "notes": "Nâng cấp hiệu ứng chuyển động toàn app theo chuẩn transitions.dev (motion tokens, blur-to-sharp tab/modal reveal, bottom sheet spring, toast pop-in, chip hover & tactile press, hỗ trợ prefers-reduced-motion)."
+  "notes": "Áp dụng bảng màu Xanh Ngọc (Emerald) kiểu Soft-Tinted cho toàn bộ tab, chip lọc, bộ chọn chế độ và nút hành động chính, thay thế các nút màu đen đậm."
 }
