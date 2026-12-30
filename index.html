@@ -2805,6 +2805,12 @@
       return current;
     }
 
+    function isBoilerplateShareLine(line) {
+      const n = normalizeVN(line || '').replace(/[:\-–—.,!]+$/g, '').trim();
+      if (!n) return true;
+      return /^(chia se|share|shared location|chia se vi tri|vi tri da chia se|vi tri|location|google maps|maps|dropped pin|ghim da tha|dia diem|link|xem tren google maps|xem vi tri)$/.test(n);
+    }
+
     function splitNameAndAddress(decodedText) {
       const clean = safeDecodeURIPart(decodedText);
       if (!clean) return { name: '', address: '' };
@@ -2936,11 +2942,12 @@
       let lat = coords ? coords.lat : null;
       let lng = coords ? coords.lng : null;
 
-      // Extract non-URL text lines
+      // Extract non-URL text lines (ignore generic share headers like "Chia sẻ", "Share", "Google Maps")
       const nonUrlText = raw.replace(/https?:\/\/[^\s]+/gi, '').trim();
-      const lines = nonUrlText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = nonUrlText.split(/\r?\n/).map(l => l.trim()).filter(l => l && !isBoilerplateShareLine(l));
 
-      let primaryName = safeDecodeURIPart(titleHint || '', false);
+      const cleanTitleHint = safeDecodeURIPart(titleHint || '', false);
+      let primaryName = isBoilerplateShareLine(cleanTitleHint) ? '' : cleanTitleHint;
       let addressLine = '';
 
       if (lines.length >= 1) {
@@ -3765,7 +3772,7 @@
       let lng = coords ? coords.lng : null;
 
       const nonUrlText = raw.replace(/https?:\/\/[^\s]+/gi, '').trim();
-      const lines = nonUrlText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = nonUrlText.split(/\r?\n/).map(l => l.trim()).filter(l => l && !isBoilerplateShareLine(l));
 
       let placeName = '';
       let addressLine = '';
@@ -5324,7 +5331,7 @@ ${chg.mapUrl}`;
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.4</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.5</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -5343,7 +5350,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.2.4';
+    const APP_VERSION = '1.2.5';
 
     async function checkForAppUpdate(manual = false) {
       try {
