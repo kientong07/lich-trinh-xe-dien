@@ -1,5 +1,5 @@
 {
-  "version": "1.2.6",
+  "version": "1.2.7",
   "updated": "2026-12-30",
-  "notes": "Tự động lấy tên địa điểm từ kết quả tra cứu bản đồ (hoặc phần đầu địa chỉ, VD: 'Trạm dừng nghỉ Km77 Quảng Ngãi - Hoài Nhơn') để điền vào ô Tên trạm sạc chính khi chia sẻ link chỉ có tọa độ."
+  "notes": "Nâng cấp hiệu ứng chuyển động toàn app theo chuẩn transitions.dev (motion tokens, blur-to-sharp tab/modal reveal, bottom sheet spring, toast pop-in, chip hover & tactile press, hỗ trợ prefers-reduced-motion)."
 }
