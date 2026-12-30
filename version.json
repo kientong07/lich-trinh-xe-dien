@@ -1,5 +1,5 @@
 {
-  "version": "1.2.5",
+  "version": "1.2.6",
   "updated": "2026-12-30",
-  "notes": "Sửa lỗi phân tích link chia sẻ Google Maps/VinFast: tự động lọc bỏ các dòng tiêu đề chung như 'Chia sẻ', 'Share', 'Google Maps', 'Vị trí đã chia sẻ' để không nhận nhầm làm tên trạm sạc hoặc tên mốc dừng."
+  "notes": "Tự động lấy tên địa điểm từ kết quả tra cứu bản đồ (hoặc phần đầu địa chỉ, VD: 'Trạm dừng nghỉ Km77 Quảng Ngãi - Hoài Nhơn') để điền vào ô Tên trạm sạc chính khi chia sẻ link chỉ có tọa độ."
 }

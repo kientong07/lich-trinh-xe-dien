@@ -2734,16 +2734,16 @@
             .filter(v => v && normalizeVN(v) !== normalizeVN(province));
           const local = localCandidates[0] || '';
           if (local && province && normalizeVN(local) !== normalizeVN(province)) {
-            return { area: `${local}, ${province}`, address: data.display_name || '' };
+            return { area: `${local}, ${province}`, address: data.display_name || '', name: (data.name || '').trim() };
           }
           if (province || local) {
-            return { area: province || local, address: data.display_name || '' };
+            return { area: province || local, address: data.display_name || '', name: (data.name || '').trim() };
           }
         }
       } catch (e) {
         // fallback below
       }
-      return { area: nearestOfflineArea(lat, lng), address: '' };
+      return { area: nearestOfflineArea(lat, lng), address: '', name: '' };
     }
 
     function decodeHtmlEntities(str) {
@@ -3029,11 +3029,23 @@
       // 3-tier Area detection on fully decoded text
       let area = detectAreaFromText(addressLine) || detectAreaFromText(primaryName) || detectAreaFromText(nonUrlText);
 
-      if (!area && lat !== null && lng !== null) {
-        setBtnBusy(true, 'Đang tra khu vực...');
+      if ((!area || !primaryName) && lat !== null && lng !== null) {
+        setBtnBusy(true, 'Đang tra địa điểm...');
         const geo = await reverseGeocodeArea(lat, lng);
-        if (geo.area) area = geo.area;
+        if (!area && geo.area) area = geo.area;
         if (!addressLine && geo.address) addressLine = safeDecodeURIPart(geo.address);
+        if (!primaryName) {
+          const geoFirst = geo.name || (addressLine ? addressLine.split(',')[0].trim() : '');
+          if (geoFirst && !/^\d{4,6}$/.test(geoFirst) && !isBoilerplateShareLine(geoFirst)) {
+            primaryName = safeDecodeURIPart(geoFirst, false);
+          }
+        }
+      }
+      if (!primaryName && addressLine) {
+        const firstPart = addressLine.split(',')[0].trim();
+        if (firstPart && !/^\d{4,6}$/.test(firstPart) && !isBoilerplateShareLine(firstPart)) {
+          primaryName = safeDecodeURIPart(firstPart, false);
+        }
       }
 
       setBtnBusy(false, 'Phân tích & Điền');
@@ -5331,7 +5343,7 @@ ${chg.mapUrl}`;
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.5</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.6</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -5350,7 +5362,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.2.5';
+    const APP_VERSION = '1.2.6';
 
     async function checkForAppUpdate(manual = false) {
       try {
