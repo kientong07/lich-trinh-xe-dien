@@ -340,7 +340,7 @@
               <span>Sửa tiêu đề</span>
             </button>
             <div class="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white/90 border border-stone-200/80 shadow-xs text-[11px] font-semibold text-stone-600">
-              <span id="app-version-label" class="tabular-nums text-stone-700">v1.3.2</span>
+              <span id="app-version-label" class="tabular-nums text-stone-700">v1.3.3</span>
               <button id="check-update-btn" type="button" title="Kiểm tra cập nhật ứng dụng" aria-label="Kiểm tra cập nhật ứng dụng" class="w-5 h-5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 inline-flex items-center justify-center transition cursor-pointer active:scale-90">
                 <i data-lucide="refresh-cw" class="w-3 h-3"></i>
               </button>
@@ -465,8 +465,20 @@
     </div>
   </nav>
 
+  <!-- Section Divider between Top KPI Summary & Active Page Content -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-1 sm:pt-3">
+    <div class="flex items-center gap-2.5">
+      <div class="h-px flex-1 bg-gradient-to-r from-transparent via-stone-300/90 to-stone-300/90"></div>
+      <div id="active-page-divider" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-stone-200/90 shadow-xs text-[11px] sm:text-xs font-bold text-emerald-800">
+        <i id="active-page-divider-icon" data-lucide="map" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+        <span id="active-page-divider-label">Lộ trình chi tiết</span>
+      </div>
+      <div class="h-px flex-1 bg-gradient-to-l from-transparent via-stone-300/90 to-stone-300/90"></div>
+    </div>
+  </div>
+
   <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-3.5 sm:py-6 pb-28 sm:pb-16">
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-28 sm:pt-4 sm:pb-16">
     <!-- TAB 1: ITINERARY -->
     <section id="tab-itinerary" class="space-y-4">
       <!-- Pinned Next Milestone Card -->
@@ -1820,36 +1832,48 @@
           .replace(/^(Trạm sạc VinFast|Trạm dừng nghỉ|Chung cư|Thành phố|TP\.)\s+/i, '')
           .replace(/,.*$/, '')
           .trim();
-        const shortName = rawName.length > 11 ? rawName.slice(0, 10).trim() + '…' : (rawName || `Mốc ${idx + 1}`);
+        const shortName = rawName.length > 12 ? rawName.slice(0, 11).trim() + '…' : (rawName || `Mốc ${idx + 1}`);
         return { idx, km, shortName, fullName: cp.name || '', arrPct: clampedArr, depPct: clampedDep, hasChargeUp, isDone: cp.status === 'done' };
       }).filter(n => n.arrPct !== null);
 
       if (nodes.length < 2) return '';
 
-      // Responsive SVG coordinate system (360px wide matches mobile viewport 1:1 for crisp text)
-      const W = 360, H = 164;
-      const padL = 30, padR = 16, padT = 22, padB = 34;
+      // Dynamic width: fits 360px cleanly for <=5 nodes; gently scrolls for 6+ nodes
+      const W = Math.max(360, nodes.length > 5 ? nodes.length * 76 : 360);
+      const padL = 30, padR = 16, padT = 22;
       const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-      const baseY = padT + plotH;
       const maxKm = Math.max(1, Number(leg.distance) || 0, nodes[nodes.length - 1].km || 1);
 
-      const yOf = (pct) => +(padT + plotH * (1 - Math.max(0, Math.min(100, pct)) / 100)).toFixed(1);
-
-      // Proportional X with gentle anti-overlap guard for tight checkpoints on mobile
-      const rawXs = nodes.map((n, i) => {
+      // Blend proportional distance (60%) + even distribution (40%) so tight stops breathe naturally
+      const xs = nodes.map((n, i) => {
         if (i === 0) return padL;
         if (i === nodes.length - 1) return padL + plotW;
-        return padL + (n.km / maxKm) * plotW;
+        const propX = padL + (n.km / maxKm) * plotW;
+        const evenX = padL + (i / (nodes.length - 1)) * plotW;
+        return propX * 0.6 + evenX * 0.4;
       });
-      const minGap = Math.min(44, plotW / Math.max(2, nodes.length - 1) * 0.72);
-      const xs = rawXs.slice();
+
+      // Enforce minimum horizontal separation between adjacent nodes
+      const minGap = Math.min(58, (plotW / Math.max(1, nodes.length - 1)) * 0.85);
       for (let i = 1; i < xs.length - 1; i++) {
         if (xs[i] - xs[i - 1] < minGap) xs[i] = xs[i - 1] + minGap;
       }
       for (let i = xs.length - 2; i >= 1; i--) {
-        if (xs[i + 1] - xs[i] < minGap) xs[i] = Math.max(xs[i - 1] + 18, xs[i + 1] - minGap);
+        if (xs[i + 1] - xs[i] < minGap) xs[i] = Math.max(xs[i - 1] + 24, xs[i + 1] - minGap);
       }
+
+      // Auto-detect if any two adjacent labels would be closer than 86px -> stagger into 2 clean rows
+      let minAdjGap = Infinity;
+      for (let i = 1; i < xs.length; i++) {
+        minAdjGap = Math.min(minAdjGap, xs[i] - xs[i - 1]);
+      }
+      const useStagger = nodes.length >= 4 && minAdjGap < 86;
+      const padB = useStagger ? 56 : 34;
+      const plotH = 104;
+      const H = padT + plotH + padB;
+      const baseY = padT + plotH;
+
+      const yOf = (pct) => +(padT + plotH * (1 - Math.max(0, Math.min(100, pct)) / 100)).toFixed(1);
 
       const colorOf = (pct) => {
         if (pct < 20) return '#e11d48';
@@ -1885,7 +1909,8 @@
         const diff = n.depPct - n.arrPct;
         const badgeW = 46;
         const badgeH = 16;
-        const placeLeft = x > (W - padR - badgeW - 14);
+        const rightRoom = (i < nodes.length - 1 ? xs[i + 1] - x : W - padR - x);
+        const placeLeft = x > (W - padR - badgeW - 10) || (rightRoom < badgeW + 10 && x > padL + badgeW + 10);
         const bx = +(placeLeft ? (x - badgeW - 6) : (x + 6)).toFixed(1);
         const by = +(midY - badgeH / 2).toFixed(1);
         chargeBadgesSvg += `
@@ -1914,16 +1939,22 @@
           <text x="${lblX}" y="${lblY.toFixed(1)}" text-anchor="${anchor}" font-size="10" font-weight="800" fill="${col}" font-family="Inter,system-ui,sans-serif">${v.pct}%</text>`;
       });
 
-      // X-axis checkpoint ticks & labels
+      // X-axis checkpoint ticks & staggered 2-row labels (zero overlap)
       let xTicksSvg = '';
       nodes.forEach((n, i) => {
         const x = +xs[i].toFixed(1);
+        const isRow2 = useStagger && (i % 2 === 1);
         const anchor = i === 0 ? 'start' : (i === nodes.length - 1 ? 'end' : 'middle');
         const tx = i === 0 ? padL : (i === nodes.length - 1 ? (W - padR) : x);
+        const nameY = isRow2 ? (baseY + 38) : (baseY + 15);
+        const kmY = isRow2 ? (baseY + 49) : (baseY + 25.5);
+        const tickLine = isRow2
+          ? `<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY + 28}" stroke="#d6d3d1" stroke-width="1" stroke-dasharray="2 2" />`
+          : `<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY + 4}" stroke="#a8a29e" stroke-width="1" />`;
         xTicksSvg += `
-          <line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY + 4}" stroke="#d6d3d1" stroke-width="1" />
-          <text x="${tx}" y="${baseY + 15}" text-anchor="${anchor}" font-size="9.5" font-weight="600" fill="${n.isDone ? '#047857' : '#44403c'}" font-family="Inter,system-ui,sans-serif">${escapeHtml(n.shortName)}</text>
-          <text x="${tx}" y="${baseY + 26}" text-anchor="${anchor}" font-size="8.5" font-weight="500" fill="#78716c" font-family="Inter,system-ui,sans-serif">${formatNumber(n.km)}km</text>`;
+          ${tickLine}
+          <text x="${tx}" y="${nameY}" text-anchor="${anchor}" font-size="9.5" font-weight="600" fill="${n.isDone ? '#047857' : '#44403c'}" font-family="Inter,system-ui,sans-serif">${escapeHtml(n.shortName)}</text>
+          <text x="${tx}" y="${kmY}" text-anchor="${anchor}" font-size="8.5" font-weight="500" fill="#78716c" font-family="Inter,system-ui,sans-serif">${formatNumber(n.km)}km</text>`;
       });
 
       const minArr = Math.min(...nodes.map(n => n.arrPct));
@@ -1932,6 +1963,8 @@
         : (minArr < 35
             ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Thấp nhất ${minArr}%</span>`
             : `<span class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">An toàn ≥${minArr}%</span>`);
+
+      const svgStyle = W > 360 ? `style="min-width:${W}px"` : '';
 
       return `<div class="mt-2 mb-2 rounded-2xl bg-[#f7f5f0]/90 border border-stone-200/80 px-2.5 pt-2 pb-1.5">
         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
@@ -1944,8 +1977,8 @@
             ${m.batBasisLabel ? `<span class="hidden sm:inline text-[10px] text-stone-500 tabular-nums">${escapeHtml(m.batBasisLabel)}</span>` : ''}
           </div>
         </div>
-        <div class="rounded-xl bg-white border border-stone-200/70 px-1 pt-1 pb-0.5 overflow-hidden">
-          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" role="img" aria-label="Biểu đồ phần trăm pin dọc chặng">
+        <div class="rounded-xl bg-white border border-stone-200/70 px-1 pt-1 pb-0.5 overflow-x-auto no-scrollbar">
+          <svg viewBox="0 0 ${W} ${H}" ${svgStyle} class="w-full h-auto block select-none" role="img" aria-label="Biểu đồ phần trăm pin dọc chặng">
             <defs>
               <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
@@ -4570,6 +4603,27 @@
           btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 hover:bg-emerald-50/50 whitespace-nowrap cursor-pointer';
         }
       });
+      const PAGE_META = {
+        itinerary: { label: 'Lộ trình chi tiết', icon: 'map' },
+        chargers: { label: 'Trạm sạc & Dự toán pin', icon: 'battery-charging' },
+        expenses: { label: 'Chi tiêu & Biểu phí VETC', icon: 'wallet' },
+        checklist: { label: 'Checklist chuẩn bị', icon: 'clipboard-check' }
+      };
+      const pm = PAGE_META[tabName];
+      const divWrap = document.getElementById('active-page-divider');
+      const divLbl = document.getElementById('active-page-divider-label');
+      if (pm && divWrap && divLbl) {
+        divLbl.textContent = pm.label;
+        const oldIc = divWrap.querySelector('svg, i');
+        if (oldIc) {
+          const freshIc = document.createElement('i');
+          freshIc.id = 'active-page-divider-icon';
+          freshIc.setAttribute('data-lucide', pm.icon);
+          freshIc.className = 'w-3.5 h-3.5 text-emerald-600 shrink-0';
+          oldIc.replaceWith(freshIc);
+          refreshIcons(divWrap);
+        }
+      }
       refreshIcons(document.getElementById(`tab-${tabName}`));
 
       const isFirstVisit = !visitedTabs.has(tabName);
@@ -6321,7 +6375,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.3.2';
+    const APP_VERSION = '1.3.3';
 
     async function checkForAppUpdate(manual = false) {
       try {

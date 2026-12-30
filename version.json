@@ -1,5 +1,5 @@
 {
-  "version": "1.3.2",
+  "version": "1.3.3",
   "updated": "2026-12-30",
-  "notes": "v1.3.2: Nâng cấp biểu đồ % pin dọc chặng sang dạng đường răng cưa SVG (tối ưu cỡ chữ di động, vạch cảnh báo 20%, biểu tượng tia sét Lucide đồng bộ thiết kế) và lưu vị trí cuộn riêng cho từng tab (bấm lại tab đang chọn để cuộn mượt lên đầu trang)."
+  "notes": "v1.3.3: Khắc phục chồng chữ tên checkpoint trên biểu đồ pin (tự giãn khoảng cách & tách 2 hàng so le khi mốc dày); thêm thanh ngăn cách kèm tên trang đang xem giữa 4 ô tổng hợp KPI phía trên và nội dung từng tab."
 }
