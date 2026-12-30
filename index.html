@@ -584,7 +584,7 @@
             <i data-lucide="car-front" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-700 shrink-0"></i>
           </div>
           <div id="exp-summary-vetc" class="mt-1 text-base sm:text-2xl font-extrabold text-amber-950 tabular-nums truncate">0 đ</div>
-          <div class="mt-0.5 text-[10px] sm:text-xs text-amber-900/75 tabular-nums leading-snug">Tổng phí qua trạm</div>
+          <div id="exp-summary-vetc-est" class="mt-0.5 text-[10px] sm:text-xs text-amber-900/80 tabular-nums leading-snug">Dự kiến: 0 đ</div>
         </div>
 
         <div class="rounded-3xl bg-[#ddf0e0] border border-[#c4e4c9] p-3.5 sm:p-4 min-w-0">
@@ -594,6 +594,58 @@
           </div>
           <div id="exp-summary-planned" class="mt-1 text-base sm:text-2xl font-extrabold text-emerald-950 tabular-nums truncate">0 đ</div>
           <div class="mt-0.5 text-[10px] sm:text-xs text-emerald-900/75 leading-snug">Tổng từ các chặng</div>
+        </div>
+      </div>
+
+      <!-- VETC Official Cục Đường bộ VN Toll Estimator -->
+      <div class="bento-card p-4 sm:p-5 border border-stone-200/70 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 text-sm font-bold text-stone-900">
+              <i data-lucide="car-front" class="w-4 h-4 text-amber-600"></i>
+              <span>Biểu phí VETC / Cục Đường bộ VN (Xe nhóm 1)</span>
+            </div>
+            <div id="vetc-est-sub" class="mt-0.5 text-xs text-stone-500 tabular-nums">Đang tải biểu phí...</div>
+          </div>
+          <div id="vetc-est-total" class="text-lg sm:text-xl font-extrabold text-amber-800 tabular-nums">0 đ</div>
+        </div>
+
+        <div id="vetc-est-breakdown" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <!-- Per-leg VETC breakdown (tap to choose official expressway segments) -->
+        <div id="vetc-legs-list" class="space-y-1.5"></div>
+
+        <!-- Collapsible Official Toll Table -->
+        <details class="rounded-2xl bg-[#f9f8f5] border border-stone-200/80 overflow-hidden">
+          <summary class="px-3 py-2.5 text-xs font-bold text-stone-700 cursor-pointer flex items-center justify-between select-none hover:bg-stone-100/70">
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="table-2" class="w-3.5 h-3.5 text-emerald-600"></i>Xem bảng biểu phí Cục Đường bộ VN (20 đoạn · 2026–2027)</span>
+            <span class="text-[10.5px] font-medium text-stone-500">Chạm mở</span>
+          </summary>
+          <div class="px-3 pb-3 overflow-x-auto">
+            <table class="w-full text-[11px] text-left">
+              <thead>
+                <tr class="text-[10px] uppercase tracking-wide text-stone-500 border-t border-stone-200/80">
+                  <th class="py-1.5 pr-2 font-semibold">Đoạn cao tốc / Trạm</th>
+                  <th class="py-1.5 px-1.5 text-center font-semibold">Nguồn</th>
+                  <th class="py-1.5 px-1.5 text-right font-semibold">Km</th>
+                  <th class="py-1.5 pl-1.5 text-right font-semibold">Nhóm 1</th>
+                </tr>
+              </thead>
+              <tbody id="vetc-official-table-body"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <!-- Fallback rate/km for legs without official segments -->
+        <div class="pt-2 border-t border-stone-100">
+          <div class="text-[11px] font-medium text-stone-500 mb-1.5">Đơn giá dự phòng (áp dụng cho chặng chưa gắn đoạn cao tốc):</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div id="vetc-rate-chips" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#f7f5f0] border border-stone-200/90">
+              <input id="vetc-rate-input" type="number" min="0" max="10000" step="100" value="1200" aria-label="Đơn giá VETC (đ/km)" class="w-16 bg-transparent text-xs font-bold text-stone-800 tabular-nums focus:outline-none text-right" />
+              <span class="text-[11px] text-stone-500 font-medium">đ/km</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1316,6 +1368,26 @@
   </div>
 
   <!-- Toast Notification -->
+  <!-- VETC Official Segment Picker Modal -->
+  <div id="vetc-leg-modal" class="hidden fixed inset-0 z-[85] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200/80 max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-stone-100 flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="vetc-leg-modal-title" class="text-sm font-extrabold text-stone-900 truncate">Chọn đoạn cao tốc</h3>
+          <p id="vetc-leg-modal-sub" class="mt-0.5 text-xs text-stone-500 tabular-nums">Biểu phí Cục Đường bộ VN</p>
+        </div>
+        <button id="btn-close-vetc-leg-modal" type="button" class="p-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="vetc-leg-modal-list" class="p-3.5 space-y-2 overflow-y-auto flex-1"></div>
+      <div class="px-4 py-3 border-t border-stone-100 bg-[#faf9f6] flex items-center justify-between gap-2">
+        <button id="btn-clear-vetc-leg" type="button" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer">Dùng ước tính/km</button>
+        <button id="btn-save-vetc-leg" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer">Lưu biểu phí chặng</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed top-16 sm:top-auto sm:bottom-5 left-1/2 -translate-x-1/2 z-[95] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-emerald-950/95 text-emerald-50 border border-emerald-800/80 backdrop-blur-md text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2.5">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
     <span id="toast-text" class="truncate">Đã cập nhật</span>
@@ -1350,6 +1422,7 @@
       tripMeta: { ...DEFAULT_TRIP_META },
       driveMode: 'real360',
       driveModeRanges: { real360: 360, eco90: 300, fast110: 255, dash418: 418 },
+      vetcRatePerKm: 1200,
       chargerQuery: '',
       expandedLegs: {},
       expenses: [],
@@ -1393,6 +1466,7 @@
           state.tripMeta = { ...state.tripMeta, ...parsed.tripMeta };
         }
         if (typeof parsed.batteryPct === 'number') state.batteryPct = parsed.batteryPct;
+        if (typeof parsed.vetcRatePerKm === 'number' && parsed.vetcRatePerKm >= 0) state.vetcRatePerKm = Math.round(parsed.vetcRatePerKm);
         if (parsed.driveMode) {
           state.driveMode = (!parsed.driveModeV2 && parsed.driveMode === 'eco90') ? 'real360' : parsed.driveMode;
         }
@@ -1422,6 +1496,7 @@
           batteryPct: state.batteryPct,
           driveMode: state.driveMode,
           driveModeRanges: state.driveModeRanges,
+          vetcRatePerKm: state.vetcRatePerKm,
           loadedFileName: state.loadedFileName || '',
           driveModeV2: true
         }));
@@ -1463,6 +1538,39 @@
         if (undoBtn) undoBtn.classList.add('hidden');
       }, duration);
     }
+    document.getElementById('vetc-legs-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-vetc-leg]');
+      if (!btn) return;
+      openVetcLegPicker(btn.getAttribute('data-vetc-leg'));
+    });
+    document.getElementById('btn-close-vetc-leg-modal')?.addEventListener('click', closeVetcLegPicker);
+    document.getElementById('vetc-leg-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'vetc-leg-modal') closeVetcLegPicker();
+    });
+    document.getElementById('vetc-rate-chips')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-vetc-rate]');
+      if (!btn) return;
+      setVetcRatePerKm(Number(btn.getAttribute('data-vetc-rate')), true);
+    });
+    document.getElementById('vetc-rate-input')?.addEventListener('change', (e) => {
+      setVetcRatePerKm(Number(e.target.value), true);
+    });
+    document.getElementById('vetc-rate-input')?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      if (!Number.isNaN(val) && val >= 0) {
+        state.vetcRatePerKm = Math.min(10000, Math.round(val));
+        saveState();
+        renderKPIs();
+        renderItinerary();
+        renderVetcEstimator();
+        const vetcSum = computeTripVetcSummary();
+        const vetcEstEl = document.getElementById('exp-summary-vetc-est');
+        if (vetcEstEl) vetcEstEl.textContent = vetcSum.officialLegs > 0
+          ? `Biểu phí CĐBVN: ${formatNumber(vetcSum.total)} đ`
+          : `Dự kiến: ~${formatNumber(vetcSum.total)} đ (${formatNumber(state.vetcRatePerKm)}đ/km)`;
+      }
+    });
+
     document.getElementById('toast-undo-btn')?.addEventListener('click', () => {
       if (typeof toastUndoHandler === 'function') {
         const fn = toastUndoHandler;
@@ -1915,6 +2023,283 @@
       document.getElementById('trip-meta-modal').classList.add('hidden');
     }
 
+    const VETC_TOLL_META = {
+      source: 'Cục Đường bộ VN & BOT/VEC (Xe nhóm 1 <12 chỗ)',
+      updated: '30/12/2026 (gồm lộ trình 01/01/2027)'
+    };
+
+    const DEFAULT_VETC_TOLLS = [
+      { id: 'hcm-lt-dg', name: 'TP.HCM – Long Thành – Dầu Giây', km: 55, fee: 112126, group: 'VEC', note: 'Toàn tuyến xe nhóm 1' },
+      { id: 'pt-dg', name: 'Phan Thiết – Dầu Giây', km: 99, fee: 128700, group: 'CĐBVN', note: '1.300đ/km · đạt chuẩn' },
+      { id: 'vh-pt', name: 'Vĩnh Hảo – Phan Thiết', km: 100.6, fee: 90555, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'cl-vh', name: 'Cam Lâm – Vĩnh Hảo', km: 78.5, fee: 146000, group: 'BOT', note: 'Giá mới 01/01/2027 (VAT 8%; 10%: 149k)' },
+      { id: 'nt-cl', name: 'Nha Trang – Cam Lâm', km: 49.1, fee: 81904, group: 'BOT', note: 'Toàn tuyến xe nhóm 1' },
+      { id: 'vp-nt', name: 'Vân Phong – Nha Trang', km: 83.4, fee: 75015, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'ct-vp', name: 'Chí Thạnh – Vân Phong', km: 46.8, fee: 42141, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'qn-ct', name: 'Quy Nhơn – Chí Thạnh', km: 63.2, fee: 56859, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'hn-qn', name: 'Hoài Nhơn – Quy Nhơn', km: 122.5, fee: 110205, group: 'CĐBVN', note: '900đ/km · dài tính phí công bố' },
+      { id: 'qng-hn', name: 'Quảng Ngãi – Hoài Nhơn', km: 79, fee: 71100, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'pt-qng', name: 'Đà Nẵng – Quảng Ngãi (Phong Thử – Q.Ngãi)', km: 125, fee: 194880, group: 'VEC', note: 'Nút giao Phong Thử đi/về Hội An' },
+      { id: 'dn-qng', name: 'Đà Nẵng – Quảng Ngãi (Túy Loan – Q.Ngãi)', km: 139.2, fee: 216160, group: 'VEC', note: 'Toàn tuyến từ/đến Đà Nẵng' },
+      { id: 'ham-haivan', name: 'Hầm đường bộ Hải Vân', km: 6.3, fee: 110000, group: 'BOT', note: 'Nếu đi QL1A qua hầm (Hội An – Huế)' },
+      { id: 'cl-tl', name: 'Cam Lộ – La Sơn – Túy Loan', km: 175, fee: 0, group: 'CĐBVN', note: 'Chưa thu phí' },
+      { id: 'vn-cl', name: 'Vạn Ninh – Cam Lộ', km: 65.7, fee: 59136, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'b-vn', name: 'Bùng – Vạn Ninh', km: 46.4, fee: 41785, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'va-b', name: 'Vũng Áng – Bùng', km: 57.3, fee: 51605, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'hn-va', name: 'Hàm Nghi – Vũng Áng', km: 58.4, fee: 52574, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'bv-hn', name: 'Bãi Vọt – Hàm Nghi', km: 30.5, fee: 27443, group: 'CĐBVN', note: '900đ/km' },
+      { id: 'dc-bv', name: 'Diễn Châu – Bãi Vọt (Toàn tuyến)', km: 49.3, fee: 93670, group: 'BOT', note: 'Giá mới 01/01/2027 (chỉ tính nếu qua Hưng Tây)' }
+    ];
+
+    const VETC_RATE_PRESETS = [
+      { rate: 900, label: '900đ', sub: 'CT mới' },
+      { rate: 1100, label: '1.100đ', sub: 'TB thực tế' },
+      { rate: 1200, label: '1.200đ', sub: 'Dự trù' },
+      { rate: 1500, label: '1.500đ', sub: 'BOT' }
+    ];
+
+    function getVetcTollMap() {
+      const map = {};
+      DEFAULT_VETC_TOLLS.forEach(t => { map[t.id] = t; });
+      return map;
+    }
+
+    function estimateVetcFee(km) {
+      const dist = Math.max(0, Number(km) || 0);
+      const rate = Math.max(0, Number(state.vetcRatePerKm) || 0);
+      if (dist <= 0 || rate <= 0) return 0;
+      return Math.round((dist * rate) / 1000) * 1000;
+    }
+
+    function getLegVetcInfo(leg) {
+      if (!leg) return { amount: 0, mode: 'none', count: 0 };
+      if (Array.isArray(leg.vetcSegmentIds)) {
+        const map = getVetcTollMap();
+        const valid = leg.vetcSegmentIds.filter(id => map[id]);
+        const sum = valid.reduce((s, id) => s + (Number(map[id].fee) || 0), 0);
+        return { amount: sum, mode: 'official', count: valid.length };
+      }
+      const dist = Math.max(0, Number(leg.distance) || 0);
+      if (dist <= 0) return { amount: 0, mode: 'none', count: 0 };
+      return { amount: estimateVetcFee(dist), mode: 'rate', count: 0 };
+    }
+
+    function computeTripVetcSummary() {
+      let total = 0, remaining = 0, go = 0, back = 0, officialLegs = 0, activeLegs = 0;
+      state.legs.forEach(leg => {
+        const dist = Math.max(0, Number(leg.distance) || 0);
+        const info = getLegVetcInfo(leg);
+        if (dist > 0 || info.count > 0) activeLegs++;
+        if (info.mode === 'official' && (dist > 0 || info.count > 0)) officialLegs++;
+        total += info.amount;
+        if (leg.phase === 'Lượt đi') go += info.amount;
+        if (leg.phase === 'Lượt về') back += info.amount;
+        if (leg.status !== 'Hoàn thành') {
+          if (info.mode === 'official') {
+            const m = computeLegMetrics(leg);
+            const ratio = dist > 0 ? Math.max(0, 1 - (m.kmDone / dist)) : 1;
+            remaining += Math.round(info.amount * ratio);
+          } else {
+            const m = computeLegMetrics(leg);
+            remaining += estimateVetcFee(Math.max(0, dist - m.kmDone));
+          }
+        }
+      });
+      return { total, remaining, go, back, officialLegs, activeLegs };
+    }
+
+    function formatVetcCompact(amount) {
+      const val = Math.max(0, Number(amount) || 0);
+      if (val >= 1000000) {
+        const m = (val / 1000000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+        return `${m}tr`;
+      }
+      if (val >= 1000) return `${Math.round(val / 1000)}k`;
+      return `${val}đ`;
+    }
+
+    function setVetcRatePerKm(rate, showNotice = false) {
+      const clean = Math.max(0, Math.min(10000, Math.round(Number(rate) || 0)));
+      state.vetcRatePerKm = clean;
+      saveState();
+      renderKPIs();
+      renderItinerary();
+      renderExpenses();
+      if (showNotice) showToast(`Đã cập nhật đơn giá VETC dự phòng: ${formatNumber(clean)} đ/km`);
+    }
+
+    let activeVetcPickerLegId = null;
+    function openVetcLegPicker(legId) {
+      const leg = state.legs.find(l => l.id === legId);
+      if (!leg) return;
+      activeVetcPickerLegId = legId;
+      const modal = document.getElementById('vetc-leg-modal');
+      const titleEl = document.getElementById('vetc-leg-modal-title');
+      const subEl = document.getElementById('vetc-leg-modal-sub');
+      const listEl = document.getElementById('vetc-leg-modal-list');
+      if (!modal || !listEl) return;
+
+      if (titleEl) titleEl.textContent = `Chọn đoạn cao tốc · ${leg.route}`;
+      const selected = new Set(Array.isArray(leg.vetcSegmentIds) ? leg.vetcSegmentIds : []);
+      const updateSub = () => {
+        const map = getVetcTollMap();
+        let sum = 0;
+        selected.forEach(id => { if (map[id]) sum += map[id].fee; });
+        if (subEl) subEl.textContent = selected.size > 0
+          ? `Đã chọn ${selected.size} đoạn · Tổng theo biểu phí CĐBVN: ${formatNumber(sum)} đ`
+          : `Chưa chọn đoạn nào · Đang ước tính theo km (~${formatNumber(estimateVetcFee(leg.distance))} đ)`;
+      };
+      updateSub();
+
+      listEl.innerHTML = DEFAULT_VETC_TOLLS.map(t => {
+        const checked = selected.has(t.id);
+        const grpCls = t.group === 'CĐBVN'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : (t.group === 'VEC' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-amber-50 text-amber-800 border-amber-200');
+        return `<label class="flex items-start gap-2.5 p-2.5 rounded-2xl border cursor-pointer transition ${checked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-stone-200/80 hover:bg-stone-50'}">
+          <input type="checkbox" value="${escapeHtml(t.id)}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-stone-900 leading-snug">${escapeHtml(t.name)}</span>
+              <span class="shrink-0 text-xs font-extrabold tabular-nums ${t.fee > 0 ? 'text-amber-800' : 'text-emerald-700'}">${t.fee > 0 ? `${formatNumber(t.fee)} đ` : 'Miễn phí'}</span>
+            </div>
+            <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] text-stone-500">
+              <span class="px-1.5 py-0.2 rounded-md border text-[10px] font-semibold ${grpCls}">${escapeHtml(t.group)}</span>
+              <span class="tabular-nums">${t.km} km</span>
+              <span>· ${escapeHtml(t.note)}</span>
+            </div>
+          </div>
+        </label>`;
+      }).join('');
+
+      listEl.onchange = (e) => {
+        const cb = e.target.closest('input[type="checkbox"]');
+        if (!cb) return;
+        const lbl = cb.closest('label');
+        if (cb.checked) {
+          selected.add(cb.value);
+          lbl?.classList.remove('bg-white', 'border-stone-200/80');
+          lbl?.classList.add('bg-emerald-50/70', 'border-emerald-300');
+        } else {
+          selected.delete(cb.value);
+          lbl?.classList.remove('bg-emerald-50/70', 'border-emerald-300');
+          lbl?.classList.add('bg-white', 'border-stone-200/80');
+        }
+        updateSub();
+      };
+
+      const btnSave = document.getElementById('btn-save-vetc-leg');
+      const btnClear = document.getElementById('btn-clear-vetc-leg');
+      if (btnSave) {
+        btnSave.onclick = () => {
+          leg.vetcSegmentIds = Array.from(selected);
+          saveState();
+          renderKPIs();
+          renderItinerary();
+          renderExpenses();
+          closeVetcLegPicker();
+          const info = getLegVetcInfo(leg);
+          showToast(`Đã lưu biểu phí CĐBVN chặng ${leg.route}: ${formatNumber(info.amount)} đ`);
+        };
+      }
+      if (btnClear) {
+        btnClear.onclick = () => {
+          delete leg.vetcSegmentIds;
+          saveState();
+          renderKPIs();
+          renderItinerary();
+          renderExpenses();
+          closeVetcLegPicker();
+          showToast('Đã chuyển chặng về ước tính theo đ/km');
+        };
+      }
+
+      modal.classList.remove('hidden');
+      refreshIcons(modal);
+    }
+
+    function closeVetcLegPicker() {
+      activeVetcPickerLegId = null;
+      document.getElementById('vetc-leg-modal')?.classList.add('hidden');
+    }
+
+    function renderVetcEstimator() {
+      const rate = Math.max(0, Number(state.vetcRatePerKm) || 0);
+      const summary = computeTripVetcSummary();
+      const totalKm = state.legs.reduce((s, l) => s + (Number(l.distance) || 0), 0);
+
+      const elTotal = document.getElementById('vetc-est-total');
+      const elSub = document.getElementById('vetc-est-sub');
+      const elInput = document.getElementById('vetc-rate-input');
+      const elChips = document.getElementById('vetc-rate-chips');
+      const elBreakdown = document.getElementById('vetc-est-breakdown');
+      const elLegs = document.getElementById('vetc-legs-list');
+      const elTable = document.getElementById('vetc-official-table-body');
+
+      if (elTotal) elTotal.textContent = `${summary.officialLegs === summary.activeLegs && summary.activeLegs > 0 ? '' : '~'}${formatNumber(summary.total)} đ`;
+      if (elSub) {
+        const modeLabel = summary.officialLegs > 0
+          ? `Biểu phí CĐBVN (${summary.officialLegs}/${summary.activeLegs} chặng)`
+          : `${formatNumber(totalKm)} km × ${formatNumber(rate)} đ/km`;
+        elSub.textContent = `${modeLabel} · Còn lại: ${formatNumber(summary.remaining)} đ`;
+      }
+      if (elInput && document.activeElement !== elInput) elInput.value = rate;
+
+      if (elChips) {
+        elChips.innerHTML = VETC_RATE_PRESETS.map(p => {
+          const active = rate === p.rate;
+          const cls = active
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 ring-1 ring-emerald-200/80 font-bold'
+            : 'bg-white text-stone-600 border-stone-200 hover:bg-emerald-50/50 hover:text-emerald-700 font-medium';
+          return `<button type="button" data-vetc-rate="${p.rate}" class="px-2.5 py-1.5 rounded-xl border text-xs transition cursor-pointer flex items-center gap-1 whitespace-nowrap ${cls}"><span>${p.label}</span><span class="text-[10px] opacity-75">(${p.sub})</span></button>`;
+        }).join('');
+      }
+
+      if (elBreakdown) {
+        const parts = [];
+        if (summary.go > 0) parts.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#f7f5f0] border border-stone-200/80 text-[11px] text-stone-700 tabular-nums">Lượt đi: <strong class="text-amber-800">${formatNumber(summary.go)} đ</strong></span>`);
+        if (summary.back > 0) parts.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#f7f5f0] border border-stone-200/80 text-[11px] text-stone-700 tabular-nums">Lượt về: <strong class="text-amber-800">${formatNumber(summary.back)} đ</strong></span>`);
+        parts.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-[11px] text-emerald-800">Nguồn: CĐBVN 2026–2027</span>`);
+        elBreakdown.innerHTML = parts.join('');
+      }
+
+      if (elLegs) {
+        const drivingLegs = state.legs.filter(l => Number(l.distance) > 0 || (Array.isArray(l.vetcSegmentIds) && l.vetcSegmentIds.length > 0));
+        elLegs.innerHTML = drivingLegs.map(leg => {
+          const info = getLegVetcInfo(leg);
+          const badge = info.mode === 'official'
+            ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">${info.count} đoạn CĐBVN</span>`
+            : `<span class="px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 text-[10px] font-medium">Ước tính/km</span>`;
+          return `<button type="button" data-vetc-leg="${escapeHtml(leg.id)}" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#f9f8f5] hover:bg-emerald-50/50 border border-stone-200/80 transition cursor-pointer">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-stone-800 truncate">${escapeHtml(leg.route)}</span>
+                ${badge}
+              </div>
+              <div class="text-[10.5px] text-stone-500 tabular-nums">${escapeHtml(leg.phase || '')} · ${formatNumber(leg.distance)} km · Bấm để chọn trạm</div>
+            </div>
+            <div class="shrink-0 text-xs font-extrabold text-amber-800 tabular-nums">${info.mode === 'official' ? '' : '~'}${formatNumber(info.amount)} đ</div>
+          </button>`;
+        }).join('');
+      }
+
+      if (elTable) {
+        elTable.innerHTML = DEFAULT_VETC_TOLLS.map(t => {
+          const grpCls = t.group === 'CĐBVN'
+            ? 'bg-emerald-50 text-emerald-700'
+            : (t.group === 'VEC' ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-800');
+          return `<tr class="border-t border-stone-100">
+            <td class="py-1.5 pr-2">
+              <div class="font-semibold text-stone-800 leading-snug">${escapeHtml(t.name)}</div>
+              <div class="text-[10px] text-stone-500">${escapeHtml(t.note)}</div>
+            </td>
+            <td class="py-1.5 px-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${grpCls}">${escapeHtml(t.group)}</span></td>
+            <td class="py-1.5 px-1.5 text-right tabular-nums text-stone-600 whitespace-nowrap">${t.km}</td>
+            <td class="py-1.5 pl-1.5 text-right tabular-nums font-bold whitespace-nowrap ${t.fee > 0 ? 'text-amber-800' : 'text-emerald-700'}">${t.fee > 0 ? `${formatNumber(t.fee)}đ` : '0đ'}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
     function renderKPIs() {
       const totalLegs = state.legs.length;
       const doneLegs = state.legs.filter(l => l.status === 'Hoàn thành').length;
@@ -1934,7 +2319,10 @@
       document.getElementById('kpi-progress-text').textContent = `${doneLegs} / ${totalLegs} chặng`;
       document.getElementById('kpi-progress-bar').style.width = `${pct}%`;
       document.getElementById('kpi-distance-total').textContent = `${formatNumber(totalKm)} km`;
-      document.getElementById('kpi-distance-done').textContent = `Đã đi: ${formatNumber(doneKm)} km`;
+      const vetcSum = computeTripVetcSummary();
+      document.getElementById('kpi-distance-done').textContent = vetcSum.total > 0
+        ? `Đã đi: ${formatNumber(doneKm)} km · VETC ${vetcSum.officialLegs === vetcSum.activeLegs ? '' : '~'}${formatVetcCompact(vetcSum.total)}`
+        : `Đã đi: ${formatNumber(doneKm)} km`;
       document.getElementById('kpi-cost-total').textContent = `${formatNumber(actualCost)} đ`;
       const kpiCostSub = document.getElementById('kpi-cost-sub');
       if (kpiCostSub) kpiCostSub.textContent = `${expCount} khoản • Dự kiến: ${formatNumber(plannedCost)} đ`;
@@ -2584,7 +2972,7 @@
 
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-[15px] sm:text-lg font-extrabold text-stone-900 truncate ${isDone ? 'line-through decoration-emerald-400 decoration-2' : ''}">${escapeHtml(leg.route)}</h3>
-                <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f7f5f0] border border-stone-200/80 text-[11px] font-bold text-stone-800 tabular-nums"><i data-lucide="navigation" class="w-3 h-3 text-emerald-600"></i>${kmText}</span>
+                <div class="shrink-0 flex items-center gap-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f7f5f0] border border-stone-200/80 text-[11px] font-bold text-stone-800 tabular-nums"><i data-lucide="navigation" class="w-3 h-3 text-emerald-600"></i>${kmText}</span>${(() => { const vi = getLegVetcInfo(leg); if (vi.amount <= 0) return ""; const pfx = vi.mode === "official" ? "" : "~"; const tip = vi.mode === "official" ? `Biểu phí CĐBVN (${vi.count} đoạn): ${formatNumber(vi.amount)} đ` : `Ước tính (${formatNumber(state.vetcRatePerKm)} đ/km): ${formatNumber(vi.amount)} đ`; return `<span title="${tip}" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-[11px] font-semibold text-amber-800 tabular-nums"><i data-lucide="car-front" class="w-3 h-3 text-amber-600"></i>${pfx}${formatVetcCompact(vi.amount)}</span>`; })()}</div>
               </div>
 
               <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-stone-500">
@@ -3713,6 +4101,12 @@
       document.getElementById('exp-summary-total').textContent = `${formatNumber(total)} đ`;
       document.getElementById('exp-summary-count').textContent = `${list.length} khoản chi đã lưu trên máy`;
       document.getElementById('exp-summary-vetc').textContent = `${formatNumber(vetcTotal)} đ`;
+      const vetcSum = computeTripVetcSummary();
+      const vetcEstEl = document.getElementById('exp-summary-vetc-est');
+      if (vetcEstEl) vetcEstEl.textContent = vetcSum.officialLegs > 0
+        ? `Biểu phí CĐBVN: ${formatNumber(vetcSum.total)} đ`
+        : `Dự kiến: ~${formatNumber(vetcSum.total)} đ (${formatNumber(state.vetcRatePerKm)}đ/km)`;
+      renderVetcEstimator();
       document.getElementById('exp-summary-planned').textContent = `${formatNumber(plannedTotal)} đ`;
 
       // Filter chips
@@ -4189,6 +4583,7 @@
         batteryPct: state.batteryPct,
         driveMode: state.driveMode,
         driveModeRanges: state.driveModeRanges,
+        vetcRatePerKm: state.vetcRatePerKm,
         legs: state.legs,
         chargers: chargersList,
         checklist: state.checklist,
@@ -4254,6 +4649,7 @@
       if (Array.isArray(parsed.checklist)) state.checklist = parsed.checklist;
       if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
       if (typeof parsed.batteryPct === 'number') state.batteryPct = parsed.batteryPct;
+        if (typeof parsed.vetcRatePerKm === 'number' && parsed.vetcRatePerKm >= 0) state.vetcRatePerKm = Math.round(parsed.vetcRatePerKm);
       if (parsed.driveMode) state.driveMode = parsed.driveMode;
       if (parsed.driveModeRanges && typeof parsed.driveModeRanges === 'object') {
         state.driveModeRanges = {
@@ -5551,7 +5947,7 @@ ${chg.mapUrl}`;
 
   <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center">
     <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-white/80 px-3.5 py-1.5 text-xs text-stone-500 shadow-sm">
-      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.9</span>
+      <span id="app-version-label" class="font-medium text-stone-700">Phiên bản v1.2.11</span>
       <span class="text-stone-300">·</span>
       <button id="check-update-btn" type="button" class="font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2">
         Kiểm tra cập nhật
@@ -5570,7 +5966,7 @@ ${chg.mapUrl}`;
   </div>
 
   <script>
-    const APP_VERSION = '1.2.9';
+    const APP_VERSION = '1.2.11';
 
     async function checkForAppUpdate(manual = false) {
       try {

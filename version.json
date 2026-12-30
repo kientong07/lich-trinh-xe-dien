@@ -1,5 +1,5 @@
 {
-  "version": "1.2.9",
+  "version": "1.2.11",
   "updated": "2026-12-30",
-  "notes": "Sửa lỗi popup thông báo (toast) không tự tắt và thêm hiệu ứng giọt mưa rơi dọc trục lộ trình từ checkpoint đã xuất phát xuống checkpoint tiếp theo."
+  "notes": "Tích hợp bảng biểu phí cao tốc chính thức Cục Đường bộ Việt Nam & BOT/VEC (20 đoạn, gồm lộ trình tăng giá 01/01/2027 cho Cam Lâm – Vĩnh Hảo & Diễn Châu – Bãi Vọt) để tính phí VETC chính xác theo từng chặng."
 }
