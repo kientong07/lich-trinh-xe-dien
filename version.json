@@ -1,5 +1,5 @@
 {
-  "version": "1.3.1",
+  "version": "1.3.2",
   "updated": "2026-12-30",
-  "notes": "v1.3.1: Sửa lỗi không bấm được nút Mở rộng để xem checkpoint & biểu đồ pin; đưa nhãn phiên bản và nút icon Kiểm tra cập nhật lên góc đầu trang."
+  "notes": "v1.3.2: Nâng cấp biểu đồ % pin dọc chặng sang dạng đường răng cưa SVG (tối ưu cỡ chữ di động, vạch cảnh báo 20%, biểu tượng tia sét Lucide đồng bộ thiết kế) và lưu vị trí cuộn riêng cho từng tab (bấm lại tab đang chọn để cuộn mượt lên đầu trang)."
 }
