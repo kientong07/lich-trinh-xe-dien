@@ -1,4 +1,4 @@
-const APP_VERSION = '1.3.3';
+const APP_VERSION = '1.3.4';
 const CACHE_NAME = `tet-roadtrip-v${APP_VERSION}`;
 const CDN_CACHE_NAME = 'tet-roadtrip-cdn-v1';
 const ALLOWED_CDN_HOSTS = [

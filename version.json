@@ -1,5 +1,5 @@
 {
-  "version": "1.3.3",
+  "version": "1.3.4",
   "updated": "2026-12-30",
-  "notes": "v1.3.3: Khắc phục chồng chữ tên checkpoint trên biểu đồ pin (tự giãn khoảng cách & tách 2 hàng so le khi mốc dày); thêm thanh ngăn cách kèm tên trang đang xem giữa 4 ô tổng hợp KPI phía trên và nội dung từng tab."
+  "notes": "v1.3.4: Nâng cấp biểu đồ % pin dọc chặng phân tách rõ đoạn Đã đi (Thực tế - nét liền, vùng xanh đặc, chấm đặc) và Sắp đi (Dự kiến - nét đứt, vùng sọc chéo, chấm rỗng) kèm mốc đánh dấu Hiện tại tự cập nhật theo trạng thái checkpoint."
 }
