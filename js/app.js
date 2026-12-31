@@ -115,7 +115,7 @@ function switchTab(tabName) {
     itinerary: { label: 'Lộ trình chi tiết', icon: 'map' },
     chargers: { label: 'Trạm sạc & Dự toán pin', icon: 'battery-charging' },
     expenses: { label: 'Chi tiêu & Biểu phí VETC', icon: 'wallet' },
-    checklist: { label: 'Checklist chuẩn bị', icon: 'clipboard-check' }
+    checklist: { label: 'Danh mục chuẩn bị', icon: 'clipboard-check' }
   };
   const pm = PAGE_META[tabName];
   const divWrap = document.getElementById('active-page-divider');
@@ -311,7 +311,7 @@ function openCheckpointModal(legId, cpId) {
   document.getElementById('cp-gmaps-input').value = cp ? (cp.mapUrl || '') : '';
   const fb = document.getElementById('cp-gmaps-feedback');
   fb.className = 'text-[11px] text-stone-600 leading-relaxed';
-  fb.textContent = 'Hỗ trợ dán đoạn chia sẻ từ app Google Maps, link rút gọn maps.app.goo.gl, URL đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).';
+  fb.textContent = 'Hỗ trợ dán nội dung chia sẻ từ ứng dụng Google Maps, liên kết rút gọn maps.app.goo.gl, đường dẫn đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).';
   document.getElementById('cp-modal-title').textContent = isEdit ? cp.name : 'Thêm điểm dừng mới';
   document.getElementById('cp-modal-sub').textContent = `${leg.route} (${leg.date})`;
   document.getElementById('cp-name').value = cp ? cp.name : '';
@@ -478,7 +478,7 @@ function bindEvents() {
           const leg = state.legs.find(l => l.id === lid);
           const info = buildRemainingGoogleMapsUrl(leg);
           if (!info.ok) {
-            showToast('Chặng này đã hoàn thành tất cả checkpoint!');
+            showToast('Chặng này đã hoàn thành tất cả điểm dừng!');
             return;
           }
           window.open(info.url, '_blank', 'noopener,noreferrer');
@@ -532,7 +532,7 @@ function bindEvents() {
         const fb = document.getElementById('cp-gmaps-feedback');
         if (fb) {
           fb.className = 'text-[11px] text-stone-600 leading-relaxed';
-          fb.textContent = 'Hỗ trợ dán đoạn chia sẻ từ app Google Maps, link rút gọn maps.app.goo.gl, URL đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).';
+          fb.textContent = 'Hỗ trợ dán nội dung chia sẻ từ ứng dụng Google Maps, liên kết rút gọn maps.app.goo.gl, đường dẫn đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).';
         }
       });
 
@@ -578,9 +578,9 @@ function bindEvents() {
           setBtnState(false);
           const savedParts = [];
           if (parsed.placeName) savedParts.push('tên điểm dừng');
-          if (parsed.mapUrl) savedParts.push('link Maps');
+          if (parsed.mapUrl) savedParts.push('đường dẫn bản đồ');
           fb.className = 'text-[11px] text-amber-900 bg-[#fef4e4] border border-[#f5dfc0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
-          fb.textContent = `Đã lưu ${savedParts.join(' & ') || 'link Maps'}, nhưng chưa lấy được tọa độ từ link rút gọn để tự tính km (mạng yếu hoặc link bị chặn). Bạn nhập tay cự ly km ở trên, hoặc dán URL đầy đủ có @vĩ_độ,kinh_độ để tự tính km nhé.`;
+          fb.textContent = `Đã lưu ${savedParts.join(' & ') || 'đường dẫn bản đồ'}, nhưng chưa lấy được tọa độ từ liên kết rút gọn để tự tính km (mạng yếu hoặc liên kết bị chặn). Bạn nhập tay cự ly km ở trên, hoặc dán đường dẫn đầy đủ có @vĩ_độ,kinh_độ để tự tính km nhé.`;
           document.getElementById('cp-km')?.focus();
           return;
         }
@@ -622,11 +622,11 @@ function bindEvents() {
           fb.className = parsed.coordApprox
             ? 'text-[11px] text-amber-900 bg-[#fef4e4] border border-[#f5dfc0] rounded-lg px-2 py-1.5 font-medium leading-relaxed'
             : 'text-[11px] text-emerald-900 bg-[#edf7ef] border border-[#cbe7d0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
-          fb.textContent = `✓ Đã lấy tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)})${srcNote}${areaSuffix} · Cách đầu chặng ${routeInfo.km} km (~${formatDuration(routeInfo.mins)}, ${routeInfo.source}). Bấm "Lưu" để cập nhật lộ trình, KPI & VETC.`;
+          fb.textContent = `✓ Đã lấy tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)})${srcNote}${areaSuffix} · Cách đầu chặng ${routeInfo.km} km (~${formatDuration(routeInfo.mins)}, ${routeInfo.source}). Bấm "Lưu" để cập nhật lộ trình, thống kê & VETC.`;
         } else {
           setBtnState(false);
           fb.className = 'text-[11px] text-emerald-900 bg-[#edf7ef] border border-[#cbe7d0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
-          fb.textContent = `✓ Đã lưu link & tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)}). Hãy nhập tọa độ điểm Xuất phát trước hoặc nhập tay số km ở trên nhé.`;
+          fb.textContent = `✓ Đã lưu đường dẫn & tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)}). Hãy nhập tọa độ điểm Xuất phát trước hoặc nhập tay số km ở trên nhé.`;
         }
       });
 
@@ -754,7 +754,7 @@ function bindEvents() {
         renderItinerary();
         renderExpenses();
         const m = computeLegMetrics(leg);
-        const etaText = m.finalETA !== null ? ` · ETA mới: ${formatHHMM(m.finalETA)}` : '';
+        const etaText = m.finalETA !== null ? ` · Dự kiến đến ${formatHHMM(m.finalETA)}` : '';
         showToast(`Đã cập nhật "${name}"${etaText}`);
       });
 
@@ -1227,7 +1227,7 @@ ${chg.mapUrl}`;
             saveState();
             renderKPIs();
             renderChecklist();
-            showToast('Đã khôi phục mục checklist');
+            showToast('Đã khôi phục mục chuẩn bị');
           }
         });
       });
@@ -1242,7 +1242,7 @@ ${chg.mapUrl}`;
         saveState();
         renderKPIs();
         renderChecklist();
-        showToast('Đã thêm vào checklist');
+        showToast('Đã thêm vào danh mục chuẩn bị');
       });
 
       document.getElementById('new-check-text').addEventListener('keydown', e => {
@@ -1376,7 +1376,7 @@ ${chg.mapUrl}`;
             loadedFileHandle = null;
             applyImportedJSON(parsed, file.name);
           } catch (err) {
-            showToast('File JSON không hợp lệ');
+            showToast('Tệp dữ liệu không hợp lệ');
           }
         };
         reader.readAsText(file);

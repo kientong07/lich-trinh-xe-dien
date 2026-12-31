@@ -198,7 +198,7 @@ async function forwardGeocodePlace(primaryName, addressLine, area) {
         const p = f.properties || {};
         const desc = [p.name, p.street, p.district, p.city, p.county, p.state].filter(Boolean).join(', ');
         if (matchesExpectedArea(desc, lat, lng, cleanArea)) {
-          return { lat, lng, source: 'địa chỉ (OSM)' };
+          return { lat, lng, source: 'địa chỉ (bản đồ mở)' };
         }
       }
     } catch (e) {}
@@ -216,7 +216,7 @@ async function forwardGeocodePlace(primaryName, addressLine, area) {
         const lat = parseFloat(it.lat), lng = parseFloat(it.lon);
         if (!isInVietnamBounds(lat, lng)) continue;
         if (matchesExpectedArea(it.display_name || '', lat, lng, cleanArea)) {
-          return { lat, lng, source: 'địa chỉ (Nominatim)' };
+          return { lat, lng, source: 'tra cứu địa chỉ' };
         }
       }
     } catch (e) {}
@@ -632,7 +632,7 @@ async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
   };
 
   if (!raw && !titleHint) {
-    setStatus('Vui lòng dán nội dung chia sẻ hoặc link Google Maps vào ô trên.', 'warn');
+    setStatus('Vui lòng dán nội dung chia sẻ hoặc đường dẫn Google Maps vào ô trên.', 'warn');
     return;
   }
 
@@ -641,8 +641,8 @@ async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
     shouldExpandShort: ({ lat, primaryName, addressLine, nonUrlText }) =>
       lat === null && !detectAreaFromText(addressLine || primaryName || nonUrlText),
     onExpanding: () => {
-      setBtnBusy(true, 'Đang mở rộng link...');
-      setStatus('Đang tự động mở rộng link Google Maps rút gọn để tìm khu vực...', 'info');
+      setBtnBusy(true, 'Đang mở rộng liên kết...');
+      setStatus('Đang tự động mở rộng liên kết Google Maps rút gọn để tìm khu vực...', 'info');
     }
   });
 
@@ -664,10 +664,10 @@ async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
   if (area) foundParts.push(`khu vực (${area})`);
   if (addressLine) foundParts.push('địa chỉ');
   if (lat !== null && lng !== null) foundParts.push(`tọa độ (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-  if (mapUrl) foundParts.push('link Maps');
+  if (mapUrl) foundParts.push('đường dẫn bản đồ');
 
   if (!area && isShortLink) {
-    setStatus(`Đã điền ${foundParts.join(', ')}. Google Maps chỉ gửi link rút gọn không kèm địa chỉ nên không thể đọc khu vực tự động — bạn chạm 1 nút "Chọn nhanh" ngay dưới ô Khu vực nhé!`, 'warn');
+    setStatus(`Đã điền ${foundParts.join(', ')}. Google Maps chỉ gửi liên kết rút gọn không kèm địa chỉ nên không thể đọc khu vực tự động — bạn chạm 1 nút "Chọn nhanh" ngay dưới ô Khu vực nhé!`, 'warn');
     document.getElementById('chg-area')?.focus();
   } else if (!area && foundParts.length > 0) {
     setStatus(`Đã điền ${foundParts.join(', ')}, nhưng chưa xác định được Khu vực. Bạn chọn nhanh ngay bên dưới nhé.`, 'warn');
@@ -690,11 +690,11 @@ function haversineKm(lat1, lng1, lat2, lng2) {
 
 async function parseGoogleMapsForCheckpoint(rawInput, onProgress, nameHint = '') {
   const raw = String(rawInput || '').trim();
-  if (!raw) return { error: 'Vui lòng dán nội dung chia sẻ, link Google Maps hoặc tọa độ (vĩ độ, kinh độ).' };
+  if (!raw) return { error: 'Vui lòng dán nội dung chia sẻ, đường dẫn Google Maps hoặc tọa độ (vĩ độ, kinh độ).' };
 
   const parsed = await parseGoogleMapsInput(raw, {
     onExpanding: () => {
-      if (typeof onProgress === 'function') onProgress('Đang mở rộng link Google Maps rút gọn...');
+      if (typeof onProgress === 'function') onProgress('Đang mở rộng liên kết Google Maps rút gọn...');
     }
   });
 
@@ -728,7 +728,7 @@ async function parseGoogleMapsForCheckpoint(rawInput, onProgress, nameHint = '')
   ));
 
   if (lat === null && !primaryName && !mapUrl) {
-    return { error: 'Không tìm thấy tọa độ hoặc link Google Maps hợp lệ. Hãy dán đoạn chia sẻ từ Google Maps, URL đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).' };
+    return { error: 'Không tìm thấy tọa độ hoặc đường dẫn Google Maps hợp lệ. Hãy dán đoạn chia sẻ từ Google Maps, đường dẫn đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).' };
   }
 
   return {

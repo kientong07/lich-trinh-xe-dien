@@ -701,7 +701,7 @@ function renderNextMilestone(metricsMap = null) {
         <div class="flex items-center gap-1.5 shrink-0">
           ${mapHref ? `<a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-stone-50 border border-stone-200/80 text-stone-700 text-[11px] font-semibold transition">
             <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>Maps</span>
+            <span>Bản đồ</span>
           </a>` : ''}
           <button type="button" data-action="nm-quick-expense" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" title="Ghi nhanh chi tiêu tại mốc này" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-sky-50 border border-stone-200/80 text-sky-800 text-[11px] font-semibold transition cursor-pointer">
             <i data-lucide="wallet" class="w-3 h-3 text-sky-600"></i>
@@ -795,12 +795,12 @@ function renderItinerary() {
         </div>
         <div class="space-y-1.5 max-w-md mx-auto">
           <h3 class="text-lg font-extrabold text-stone-900">Chào mừng đến với Lịch trình</h3>
-          <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">Ứng dụng đang sẵn sàng. Hãy nạp file JSON lịch trình bạn đã lưu để hiển thị toàn bộ hành trình, trạm sạc và checklist — hoặc tạo chặng mới ngay.</p>
+          <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">Ứng dụng đang sẵn sàng. Hãy nạp tệp dữ liệu lịch trình bạn đã lưu để hiển thị toàn bộ hành trình, trạm sạc và danh mục chuẩn bị — hoặc tạo chặng mới ngay.</p>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
           <button type="button" data-action="empty-import-json" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
             <i data-lucide="upload" class="w-4 h-4"></i>
-            <span>Nạp file JSON lịch trình</span>
+            <span>Nạp tệp dữ liệu lịch trình</span>
           </button>
           <button type="button" data-action="empty-add-leg" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -1037,7 +1037,7 @@ function renderItinerary() {
             const arrTxt = isActualArr ? `${clampedArr}%` : `~${clampedArr}%`;
             const depTxt = isActualDep ? `${clampedDep}%` : `Sạc ${clampedDep}%`;
             if (!isActualDep && cpTargetBat !== null) {
-              labelHtml = `<button type="button" data-action="edit-cp-target" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" title="Bấm để chỉnh target % pin" class="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-700 hover:text-sky-800 cursor-pointer tabular-nums"><i data-lucide="battery-charging" class="w-3 h-3 ${clampedArr < 20 ? 'text-rose-600' : (clampedArr < 35 ? 'text-amber-600' : 'text-emerald-600')}"></i><span>${isActualArr ? '' : 'Dự kiến '}${arrTxt}</span><span class="text-stone-400">→</span><span class="px-1.5 py-0.2 rounded-md bg-[#e4eef9] text-sky-900 border border-[#c4dbf3] text-[10px]">${depTxt}</span></button>`;
+              labelHtml = `<button type="button" data-action="edit-cp-target" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" title="Bấm để chỉnh mục tiêu % pin" class="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-700 hover:text-sky-800 cursor-pointer tabular-nums"><i data-lucide="battery-charging" class="w-3 h-3 ${clampedArr < 20 ? 'text-rose-600' : (clampedArr < 35 ? 'text-amber-600' : 'text-emerald-600')}"></i><span>${isActualArr ? '' : 'Dự kiến '}${arrTxt}</span><span class="text-stone-400">→</span><span class="px-1.5 py-0.2 rounded-md bg-[#e4eef9] text-sky-900 border border-[#c4dbf3] text-[10px]">${depTxt}</span></button>`;
             } else {
               labelHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 tabular-nums"><i data-lucide="zap" class="w-3 h-3 text-emerald-600"></i>${arrTxt} → ${depTxt}</span>`;
             }
@@ -1256,7 +1256,7 @@ function renderItinerary() {
             <button type="button" data-action="toggle-cps" data-id="${escapeHtml(leg.id)}" class="flex-1 min-w-0 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-stone-200/90 hover:border-stone-400 text-[11.5px] font-semibold text-stone-800 transition cursor-pointer">
             <span class="inline-flex items-center gap-1.5">
               <i data-lucide="${isDestStop ? 'calendar-heart' : 'milestone'}" class="w-3.5 h-3.5 ${isDestStop ? 'text-rose-500' : 'text-emerald-600'}"></i>
-              <span>${isDestStop ? 'Hoạt động tại điểm đến' : 'Checkpoints'} (${m.doneCps}/${m.totalCps})</span>
+              <span>${isDestStop ? 'Hoạt động tại điểm đến' : 'Các mốc dừng'} (${m.doneCps}/${m.totalCps})</span>
             </span>
             <span class="inline-flex items-center gap-1 text-[10.5px] font-medium text-stone-500">
               <span>${isExpanded ? 'Thu gọn' : 'Mở rộng'}</span>
@@ -1266,7 +1266,7 @@ function renderItinerary() {
             ${(() => {
               const remInfo = buildRemainingGoogleMapsUrl(leg);
               if (!remInfo.ok) return '';
-              return `<button type="button" data-action="open-leg-multistop" data-leg-id="${escapeHtml(leg.id)}" title="Mở chỉ đường Google Maps (${remInfo.count} điểm chưa đi)" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap"><i data-lucide="navigation-2" class="w-3.5 h-3.5 shrink-0"></i><span>Maps (${remInfo.count})</span></button>`;
+              return `<button type="button" data-action="open-leg-multistop" data-leg-id="${escapeHtml(leg.id)}" title="Mở chỉ đường Google Maps (${remInfo.count} điểm chưa đi)" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap"><i data-lucide="navigation-2" class="w-3.5 h-3.5 shrink-0"></i><span>Chỉ đường (${remInfo.count})</span></button>`;
             })()}
           </div>
 
@@ -1281,7 +1281,7 @@ function renderItinerary() {
                   <span class="inline-flex items-center gap-1 text-emerald-700/90"><i data-lucide="move-right" class="w-3 h-3"></i>Vuốt phải đổi trạng thái · Chạm nhập chi tiết</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white border-2 border-stone-300"></span>Sắp tới</span>
                 </div>
-                <span class="text-[11px] text-stone-400">Bấm tròn số để tick nhanh hoặc bấm <strong>Cập nhật</strong> để nhập giờ & hoạt động.</span>
+                <span class="text-[11px] text-stone-400">Bấm tròn số để đánh dấu nhanh hoặc bấm <strong>Cập nhật</strong> để nhập giờ & hoạt động.</span>
                 <button type="button" data-action="add-cp" data-leg-id="${escapeHtml(leg.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#edf7ef] hover:bg-[#ddf0e0] text-emerald-800 text-[11px] font-semibold cursor-pointer shrink-0 transition">
                   <i data-lucide="plus" class="w-3 h-3"></i>
                   Thêm mốc

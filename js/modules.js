@@ -185,7 +185,7 @@ function renderChargers() {
         ${c.mapUrl ? `<a href="${escapeHtml(c.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
           <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
           Mở Google Maps
-        </a>` : `<span class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-stone-100 text-stone-400 text-xs font-medium">Chưa có link Maps</span>`}
+        </a>` : `<span class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-stone-100 text-stone-400 text-xs font-medium">Chưa có đường dẫn bản đồ</span>`}
         <button type="button" data-action="edit-charger" data-id="${escapeHtml(c.id)}" title="Chỉnh sửa trạm sạc" class="p-2.5 rounded-2xl bg-[#f4f3ef] hover:bg-amber-100 hover:text-amber-900 text-stone-600 transition cursor-pointer shrink-0">
           <i data-lucide="pencil" class="w-4 h-4"></i>
         </button>
@@ -237,8 +237,8 @@ function renderChecklist() {
   if (state.checklist.length === 0) {
     container.innerHTML = `
       <div class="bento-card border border-stone-200/80 p-8 text-center space-y-2">
-        <div class="text-sm font-bold text-stone-800">Chưa có mục checklist nào</div>
-        <p class="text-xs text-stone-500">Nạp file JSON lịch trình hoặc thêm đồ cần chuẩn bị ở khung phía trên.</p>
+        <div class="text-sm font-bold text-stone-800">Chưa có mục chuẩn bị nào</div>
+        <p class="text-xs text-stone-500">Nạp tệp dữ liệu lịch trình hoặc thêm đồ cần chuẩn bị ở khung phía trên.</p>
       </div>`;
     return;
   }
@@ -641,7 +641,7 @@ async function exportJSON() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast(`Đã xuất file "${targetName}"`);
+  showToast(`Đã xuất tệp "${targetName}"`);
 }
 
 function applyImportedJSON(parsed, fileName = '') {
@@ -684,7 +684,7 @@ function applyImportedJSON(parsed, fileName = '') {
   renderExpenses();
   renderChecklist();
   const chgNote = Array.isArray(parsed.chargers) ? ` · ${chargersList.length} trạm sạc` : '';
-  showToast(`Đã nạp "${fileName || 'file JSON'}" (${state.legs.length} chặng${chgNote})`);
+  showToast(`Đã nạp "${fileName || 'tệp dữ liệu'}" (${state.legs.length} chặng${chgNote})`);
 }
 
 async function triggerImportJSON() {
@@ -692,7 +692,7 @@ async function triggerImportJSON() {
     try {
       const [handle] = await window.showOpenFilePicker({
         multiple: false,
-        types: [{ description: 'JSON lịch trình', accept: { 'application/json': ['.json'] } }]
+        types: [{ description: 'Tệp dữ liệu lịch trình', accept: { 'application/json': ['.json'] } }]
       });
       if (!handle) return;
       const file = await handle.getFile();

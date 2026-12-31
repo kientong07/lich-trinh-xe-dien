@@ -479,7 +479,7 @@ function handleImportJSONAsNewTripFile(file) {
       closeTripSwitcherModal();
       showToast(`Đã nạp "${file.name}" thành chuyến đi mới`);
     } catch (err) {
-      showToast('File JSON không hợp lệ');
+      showToast('Tệp dữ liệu không hợp lệ');
     }
   };
   reader.readAsText(file);
@@ -648,7 +648,7 @@ function renderCarMode() {
           ${mapHref ? `<a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl bg-[#272421] hover:bg-[#322e2a] border border-stone-600 text-white text-base sm:text-lg font-extrabold transition">
             <i data-lucide="navigation" class="w-5 h-5 text-emerald-400"></i>
             <span>Mở Google Maps</span>
-          </a>` : `<button type="button" disabled class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-stone-800 text-stone-500 text-base font-bold">Chưa có link Maps</button>`}
+          </a>` : `<button type="button" disabled class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-stone-800 text-stone-500 text-base font-bold">Chưa có đường dẫn bản đồ</button>`}
           <button type="button" data-car-action="${gas ? 'confirm-checkin' : 'toggle-checkin'}" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" data-mode="${actionType}" class="inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-stone-950 text-base sm:text-lg font-extrabold shadow-lg transition cursor-pointer">
             <i data-lucide="${actionType === 'depart' ? 'play' : 'check-circle-2'}" class="w-5 h-5"></i>
             <span>${actionLabel}</span>

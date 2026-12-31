@@ -47,7 +47,7 @@
       }
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="./css/styles.css?v=1.7.1" />
+  <link rel="stylesheet" href="./css/styles.css?v=1.7.2" />
 </head>
 <body class="min-h-screen antialiased">
   <!-- Bento Modern Header -->
@@ -65,7 +65,7 @@
             </button>
           </div>
           <p id="trip-welcome-line" class="text-[11px] sm:text-xs text-stone-500 truncate mt-0.5">
-            Nạp file JSON lịch trình hoặc tạo chặng mới để bắt đầu.
+            Nạp tệp dữ liệu lịch trình hoặc tạo chặng mới để bắt đầu.
           </p>
           <p id="trip-meta-compact-line" class="hidden marquee-box text-[11px] sm:text-xs text-stone-500 mt-0.5">
             <span class="marquee-track"></span>
@@ -74,7 +74,7 @@
 
         <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
           <div class="hidden sm:inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white/90 border border-stone-200/80 shadow-xs text-[11px] font-semibold text-stone-600">
-            <span id="app-version-label" class="tabular-nums text-stone-700">v1.7.1</span>
+            <span id="app-version-label" class="tabular-nums text-stone-700">v1.7.2</span>
             <button id="check-update-btn" type="button" title="Kiểm tra cập nhật ứng dụng" aria-label="Kiểm tra cập nhật ứng dụng" class="w-5 h-5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 inline-flex items-center justify-center transition cursor-pointer active:scale-90">
               <i data-lucide="refresh-cw" class="w-3 h-3"></i>
             </button>
@@ -106,11 +106,11 @@
             <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Zalo</span>
           </button>
-          <button id="btn-export" type="button" title="Xuất / Lưu đè đúng file JSON đã nạp" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-sm font-medium transition cursor-pointer whitespace-nowrap">
+          <button id="btn-export" type="button" title="Xuất / Lưu đè đúng tệp dữ liệu đã nạp" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-sm font-medium transition cursor-pointer whitespace-nowrap">
             <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Xuất JSON</span>
+            <span>Xuất dữ liệu</span>
           </button>
-          <button id="btn-import-trigger" type="button" title="Nạp file JSON lịch trình" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-sm font-medium transition cursor-pointer whitespace-nowrap">
+          <button id="btn-import-trigger" type="button" title="Nạp tệp dữ liệu lịch trình" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-sm font-medium transition cursor-pointer whitespace-nowrap">
             <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Nhập</span>
           </button>
@@ -136,17 +136,17 @@
                 <span id="loaded-file-name" class="truncate"></span>
               </div>
               <button type="button" data-more-action="import" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center gap-2.5 cursor-pointer">
-                <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-600"></i><span>Nhập file JSON</span>
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-600"></i><span>Nhập tệp dữ liệu</span>
               </button>
               <button type="button" data-more-action="export" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center gap-2.5 cursor-pointer">
-                <i data-lucide="download" class="w-3.5 h-3.5 text-sky-600"></i><span>Xuất / Lưu JSON</span>
+                <i data-lucide="download" class="w-3.5 h-3.5 text-sky-600"></i><span>Xuất / Lưu dữ liệu</span>
               </button>
               <button type="button" data-more-action="edit-meta" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center gap-2.5 cursor-pointer">
                 <i data-lucide="pencil" class="w-3.5 h-3.5 text-stone-500"></i><span>Sửa tiêu đề chuyến đi</span>
               </button>
               <button type="button" data-more-action="check-update" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center justify-between gap-2 cursor-pointer">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i><span>Kiểm tra cập nhật</span></span>
-                <span id="menu-version-label" class="text-[10.5px] font-bold text-stone-400 tabular-nums">v1.7.1</span>
+                <span id="menu-version-label" class="text-[10.5px] font-bold text-stone-400 tabular-nums">v1.7.2</span>
               </button>
               <div class="my-1 border-t border-stone-100"></div>
               <button type="button" data-more-action="reset" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer">
@@ -200,7 +200,7 @@
         <!-- Clean Porcelain White Tile -->
         <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-white border border-stone-200/80 shadow-xs p-2 sm:p-4 min-w-0">
           <div class="flex items-center justify-between text-[10.5px] sm:text-xs font-medium text-stone-500">
-            <span class="truncate">Checklist</span>
+            <span class="truncate">Chuẩn bị</span>
             <span class="kpi-tile-icon w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
               <i data-lucide="check-square" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-stone-700"></i>
             </span>
@@ -231,7 +231,7 @@
         </button>
         <button data-tab="checklist" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 hover:bg-emerald-50/50 whitespace-nowrap cursor-pointer">
           <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
-          <span>Checklist</span>
+          <span>Chuẩn bị</span>
         </button>
       </div>
     </div>
@@ -381,7 +381,7 @@
           </div>
           <p class="text-[11px] text-stone-500 inline-flex items-center gap-1.5">
             <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-            <span>Lưu độc lập (không đồng bộ tab Lộ trình) · Hỗ trợ chia sẻ thẳng từ Google Maps</span>
+            <span>Lưu độc lập (không đồng bộ mục Lộ trình) · Hỗ trợ chia sẻ thẳng từ Google Maps</span>
           </p>
         </div>
       </div>
@@ -558,7 +558,7 @@
               <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-stone-500"></i>
               Lưu trữ an toàn trên thiết bị
             </div>
-            <p>Mọi khoản chi được tự động lưu cùng lộ trình trên trình duyệt này. Bấm nút <strong>Xuất JSON</strong> trên góc phải màn hình bất kỳ lúc nào để sao lưu cả lộ trình lẫn chi tiêu.</p>
+            <p>Mọi khoản chi được tự động lưu cùng lộ trình trên trình duyệt này. Bấm nút <strong>Xuất dữ liệu</strong> trên góc phải màn hình bất kỳ lúc nào để sao lưu cả lộ trình lẫn chi tiêu.</p>
           </div>
         </aside>
       </div>
@@ -672,7 +672,7 @@
               <input id="f-lunar" type="text" placeholder="VD: 23 tháng Chạp" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white" />
             </div>
             <div>
-              <label for="f-mapurl" class="block text-xs font-semibold text-stone-600 mb-1">Link Google Maps (tùy chọn)</label>
+              <label for="f-mapurl" class="block text-xs font-semibold text-stone-600 mb-1">Đường dẫn Google Maps (tùy chọn)</label>
               <input id="f-mapurl" type="url" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white" />
             </div>
             <div class="sm:col-span-2">
@@ -780,7 +780,7 @@
           <div class="flex items-center justify-between gap-2">
             <label for="cp-target-bat" class="text-xs font-semibold text-sky-950 inline-flex items-center gap-1.5">
               <i data-lucide="target" class="w-3.5 h-3.5 text-sky-700 shrink-0"></i>
-              <span>Target % pin dự kiến sau khi sạc</span>
+              <span>Mục tiêu % pin dự kiến sau khi sạc</span>
             </label>
             <span class="text-[10px] text-sky-800/75">Dùng để tính pin chặng tiếp</span>
           </div>
@@ -801,12 +801,12 @@
         <!-- Collapsible advanced details (collapsed when updating, open when adding new checkpoint) -->
         <details id="cp-advanced-details" class="rounded-xl border border-stone-200/80 bg-stone-50/70">
           <summary class="px-3.5 py-2.5 text-xs font-semibold text-stone-600 hover:text-stone-900 cursor-pointer select-none flex items-center justify-between">
-            <span>Sửa thông tin điểm dừng (tên, km, link Maps)</span>
+            <span>Sửa thông tin điểm dừng (tên, km, đường dẫn bản đồ)</span>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-400"></i>
           </summary>
           <div class="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-stone-200/70">
             <div id="cp-name-wrap">
-              <label class="block text-xs font-medium text-stone-600 mb-1">Tên điểm dừng / Checkpoint</label>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Tên điểm dừng / Mốc</label>
               <input id="cp-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
             </div>
 
@@ -843,11 +843,11 @@
               <div class="flex items-center justify-between gap-2">
                 <label for="cp-gmaps-input" class="text-[11px] font-bold text-stone-800 inline-flex items-center gap-1.5">
                   <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
-                  Import từ Google Maps (tự tách tên &amp; tính km)
+                  Lấy nhanh từ Google Maps (tự tách tên &amp; tính km)
                 </label>
-                <span class="text-[10px] text-stone-500">Share App / Link rút gọn / Tọa độ</span>
+                <span class="text-[10px] text-stone-500">Chia sẻ từ ứng dụng / Liên kết rút gọn / Tọa độ</span>
               </div>
-              <textarea id="cp-gmaps-input" rows="2" placeholder="Dán nội dung chia sẻ từ Google Maps, link maps.app.goo.gl, URL đầy đủ hoặc tọa độ (VD: 15.1135, 108.8102)..." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500"></textarea>
+              <textarea id="cp-gmaps-input" rows="2" placeholder="Dán nội dung chia sẻ từ Google Maps, liên kết maps.app.goo.gl, đường dẫn đầy đủ hoặc tọa độ (VD: 15.1135, 108.8102)..." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500"></textarea>
               <div class="flex items-center justify-between gap-2">
                 <button id="btn-parse-gmaps" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">
                   <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
@@ -855,7 +855,7 @@
                 </button>
                 <button id="btn-clear-cp-gmaps" type="button" class="text-[11px] font-medium text-stone-500 hover:text-stone-800 cursor-pointer">Xóa ô dán</button>
               </div>
-              <p id="cp-gmaps-feedback" class="text-[11px] text-stone-600 leading-relaxed">Hỗ trợ dán đoạn Share từ app Google Maps, link rút gọn maps.app.goo.gl, URL đầy đủ hoặc tọa độ.</p>
+              <p id="cp-gmaps-feedback" class="text-[11px] text-stone-600 leading-relaxed">Hỗ trợ dán nội dung chia sẻ từ ứng dụng Google Maps, liên kết rút gọn maps.app.goo.gl, đường dẫn đầy đủ hoặc tọa độ.</p>
             </div>
           </div>
         </details>
@@ -926,7 +926,7 @@
         </div>
         <div>
           <h3 class="text-sm font-bold text-stone-900">Xóa toàn bộ dữ liệu hiện tại?</h3>
-          <p class="text-xs text-stone-600 mt-1 leading-relaxed">Toàn bộ chặng đi, kho trạm sạc, chi tiêu và checklist đang lưu trên máy sẽ được làm trống để bạn tạo mới hoặc nạp file JSON khác.</p>
+          <p class="text-xs text-stone-600 mt-1 leading-relaxed">Toàn bộ chặng đi, kho trạm sạc, chi tiêu và danh mục chuẩn bị đang lưu trên máy sẽ được làm trống để bạn tạo mới hoặc nạp tệp dữ liệu khác.</p>
         </div>
       </div>
       <div class="flex items-center justify-end gap-2">
@@ -1009,7 +1009,7 @@
           </span>
           <div class="min-w-0">
             <h3 id="charger-modal-title" class="text-base font-bold text-stone-900 truncate">Thêm trạm sạc mới</h3>
-            <p class="text-[11px] text-stone-500">Lưu độc lập trong tab Trạm sạc</p>
+            <p class="text-[11px] text-stone-500">Lưu độc lập trong mục Trạm sạc</p>
           </div>
         </div>
         <button id="close-charger-modal-btn" type="button" aria-label="Đóng" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer shrink-0">
@@ -1027,9 +1027,9 @@
               <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
               Tự điền nhanh từ Google Maps
             </label>
-            <span class="text-[10px] font-medium text-stone-500">Share App / Link Web / Tọa độ</span>
+            <span class="text-[10px] font-medium text-stone-500">Chia sẻ từ ứng dụng / Đường dẫn đầy đủ / Tọa độ</span>
           </div>
-          <textarea id="chg-gmaps-raw" rows="2" placeholder="Dán nội dung chia sẻ từ Google Maps, URL đầy đủ có @lat,lng hoặc tọa độ (VD: 13.0875, 109.3084)..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"></textarea>
+          <textarea id="chg-gmaps-raw" rows="2" placeholder="Dán nội dung chia sẻ từ Google Maps, đường dẫn đầy đủ có @vĩ_độ,kinh_độ hoặc tọa độ (VD: 13.0875, 109.3084)..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"></textarea>
           <div class="flex items-center justify-between gap-2">
             <button id="btn-parse-charger-gmaps" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer">
               <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
@@ -1082,13 +1082,13 @@
         </div>
 
         <div>
-          <label for="chg-mapurl" class="block text-xs font-semibold text-stone-700 mb-1">Link Google Maps</label>
+          <label for="chg-mapurl" class="block text-xs font-semibold text-stone-700 mb-1">Đường dẫn Google Maps</label>
           <input id="chg-mapurl" type="url" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500" />
         </div>
 
         <div>
           <label for="chg-note" class="block text-xs font-semibold text-stone-700 mb-1">Ghi chú thêm</label>
-          <textarea id="chg-note" rows="2" placeholder="VD: Có mái che, WC sạch, quán ăn gần trạm..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"></textarea>
+          <textarea id="chg-note" rows="2" placeholder="VD: Có mái che, nhà vệ sinh sạch, quán ăn gần trạm..." class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"></textarea>
         </div>
 
         <div class="pt-3 border-t border-stone-100 flex items-center justify-end gap-2">
@@ -1139,7 +1139,7 @@
               <i data-lucide="route" class="w-4 h-4"></i>
             </span>
             <div class="min-w-0">
-              <div class="text-sm font-bold text-stone-900">Thêm làm Checkpoint vào Lộ trình</div>
+              <div class="text-sm font-bold text-stone-900">Thêm làm điểm dừng vào Lộ trình</div>
               <div class="text-[11px] text-stone-500">Tự tách tên, tọa độ &amp; tính cự ly km</div>
             </div>
           </div>
@@ -1151,7 +1151,7 @@
             </button>
             <button id="btn-share-to-checkpoint" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">Tiếp tục</button>
           </div>
-          <p id="share-no-leg-hint" class="hidden text-[11px] text-amber-800">Chưa có chặng nào trong lộ trình. Hãy nạp file JSON hoặc tạo chặng trước nhé.</p>
+          <p id="share-no-leg-hint" class="hidden text-[11px] text-amber-800">Chưa có chặng nào trong lộ trình. Hãy nạp tệp dữ liệu hoặc tạo chặng trước nhé.</p>
         </div>
       </div>
     </div>
@@ -1270,7 +1270,7 @@
         </button>
         <button id="btn-import-new-trip" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
           <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-600"></i>
-          <span>Nhập JSON (chuyến mới)</span>
+          <span>Nhập dữ liệu (chuyến mới)</span>
         </button>
         <input id="input-import-new-trip-file" type="file" accept=".json,application/json" class="hidden" />
       </div>
@@ -1305,15 +1305,15 @@
   </div>
 
   <!-- Application Modules -->
-  <script src="./js/config.js?v=1.7.1"></script>
-  <script src="./js/utils.js?v=1.7.1"></script>
-  <script src="./js/vetc-tolls.js?v=1.7.1"></script>
-  <script src="./js/battery-chart.js?v=1.7.1"></script>
-  <script src="./js/maps-parser.js?v=1.7.1"></script>
-  <script src="./js/itinerary.js?v=1.7.1"></script>
-  <script src="./js/modules.js?v=1.7.1"></script>
-  <script src="./js/enhancements.js?v=1.7.1"></script>
-  <script src="./js/app.js?v=1.7.1"></script>
+  <script src="./js/config.js?v=1.7.2"></script>
+  <script src="./js/utils.js?v=1.7.2"></script>
+  <script src="./js/vetc-tolls.js?v=1.7.2"></script>
+  <script src="./js/battery-chart.js?v=1.7.2"></script>
+  <script src="./js/maps-parser.js?v=1.7.2"></script>
+  <script src="./js/itinerary.js?v=1.7.2"></script>
+  <script src="./js/modules.js?v=1.7.2"></script>
+  <script src="./js/enhancements.js?v=1.7.2"></script>
+  <script src="./js/app.js?v=1.7.2"></script>
 
 
 
@@ -1329,6 +1329,6 @@
     </button>
   </div>
 
-  <script src="./js/pwa-updater.js?v=1.7.1"></script>
+  <script src="./js/pwa-updater.js?v=1.7.2"></script>
 </body>
 </html>

@@ -316,7 +316,7 @@ function renderLegBatteryStrip(leg, m) {
     <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
       <span class="inline-flex items-center gap-1 text-[11px] font-bold text-stone-800">
         <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-emerald-600"></i>
-        <span>Biểu đồ % pin (Thực tế vs Dự kiến)</span>
+        <span>Biểu đồ % pin (Thực tế &amp; Dự kiến)</span>
       </span>
       <div class="flex items-center gap-1.5">
         ${minBadge}

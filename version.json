@@ -1,5 +1,5 @@
 {
-  "version": "1.7.1",
+  "version": "1.7.2",
   "updated": "2026-12-31",
-  "notes": "v1.7.1: Sửa lỗi bấm Cập nhật vẫn hiện lại popup (bỏ qua HTTP cache 10 phút, chờ Service Worker kích hoạt & dọn cache bản cũ an toàn)."
+  "notes": "v1.7.2: Việt hóa thuần Việt toàn bộ giao diện (Chuẩn bị, Các mốc dừng, Mục tiêu pin, Nhập/Xuất dữ liệu, đường dẫn bản đồ và thông báo)."
 }
