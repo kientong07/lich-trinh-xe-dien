@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.1",
   "updated": "2026-12-31",
-  "notes": "v1.6.0: Chế độ Ban đêm (Dark Mode), Chế độ lái xe chữ lớn (Car Mode), Quản lý nhiều chuyến đi (Trip Switcher), Ghi nhanh chi tiêu từ checkpoint, Hoàn tác (Undo) mọi thao tác xóa, Header mobile siêu gọn kèm chữ tự chạy khi tràn, thu gọn Ghi chú chặng và nâng cấp emoji xuất Zalo."
+  "notes": "v1.6.1: Xóa dòng Khách sạn / Nơi ở khỏi thẻ chặng giúp bố cục lộ trình gọn gàng và cân đối hơn."
 }

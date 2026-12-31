@@ -1,5 +1,5 @@
-// App Configuration, Constants & Persistent State (v1.6.0)
-const APP_VERSION = '1.6.0';
+// App Configuration, Constants & Persistent State (v1.6.1)
+const APP_VERSION = '1.6.1';
 
 const STORAGE_KEY = 'tet2027_vf6_tracker_v1';
 

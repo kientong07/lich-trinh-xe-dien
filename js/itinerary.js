@@ -877,9 +877,6 @@ function renderItinerary() {
     const timeText = (leg.depart && leg.depart !== '—')
       ? `${escapeHtml(leg.depart)} → ${escapeHtml(leg.arrive || '—')}`
       : (isDestStop ? 'Hoạt động & nghỉ ngơi tại điểm đến' : 'Không di chuyển đường dài');
-    const hotelDisplay = leg.hotel
-      ? `<span class="font-medium text-stone-800">${escapeHtml(leg.hotel)}</span>`
-      : `<span class="italic text-stone-400">Chưa chọn khách sạn</span>`;
     const costDisplay = Number(leg.cost) > 0
       ? `<span class="font-semibold text-stone-900 tabular-nums">${formatNumber(leg.cost)} đ</span>`
       : `<span class="text-stone-400">—</span>`;
@@ -1241,7 +1238,7 @@ function renderItinerary() {
 
         <div class="mt-3.5 pt-3.5 border-t border-stone-100 grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
           ${(!isDestStop || leg.charge || mapBtn) ? `
-          <div class="md:col-span-6 space-y-1.5">
+          <div class="md:col-span-9 space-y-1.5">
             <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">${isDestStop ? 'Hoạt động / Ăn uống / Sạc tại chỗ' : 'Điểm sạc & ăn trưa dự kiến'}</div>
             <p class="text-stone-700 leading-relaxed">${escapeHtml(leg.charge || 'Chưa cập nhật')}</p>
             ${!isDestStop ? (() => {
@@ -1254,11 +1251,7 @@ function renderItinerary() {
             })() : ''}
             ${mapBtn ? `<div class="pt-0.5">${mapBtn}</div>` : ''}
           </div>` : ''}
-          <div class="${(!isDestStop || leg.charge || mapBtn) ? 'md:col-span-4' : 'md:col-span-8'} space-y-1">
-            <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">Khách sạn / Nơi ở</div>
-            <div>${hotelDisplay}</div>
-          </div>
-          <div class="${(!isDestStop || leg.charge || mapBtn) ? 'md:col-span-2' : 'md:col-span-4'} space-y-1 md:text-right">
+          <div class="${(!isDestStop || leg.charge || mapBtn) ? 'md:col-span-3 md:text-right' : 'md:col-span-12 flex items-center justify-between'} space-y-1">
             <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">Chi phí</div>
             <div>${costDisplay}</div>
           </div>
