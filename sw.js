@@ -1,4 +1,4 @@
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 const CACHE_NAME = `tet-roadtrip-v${APP_VERSION}`;
 const CDN_CACHE_NAME = 'tet-roadtrip-cdn-v1';
 const ALLOWED_CDN_HOSTS = [
@@ -13,17 +13,17 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.json',
   './version.json',
-  './css/styles.css',
-  './js/config.js',
-  './js/utils.js',
-  './js/vetc-tolls.js',
-  './js/battery-chart.js',
-  './js/maps-parser.js',
-  './js/itinerary.js',
-  './js/modules.js',
-  './js/enhancements.js',
-  './js/app.js',
-  './js/pwa-updater.js',
+  `./css/styles.css?v=${APP_VERSION}`,
+  `./js/config.js?v=${APP_VERSION}`,
+  `./js/utils.js?v=${APP_VERSION}`,
+  `./js/vetc-tolls.js?v=${APP_VERSION}`,
+  `./js/battery-chart.js?v=${APP_VERSION}`,
+  `./js/maps-parser.js?v=${APP_VERSION}`,
+  `./js/itinerary.js?v=${APP_VERSION}`,
+  `./js/modules.js?v=${APP_VERSION}`,
+  `./js/enhancements.js?v=${APP_VERSION}`,
+  `./js/app.js?v=${APP_VERSION}`,
+  `./js/pwa-updater.js?v=${APP_VERSION}`,
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -32,7 +32,16 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        CORE_ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'reload' })).then((res) => {
+            if (!res.ok) throw new Error(`Precache failed: ${asset} (${res.status})`);
+            return cache.put(asset, res);
+          })
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -62,17 +71,18 @@ self.addEventListener('fetch', (event) => {
 
   // Always network-first for version.json & HTML pages so updates show quickly
   if (url.pathname.endsWith('version.json') || event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
-    const isShareTargetNav = url.searchParams.has('share_title') || url.searchParams.has('share_text') || url.searchParams.has('share_url');
+    const isTransientNav = url.searchParams.has('share_title') || url.searchParams.has('share_text') || url.searchParams.has('share_url') || url.searchParams.has('_upd');
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
         .then((res) => {
-          if (res && res.ok && !isShareTargetNav) {
+          if (res && res.ok) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            const cacheKey = isTransientNav ? './index.html' : event.request;
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
           }
           return res;
         })
-        .catch(() => caches.match(isShareTargetNav ? './index.html' : event.request).then((cached) => cached || caches.match('./index.html')))
+        .catch(() => caches.match(isTransientNav ? './index.html' : event.request).then((cached) => cached || caches.match('./index.html')))
     );
     return;
   }
@@ -97,17 +107,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for same-origin static assets (icons, manifest)
+  // Cache-first for same-origin static assets scoped to current version cache
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((res) => {
-        if (res && res.ok && url.origin === self.location.origin) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return res;
-      });
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          if (res && res.ok && url.origin === self.location.origin) {
+            cache.put(event.request, res.clone());
+          }
+          return res;
+        }).catch(() => cache.match(event.request, { ignoreSearch: true }));
+      })
+    )
   );
 });
