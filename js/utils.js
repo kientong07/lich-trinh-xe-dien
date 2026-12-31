@@ -76,7 +76,7 @@ function statusClasses(status) {
 
 function phaseBadgeClasses(phase) {
   if (phase === 'Lượt đi') return 'bg-orange-50 text-orange-800 border-orange-200';
-  if (phase === 'Ở quê') return 'bg-red-50 text-red-800 border-red-200';
+  if (phase === 'Tại điểm đến' || phase === 'Ở quê') return 'bg-rose-50 text-rose-700 border-rose-200';
   return 'bg-sky-50 text-sky-800 border-sky-200';
 }
 
@@ -112,6 +112,27 @@ function formatDuration(mins) {
 function getCurrentHHMM() {
   const now = new Date();
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function parseBatteryValue(v) {
+  return (v !== undefined && v !== null && v !== '' && !Number.isNaN(Number(v))) ? Number(v) : null;
+}
+
+function getCpBatteryArrive(cp) {
+  if (!cp) return null;
+  const arr = parseBatteryValue(cp.batteryArrive);
+  return arr !== null ? arr : parseBatteryValue(cp.batteryPct);
+}
+
+function getCpBatteryDepart(cp) {
+  return cp ? parseBatteryValue(cp.batteryDepart) : null;
+}
+
+function getCpTargetBattery(cp, includeDefault = false) {
+  if (!cp) return null;
+  const target = parseBatteryValue(cp.targetBattery);
+  if (target !== null) return target;
+  return (includeDefault && (cp.type === 'charge' || cp.type === 'lunch')) ? 100 : null;
 }
 
 function refreshIcons(root) {

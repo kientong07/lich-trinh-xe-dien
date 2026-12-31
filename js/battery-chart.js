@@ -40,17 +40,14 @@ function renderLegBatteryStrip(leg, m) {
   const cps = leg.checkpoints || [];
   if (Number(leg.distance) <= 0 || cps.length < 2 || !Array.isArray(m.cpEstBattery)) return '';
 
-  const parseBat = (v) => (v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v))) ? Number(v) : null;
   const isLegDone = leg.status === 'Hoàn thành';
 
   const nodes = cps.map((cp, idx) => {
-    const actArr = parseBat(cp.batteryArrive) !== null ? parseBat(cp.batteryArrive) : parseBat(cp.batteryPct);
-    const actDep = parseBat(cp.batteryDepart);
+    const actArr = getCpBatteryArrive(cp);
+    const actDep = getCpBatteryDepart(cp);
     const estArr = m.cpEstBattery[idx];
     const arrPct = actArr !== null ? actArr : estArr;
-    const target = (cp.targetBattery !== undefined && cp.targetBattery !== null && cp.targetBattery !== '')
-      ? Number(cp.targetBattery)
-      : ((cp.type === 'charge' || cp.type === 'lunch') ? 100 : null);
+    const target = getCpTargetBattery(cp, true);
     const depPct = actDep !== null ? actDep : target;
     const clampedArr = arrPct !== null ? Math.max(0, Math.min(100, Math.round(arrPct))) : null;
     const clampedDep = depPct !== null ? Math.max(0, Math.min(100, Math.round(depPct))) : null;

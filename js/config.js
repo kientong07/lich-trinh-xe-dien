@@ -1,14 +1,9 @@
-// App Configuration, Constants & Persistent State (v1.4.0)
-const APP_VERSION = '1.4.1';
+// App Configuration, Constants & Persistent State (v1.5.0)
+const APP_VERSION = '1.5.0';
 
 const STORAGE_KEY = 'tet2027_vf6_tracker_v1';
 
-const DEFAULT_LEGS = [];
-
 const CHARGERS = [];
-
-
-const DEFAULT_CHECKLIST = [];
 
 const DEFAULT_TRIP_META = {
   badge: '',
@@ -19,6 +14,19 @@ const DEFAULT_TRIP_META = {
 
 let loadedFileHandle = null;
 
+const DEFAULT_DRIVE_MODE_RANGES = { real360: 360, eco90: 300, fast110: 255, dash418: 418 };
+
+function normalizeDriveModeRanges(raw) {
+  const src = (raw && typeof raw === 'object') ? raw : {};
+  const clamp = (val, fallback) => Math.max(100, Math.min(800, Math.round(Number(val) || fallback)));
+  return {
+    real360: clamp(src.real360, DEFAULT_DRIVE_MODE_RANGES.real360),
+    eco90: clamp(src.eco90, DEFAULT_DRIVE_MODE_RANGES.eco90),
+    fast110: clamp(src.fast110, DEFAULT_DRIVE_MODE_RANGES.fast110),
+    dash418: clamp(src.dash418, DEFAULT_DRIVE_MODE_RANGES.dash418)
+  };
+}
+
 let state = {
   legs: [],
   checklist: [],
@@ -27,7 +35,7 @@ let state = {
   batteryPct: 85,
   tripMeta: { ...DEFAULT_TRIP_META },
   driveMode: 'real360',
-  driveModeRanges: { real360: 360, eco90: 300, fast110: 255, dash418: 418 },
+  driveModeRanges: { ...DEFAULT_DRIVE_MODE_RANGES },
   vetcRatePerKm: 1200,
   chargerQuery: '',
   expandedLegs: {},
@@ -45,7 +53,18 @@ const EXPENSE_CATEGORIES = [
   { id: 'Khác', icon: 'shopping-bag', bar: 'bg-stone-500', badge: 'bg-stone-100 text-stone-700 border-stone-200' }
 ];
 
+const PHASE_AT_DEST = 'Tại điểm đến';
+
+function normalizePhaseName(phase) {
+  const clean = String(phase || '').trim();
+  if (clean === 'Ở quê') return PHASE_AT_DEST;
+  return clean;
+}
+
 function ensureLegCheckpoints(leg) {
+  if (leg && leg.phase) {
+    leg.phase = normalizePhaseName(leg.phase);
+  }
   if (Array.isArray(leg.checkpoints) && leg.checkpoints.length > 0) {
     return leg;
   }
@@ -77,12 +96,7 @@ function loadState() {
       state.driveMode = (!parsed.driveModeV2 && parsed.driveMode === 'eco90') ? 'real360' : parsed.driveMode;
     }
     if (parsed.driveModeRanges && typeof parsed.driveModeRanges === 'object') {
-      state.driveModeRanges = {
-        real360: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.real360) || 360)),
-        eco90: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.eco90) || 300)),
-        fast110: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.fast110) || 255)),
-        dash418: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.dash418) || 418))
-      };
+      state.driveModeRanges = normalizeDriveModeRanges(parsed.driveModeRanges);
     }
     if (typeof parsed.loadedFileName === 'string') {
       state.loadedFileName = parsed.loadedFileName;
@@ -110,8 +124,6 @@ function saveState() {
     // Ignore storage errors
   }
 }
-
-const DEFAULT_DRIVE_MODE_RANGES = { real360: 360, eco90: 300, fast110: 255, dash418: 418 };
 
 function getDriveModeRanges() {
   return state.driveModeRanges || DEFAULT_DRIVE_MODE_RANGES;

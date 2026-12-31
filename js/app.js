@@ -145,7 +145,7 @@ function openLegModal(leg = null) {
   document.getElementById('modal-title').textContent = isEdit ? 'Chỉnh sửa chặng di chuyển' : 'Thêm chặng mới';
   document.getElementById('f-id').value = isEdit ? leg.id : '';
   document.getElementById('f-route').value = isEdit ? leg.route : '';
-  syncSegmentedControl('f-phase', 'f-phase-pills', isEdit ? leg.phase : 'Lượt đi');
+  syncSegmentedControl('f-phase', 'f-phase-pills', isEdit ? normalizePhaseName(leg.phase) : 'Lượt đi');
   syncSegmentedControl('f-status', 'f-status-pills', isEdit ? leg.status : 'Chưa đi');
   document.getElementById('f-date').value = isEdit ? leg.date : '';
   document.getElementById('f-lunar').value = isEdit ? leg.lunar : '';
@@ -166,13 +166,22 @@ function openLegModal(leg = null) {
   modal.classList.remove('hidden');
 }
 
-function updateCpStatusButtons(val) {
+function updateCpStatusButtons(val, isUserSwitch = false) {
   const cpType = document.getElementById('cp-type')?.value || 'rest';
   const isStart = cpType === 'start';
   const isArrive = cpType === 'arrive';
 
   if ((isStart || isArrive) && val === 'active') val = 'done';
   document.getElementById('cp-status').value = val;
+
+  if (isUserSwitch && val !== 'pending') {
+    const timeInp = document.getElementById('cp-actual-time');
+    if (timeInp) {
+      const wantDepart = isStart || (!isArrive && val === 'done');
+      const stored = wantDepart ? (timeInp.dataset.departTime || '') : (timeInp.dataset.arriveTime || '');
+      timeInp.value = stored || getCurrentHHMM();
+    }
+  }
 
   const grid = document.getElementById('cp-status-btn-grid');
   const btnAct = document.getElementById('btn-cp-status-active');
@@ -295,16 +304,21 @@ function openCheckpointModal(legId, cpId) {
   document.getElementById('cp-name').value = cp ? cp.name : '';
   document.getElementById('cp-km').value = cp ? (cp.kmFromStart ?? 0) : Math.round((Number(leg.distance) || 0) / 2);
   document.getElementById('cp-stop-mins').value = cp ? (cp.stopMins ?? 0) : 30;
-  const openType = cp ? (cp.type || 'rest') : 'rest';
-  const openStatus = !cp ? 'pending' : ((openType === 'start' || openType === 'arrive') ? (cp.status || 'pending') : (cp.status === 'pending' ? 'active' : 'done'));
+  const resolvedType = cp ? (cp.type || 'rest') : 'rest';
+  const preservedStatus = cp ? (cp.status || 'pending') : 'pending';
+  const storedArrTime = cp ? (cp.actualArriveTime || ((resolvedType === 'arrive' || (resolvedType !== 'start' && preservedStatus === 'active')) ? (cp.actualTime || '') : '')) : '';
+  const storedDepTime = cp ? (cp.actualDepartTime || ((resolvedType === 'start' || (resolvedType !== 'arrive' && preservedStatus === 'done')) ? (cp.actualTime || '') : '')) : '';
   let initTime = '';
-  if (cp) {
-    if (openType === 'start') initTime = cp.actualDepartTime || cp.actualTime || '';
-    else if (openType === 'arrive') initTime = cp.actualArriveTime || cp.actualTime || '';
-    else if (openStatus === 'active') initTime = cp.actualArriveTime || cp.actualTime || '';
-    else initTime = cp.actualDepartTime || '';
+  if (cp && preservedStatus !== 'pending') {
+    if (resolvedType === 'start') initTime = storedDepTime;
+    else if (resolvedType === 'arrive') initTime = storedArrTime;
+    else if (preservedStatus === 'active') initTime = storedArrTime;
+    else initTime = storedDepTime;
   }
-  document.getElementById('cp-actual-time').value = initTime || getCurrentHHMM();
+  const timeInput = document.getElementById('cp-actual-time');
+  timeInput.dataset.arriveTime = storedArrTime;
+  timeInput.dataset.departTime = storedDepTime;
+  timeInput.value = initTime || getCurrentHHMM();
   const initBa = cp ? ((cp.batteryArrive !== undefined && cp.batteryArrive !== null) ? cp.batteryArrive : (cp.batteryPct ?? '')) : '';
   const initBd = cp ? (cp.batteryDepart ?? '') : '';
   document.getElementById('cp-bat-arrive').value = initBa;
@@ -314,10 +328,8 @@ function openCheckpointModal(legId, cpId) {
   if (targetInput) targetInput.value = initTarget;
   document.getElementById('cp-activity').value = cp ? (cp.activity || '') : '';
 
-  const resolvedType = cp ? (cp.type || 'rest') : 'rest';
   document.getElementById('cp-type').value = resolvedType;
-  const preservedStatus = cp ? (cp.status || 'pending') : 'pending';
-  updateCpStatusButtons(preservedStatus);
+  updateCpStatusButtons(preservedStatus, false);
 
   const advDetails = document.getElementById('cp-advanced-details');
   if (advDetails) advDetails.open = !isEdit;
@@ -353,6 +365,11 @@ function bindEvents() {
       });
 
       document.getElementById('itinerary-list').addEventListener('click', e => {
+        const moveBtn = e.target.closest('[data-action="move-leg"]');
+        if (moveBtn && !moveBtn.disabled) {
+          moveLeg(moveBtn.getAttribute('data-id'), Number(moveBtn.getAttribute('data-dir')) || 0);
+          return;
+        }
         const statusBtn = e.target.closest('[data-action="cycle-status"]');
         if (statusBtn) {
           cycleStatus(statusBtn.getAttribute('data-id'));
@@ -451,26 +468,17 @@ function bindEvents() {
           openCheckpointModal(editCp.getAttribute('data-leg-id'), editCp.getAttribute('data-cp-id'));
           return;
         }
-        const deleteCpInline = e.target.closest('[data-action="delete-cp-inline"]');
-        if (deleteCpInline) {
-          const lid = deleteCpInline.getAttribute('data-leg-id');
-          const cid = deleteCpInline.getAttribute('data-cp-id');
-          const leg = state.legs.find(l => l.id === lid);
-          if (!leg) return;
-          ensureLegCheckpoints(leg);
-          const target = leg.checkpoints.find(c => c.id === cid);
-          leg.checkpoints = leg.checkpoints.filter(c => c.id !== cid);
-          syncLegStatusFromCheckpoints(leg);
-          saveState();
-          renderKPIs();
-          renderItinerary();
-          showToast(target ? `Đã xóa mốc "${target.name}"` : 'Đã xóa mốc');
-          return;
-        }
         const addCp = e.target.closest('[data-action="add-cp"]');
         if (addCp) {
           openCheckpointModal(addCp.getAttribute('data-leg-id'), null);
           return;
+        }
+        if (e.target.closest('[data-action="empty-import-json"]')) {
+          triggerImportJSON();
+          return;
+        }
+        if (e.target.closest('[data-action="empty-add-leg"]')) {
+          openLegModal(null);
         }
       });
 
@@ -480,12 +488,7 @@ function bindEvents() {
         if (e.target.id === 'checkpoint-modal') closeCheckpointModal();
       });
       document.querySelectorAll('.cp-status-btn').forEach(btn => {
-        btn.addEventListener('click', () => updateCpStatusButtons(btn.getAttribute('data-cp-status')));
-      });
-      document.querySelectorAll('.quick-act-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('cp-activity').value = btn.getAttribute('data-quick-act');
-        });
+        btn.addEventListener('click', () => updateCpStatusButtons(btn.getAttribute('data-cp-status'), true));
       });
       document.getElementById('btn-cp-now').addEventListener('click', () => {
         document.getElementById('cp-actual-time').value = getCurrentHHMM();
@@ -663,6 +666,8 @@ function bindEvents() {
             stopMins: stopVal,
             status: statusVal,
             actualTime: statusVal === 'pending' ? '' : actualTimeVal,
+            actualArriveTime: statusVal === 'active' ? actualTimeVal : '',
+            actualDepartTime: statusVal === 'done' ? actualTimeVal : '',
             batteryPct: batVal,
             batteryArrive: batArrVal,
             batteryDepart: batDepVal,
@@ -874,17 +879,6 @@ function bindEvents() {
         showToast('Đã xóa toàn bộ kho trạm sạc');
       });
 
-      // Empty itinerary onboarding buttons
-      document.getElementById('itinerary-list')?.addEventListener('click', e => {
-        if (e.target.closest('[data-action="empty-import-json"]')) {
-          triggerImportJSON();
-          return;
-        }
-        if (e.target.closest('[data-action="empty-add-leg"]')) {
-          openLegModal(null);
-        }
-      });
-
       // Next Milestone Pinned Card events (Feature 2)
       const nmHost = document.getElementById('next-milestone-container');
       nmHost?.addEventListener('click', e => {
@@ -929,8 +923,7 @@ function bindEvents() {
           const cp = leg.checkpoints[idx];
           const batRaw = (document.getElementById('nm-bat-input')?.value || '').trim();
           const batVal = batRaw === '' ? null : Math.min(100, Math.max(0, Number(batRaw)));
-          const now = new Date();
-          const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          const nowStr = getCurrentHHMM();
 
           if (mode === 'depart') {
             cp.status = 'done';
@@ -1105,6 +1098,7 @@ ${chg.mapUrl}`;
 
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
+          closePickerSheet();
           closeRangeModal();
           closeChargerModal();
           closeCheckpointModal();
@@ -1112,6 +1106,8 @@ ${chg.mapUrl}`;
           closeTripMetaModal();
           closeShareTargetModal();
           closeZaloSummaryModal();
+          closeVetcLegPicker();
+          document.getElementById('reset-modal')?.classList.add('hidden');
         }
       });
 
@@ -1158,10 +1154,6 @@ ${chg.mapUrl}`;
           document.getElementById('btn-add-check').click();
         }
       });
-
-      // KPI card jump to Chi tiêu tab
-      const kpiExpCard = document.getElementById('kpi-card-expenses');
-      if (kpiExpCard) kpiExpCard.addEventListener('click', () => switchTab('expenses'));
 
       // Quick amount chips
       document.querySelectorAll('.exp-quick-amt').forEach(btn => {
@@ -1300,6 +1292,9 @@ ${chg.mapUrl}`;
       document.getElementById('btn-cancel-reset').addEventListener('click', () => {
         document.getElementById('reset-modal').classList.add('hidden');
       });
+      document.getElementById('reset-modal').addEventListener('click', e => {
+        if (e.target.id === 'reset-modal') document.getElementById('reset-modal').classList.add('hidden');
+      });
       document.getElementById('btn-confirm-reset').addEventListener('click', () => {
         state.tripMeta = { ...DEFAULT_TRIP_META };
         state.legs = [];
@@ -1394,12 +1389,12 @@ ${chg.mapUrl}`;
     });
     document.getElementById('range-modes-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      state.driveModeRanges = {
-        real360: Math.max(100, Math.min(800, Math.round(Number(document.getElementById('input-range-real360').value) || 360))),
-        eco90: Math.max(100, Math.min(800, Math.round(Number(document.getElementById('input-range-eco90').value) || 300))),
-        fast110: Math.max(100, Math.min(800, Math.round(Number(document.getElementById('input-range-fast110').value) || 255))),
-        dash418: Math.max(100, Math.min(800, Math.round(Number(document.getElementById('input-range-dash418').value) || 418)))
-      };
+      state.driveModeRanges = normalizeDriveModeRanges({
+        real360: document.getElementById('input-range-real360').value,
+        eco90: document.getElementById('input-range-eco90').value,
+        fast110: document.getElementById('input-range-fast110').value,
+        dash418: document.getElementById('input-range-dash418').value
+      });
       saveState();
       renderEstimator();
       renderItinerary();
@@ -1410,6 +1405,8 @@ ${chg.mapUrl}`;
     });
 
     // Init
+    const versionEl = document.getElementById('app-version-label');
+    if (versionEl && typeof APP_VERSION !== 'undefined') versionEl.textContent = `v${APP_VERSION}`;
     loadState();
     loadChargers();
     bindEvents();
@@ -1422,12 +1419,6 @@ ${chg.mapUrl}`;
     document.getElementById('btn-close-picker-sheet')?.addEventListener('click', closePickerSheet);
     document.getElementById('custom-picker-sheet')?.addEventListener('click', (e) => {
       if (e.target.id === 'custom-picker-sheet') closePickerSheet();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const sheet = document.getElementById('custom-picker-sheet');
-        if (sheet && !sheet.classList.contains('hidden')) closePickerSheet();
-      }
     });
     document.getElementById('btn-exp-leg-picker')?.addEventListener('click', () => {
       const curVal = document.getElementById('exp-leg')?.value || '';

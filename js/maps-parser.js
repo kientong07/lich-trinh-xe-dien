@@ -324,40 +324,15 @@ async function expandShortMapsUrl(shortUrl) {
   return null;
 }
 
-async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
-  const statusEl = document.getElementById('chg-gmaps-status');
-  const btn = document.getElementById('btn-parse-charger-gmaps');
+async function parseGoogleMapsInput(rawInput, options = {}) {
+  const { titleHint = '', onExpanding = null, shouldExpandShort = null } = options;
   const raw = String(rawInput || '').trim();
-
-  const setBtnBusy = (busy, label = 'Phân tích & Điền') => {
-    if (!btn) return;
-    btn.disabled = busy;
-    const sp = btn.querySelector('span');
-    if (sp) sp.textContent = label;
-  };
-
-  const setStatus = (msg, tone = 'info') => {
-    if (!statusEl) return;
-    const cls = tone === 'success'
-      ? 'bg-[#edf7ef] border border-[#cbe7d0] text-emerald-900'
-      : (tone === 'warn'
-          ? 'bg-[#fef4e4] border border-[#f5dfc0] text-amber-950'
-          : 'bg-white border border-stone-200 text-stone-700');
-    statusEl.className = `text-[11px] leading-relaxed rounded-xl px-2.5 py-1.5 ${cls}`;
-    statusEl.textContent = msg;
-    statusEl.classList.remove('hidden');
-  };
-
-  if (!raw && !titleHint) {
-    setStatus('Vui lòng dán nội dung chia sẻ hoặc link Google Maps vào ô trên.', 'warn');
-    return;
-  }
 
   const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
   let mapUrl = urlMatch ? urlMatch[0].replace(/[),.;]+$/, '') : '';
   const isShortLink = /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(mapUrl);
 
-  let coords = extractCoordsFromText(raw);
+  const coords = extractCoordsFromText(raw);
   let lat = coords ? coords.lat : null;
   let lng = coords ? coords.lng : null;
 
@@ -387,11 +362,13 @@ async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
 
   const isGenericName = n => !n || /^(vinfast|tram sac vinfast|vinfast charging station)$/i.test(normalizeVN(n));
 
-  // Expand shortened maps.app.goo.gl link if coordinates or address/area are missing
+  // Expand shortened maps.app.goo.gl link when needed
   let workingUrl = unwrapRedirectUrl(mapUrl);
-  if (isShortLink && lat === null && !detectAreaFromText(addressLine || primaryName || nonUrlText)) {
-    setBtnBusy(true, 'Đang mở rộng link...');
-    setStatus('Đang tự động mở rộng link Google Maps rút gọn để tìm khu vực...', 'info');
+  const needExpand = isShortLink && (typeof shouldExpandShort === 'function'
+    ? shouldExpandShort({ lat, primaryName, addressLine, nonUrlText, isGenericName })
+    : (lat === null || isGenericName(primaryName)));
+  if (needExpand) {
+    if (typeof onExpanding === 'function') onExpanding();
     const expandedMeta = await expandShortMapsUrl(mapUrl);
     if (expandedMeta) {
       if (expandedMeta.resolvedUrl) workingUrl = unwrapRedirectUrl(expandedMeta.resolvedUrl);
@@ -410,11 +387,11 @@ async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
           if (splitOg.address && !addressLine) addressLine = splitOg.address;
         }
         if (parts.length > 1 && !addressLine) {
-          addressLine = safeDecodeURIPart(parts.slice(1).join(', '));
+          addressLine = safeDecodeURIPart(parts.slice(1).join(', '), false);
         }
       }
       if (expandedMeta.ogDesc && !addressLine && !/^(★|Find local businesses)/i.test(expandedMeta.ogDesc)) {
-        addressLine = safeDecodeURIPart(expandedMeta.ogDesc);
+        addressLine = safeDecodeURIPart(expandedMeta.ogDesc, false);
       }
     }
   }
@@ -441,12 +418,64 @@ async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
     }
   }
 
-  if (lat !== null && lng !== null && !mapUrl) {
+  const validCoords = (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180);
+  if (validCoords && !mapUrl) {
     mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
   }
 
-  // 3-tier Area detection on fully decoded text
-  let area = detectAreaFromText(addressLine) || detectAreaFromText(primaryName) || detectAreaFromText(nonUrlText);
+  const area = detectAreaFromText(addressLine) || detectAreaFromText(primaryName) || detectAreaFromText(nonUrlText);
+
+  return {
+    lat: validCoords ? lat : null,
+    lng: validCoords ? lng : null,
+    primaryName: safeDecodeURIPart(primaryName, false),
+    addressLine: safeDecodeURIPart(addressLine, false),
+    area: safeDecodeURIPart(area, false),
+    mapUrl,
+    isShortLink
+  };
+}
+
+async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
+  const statusEl = document.getElementById('chg-gmaps-status');
+  const btn = document.getElementById('btn-parse-charger-gmaps');
+  const raw = String(rawInput || '').trim();
+
+  const setBtnBusy = (busy, label = 'Phân tích & Điền') => {
+    if (!btn) return;
+    btn.disabled = busy;
+    const sp = btn.querySelector('span');
+    if (sp) sp.textContent = label;
+  };
+
+  const setStatus = (msg, tone = 'info') => {
+    if (!statusEl) return;
+    const cls = tone === 'success'
+      ? 'bg-[#edf7ef] border border-[#cbe7d0] text-emerald-900'
+      : (tone === 'warn'
+          ? 'bg-[#fef4e4] border border-[#f5dfc0] text-amber-950'
+          : 'bg-white border border-stone-200 text-stone-700');
+    statusEl.className = `text-[11px] leading-relaxed rounded-xl px-2.5 py-1.5 ${cls}`;
+    statusEl.textContent = msg;
+    statusEl.classList.remove('hidden');
+  };
+
+  if (!raw && !titleHint) {
+    setStatus('Vui lòng dán nội dung chia sẻ hoặc link Google Maps vào ô trên.', 'warn');
+    return;
+  }
+
+  const parsed = await parseGoogleMapsInput(raw, {
+    titleHint,
+    shouldExpandShort: ({ lat, primaryName, addressLine, nonUrlText }) =>
+      lat === null && !detectAreaFromText(addressLine || primaryName || nonUrlText),
+    onExpanding: () => {
+      setBtnBusy(true, 'Đang mở rộng link...');
+      setStatus('Đang tự động mở rộng link Google Maps rút gọn để tìm khu vực...', 'info');
+    }
+  });
+
+  let { lat, lng, primaryName, addressLine, area, mapUrl, isShortLink } = parsed;
 
   if ((!area || !primaryName) && lat !== null && lng !== null) {
     setBtnBusy(true, 'Đang tra địa điểm...');
@@ -508,110 +537,24 @@ async function parseGoogleMapsForCheckpoint(rawInput, onProgress) {
   const raw = String(rawInput || '').trim();
   if (!raw) return { error: 'Vui lòng dán nội dung chia sẻ, link Google Maps hoặc tọa độ (vĩ độ, kinh độ).' };
 
-  const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
-  let mapUrl = urlMatch ? urlMatch[0].replace(/[),.;]+$/, '') : '';
-  const isShortLink = /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(mapUrl);
-
-  let coords = extractCoordsFromText(raw);
-  let lat = coords ? coords.lat : null;
-  let lng = coords ? coords.lng : null;
-
-  const nonUrlText = raw.replace(/https?:\/\/[^\s]+/gi, '').trim();
-  const lines = nonUrlText.split(/\r?\n/).map(l => l.trim()).filter(l => l && !isBoilerplateShareLine(l));
-
-  let placeName = '';
-  let addressLine = '';
-
-  if (lines.length >= 1) {
-    const firstLine = lines[0];
-    const isJustCoords = /^-?\d{1,2}\.\d+\s*[,\s]\s*-?\d{1,3}\.\d+$/.test(firstLine);
-    if (!isJustCoords) {
-      if (lines.length >= 2) {
-        placeName = safeDecodeURIPart(firstLine, false);
-        const rest = safeDecodeURIPart(lines.slice(1).join(', '), false);
-        if (normalizeVN(rest) !== normalizeVN(placeName)) addressLine = rest;
-      } else {
-        const split = splitNameAndAddress(firstLine);
-        placeName = split.name;
-        if (split.address) addressLine = split.address;
-      }
+  const parsed = await parseGoogleMapsInput(raw, {
+    onExpanding: () => {
+      if (typeof onProgress === 'function') onProgress('Đang mở rộng link Google Maps rút gọn...');
     }
-  }
+  });
 
-  const isGenericName = n => !n || /^(vinfast|tram sac vinfast|vinfast charging station)$/i.test(normalizeVN(n));
-
-  // Expand shortened maps.app.goo.gl links to recover real coordinates, place name & address
-  let workingUrl = unwrapRedirectUrl(mapUrl);
-  if (isShortLink && (lat === null || isGenericName(placeName))) {
-    if (typeof onProgress === 'function') onProgress('Đang mở rộng link Google Maps rút gọn...');
-    const expandedMeta = await expandShortMapsUrl(mapUrl);
-    if (expandedMeta) {
-      if (expandedMeta.resolvedUrl) workingUrl = unwrapRedirectUrl(expandedMeta.resolvedUrl);
-      if (expandedMeta.coords) {
-        lat = expandedMeta.coords.lat;
-        lng = expandedMeta.coords.lng;
-      } else if (workingUrl) {
-        const c2 = extractCoordsFromText(workingUrl);
-        if (c2) { lat = c2.lat; lng = c2.lng; }
-      }
-      if (expandedMeta.ogTitle) {
-        const parts = expandedMeta.ogTitle.split('·').map(s => s.trim()).filter(Boolean);
-        if (parts[0] && isGenericName(placeName)) {
-          const splitOg = splitNameAndAddress(parts[0]);
-          placeName = splitOg.name || parts[0];
-          if (splitOg.address && !addressLine) addressLine = splitOg.address;
-        }
-        if (parts.length > 1 && !addressLine) {
-          addressLine = safeDecodeURIPart(parts.slice(1).join(', '), false);
-        }
-      }
-      if (expandedMeta.ogDesc && !addressLine && !/^(★|Find local businesses)/i.test(expandedMeta.ogDesc)) {
-        addressLine = safeDecodeURIPart(expandedMeta.ogDesc, false);
-      }
-    }
-  }
-
-  // Extract place name / address from full URL (original or expanded)
-  if (workingUrl) {
-    const placeMatch = workingUrl.match(/\/maps\/(?:place|search)\/([^\/@?]+)/i);
-    if (placeMatch && placeMatch[1]) {
-      const decodedPlace = safeDecodeURIPart(placeMatch[1]);
-      if (decodedPlace && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(decodedPlace)) {
-        const split = splitNameAndAddress(decodedPlace);
-        if (isGenericName(placeName) && split.name) placeName = split.name;
-        if (!addressLine && split.address) addressLine = split.address;
-      }
-    }
-    const queryMatch = workingUrl.match(/[?&](?:q|query)=([^&]+)/i);
-    if (queryMatch && queryMatch[1]) {
-      const qDec = safeDecodeURIPart(queryMatch[1]);
-      if (qDec && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qDec) && !/^https?:/i.test(qDec)) {
-        const split = splitNameAndAddress(qDec);
-        if (isGenericName(placeName) && split.name) placeName = split.name;
-        if (!addressLine && split.address) addressLine = split.address;
-      }
-    }
-  }
-
-  const validCoords = (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180);
-  if (validCoords && !mapUrl) {
-    mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-  }
-
-  const area = detectAreaFromText(addressLine) || detectAreaFromText(placeName) || detectAreaFromText(nonUrlText);
-
-  if (!validCoords && !placeName && !mapUrl) {
+  if (parsed.lat === null && !parsed.primaryName && !parsed.mapUrl) {
     return { error: 'Không tìm thấy tọa độ hoặc link Google Maps hợp lệ. Hãy dán đoạn chia sẻ từ Google Maps, URL đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).' };
   }
 
   return {
-    lat: validCoords ? lat : null,
-    lng: validCoords ? lng : null,
-    placeName: safeDecodeURIPart(placeName, false),
-    addressLine: safeDecodeURIPart(addressLine, false),
-    area: safeDecodeURIPart(area, false),
-    mapUrl,
-    isShortLink
+    lat: parsed.lat,
+    lng: parsed.lng,
+    placeName: parsed.primaryName,
+    addressLine: parsed.addressLine,
+    area: parsed.area,
+    mapUrl: parsed.mapUrl,
+    isShortLink: parsed.isShortLink
   };
 }
 

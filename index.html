@@ -54,7 +54,7 @@
               <span>Sửa tiêu đề</span>
             </button>
             <div class="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white/90 border border-stone-200/80 shadow-xs text-[11px] font-semibold text-stone-600">
-              <span id="app-version-label" class="tabular-nums text-stone-700">v1.4.1</span>
+              <span id="app-version-label" class="tabular-nums text-stone-700">v1.5.0</span>
               <button id="check-update-btn" type="button" title="Kiểm tra cập nhật ứng dụng" aria-label="Kiểm tra cập nhật ứng dụng" class="w-5 h-5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 inline-flex items-center justify-center transition cursor-pointer active:scale-90">
                 <i data-lucide="refresh-cw" class="w-3 h-3"></i>
               </button>
@@ -129,7 +129,7 @@
         </div>
 
         <!-- Soft Sky Mist Tile -->
-        <button type="button" id="kpi-card-expenses" class="kpi-feature-tile text-left rounded-2xl sm:rounded-3xl bg-[#e4eef9] hover:bg-[#d9e7f7] active:scale-[0.99] transition border border-[#c8dcf3] p-2.5 sm:p-4 cursor-pointer min-w-0">
+        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-[#e4eef9] border border-[#c8dcf3] p-2.5 sm:p-4 min-w-0">
           <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-sky-950/75">
             <span class="truncate">Chi tiêu</span>
             <span class="kpi-tile-icon w-6 h-6 rounded-full bg-white/75 flex items-center justify-center shrink-0">
@@ -138,7 +138,7 @@
           </div>
           <div id="kpi-cost-total" class="mt-1 text-lg sm:text-2xl font-extrabold text-sky-950 tabular-nums truncate">0 đ</div>
           <div id="kpi-cost-sub" class="mt-1 text-[11px] sm:text-xs font-medium text-sky-900/80 tabular-nums truncate">0 khoản • Dự kiến: 0 đ</div>
-        </button>
+        </div>
 
         <!-- Clean Porcelain White Tile -->
         <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-white border border-stone-200/80 shadow-xs p-2.5 sm:p-4 min-w-0">
@@ -198,17 +198,19 @@
     <section id="tab-itinerary" class="space-y-4">
       <!-- Pinned Next Milestone Card -->
       <div id="next-milestone-container"></div>
-      <div id="itinerary-controls-bar" class="hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-        <div id="phase-filter-bar" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
-          <button data-phase="all" type="button" class="phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs whitespace-nowrap cursor-pointer">Tất cả (0)</button>
-        </div>
-
-        <div class="flex items-center justify-end gap-2">
-          <button id="btn-toggle-all-legs" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+      <div id="itinerary-controls-bar" class="hidden space-y-2">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-stone-700">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Giai đoạn hành trình</span>
+          </span>
+          <button id="btn-toggle-all-legs" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shadow-xs">
             <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5"></i>
-            <span id="btn-toggle-all-legs-text">Thu gọn tất cả</span>
+            <span id="btn-toggle-all-legs-text">Mở tất cả</span>
           </button>
         </div>
+
+        <div id="phase-filter-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5"></div>
       </div>
 
       <!-- Overall Actual Trip Summary Bento Strip -->
@@ -545,7 +547,7 @@
             <input type="hidden" id="f-phase" value="Lượt đi" />
             <div id="f-phase-pills" class="grid grid-cols-3 gap-1.5">
               <button type="button" data-seg-val="Lượt đi" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Lượt đi</button>
-              <button type="button" data-seg-val="Ở quê" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Ở quê</button>
+              <button type="button" data-seg-val="Tại điểm đến" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Tại điểm đến</button>
               <button type="button" data-seg-val="Lượt về" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Lượt về</button>
             </div>
           </div>
@@ -849,7 +851,7 @@
   </div>
 
   <!-- Range Modes Edit Modal -->
-  <div id="range-modes-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-stone-900/45 backdrop-blur-xs">
+  <div id="range-modes-modal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
         <div>
@@ -1175,7 +1177,7 @@
 
   <footer class="max-w-3xl mx-auto px-4 pt-1 pb-24 sm:pb-8 text-center"></footer>
 
-  <div id="pwa-update-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-emerald-200 bg-white/95 backdrop-blur px-4 py-3 shadow-lg flex items-center justify-between gap-3">
+  <div id="pwa-update-banner" class="hidden fixed bottom-20 sm:bottom-4 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-emerald-200 bg-white/95 backdrop-blur px-4 py-3 shadow-lg flex items-center justify-between gap-3">
     <div class="text-xs text-stone-700">
       <div class="font-semibold text-emerald-800" id="pwa-update-title">Đã có phiên bản mới</div>
       <div class="text-stone-500" id="pwa-update-notes">Dữ liệu chuyến đi vẫn được giữ nguyên.</div>

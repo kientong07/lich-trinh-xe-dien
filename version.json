@@ -1,5 +1,5 @@
 {
-  "version": "1.4.1",
+  "version": "1.5.0",
   "updated": "2026-12-31",
-  "notes": "v1.4.1: Nâng cấp UI/UX theo lucianlabs.dev gồm Bottom Nav viên thuốc trượt mượt, 4 ô KPI (#420) kèm số nhảy mượt, Toast có thanh đếm ngược (#435), tiến trình Checkpoint có vòng sáng trạng thái (#454), Checklist tích chọn mượt và icon tab động."
+  "notes": "v1.5.0: Lưới Bento 4 thẻ giai đoạn, đổi 'Ở quê' thành 'Tại điểm đến' (tự quy đổi JSON cũ), thẻ cột mốc dừng chơi nổi bật, sắp xếp thứ tự chặng ↑↓, đồng nhất 4 ô KPI, sửa lỗi giờ checkpoint/Esc/mobile và tối ưu hiệu năng."
 }

@@ -4,22 +4,26 @@ const CHARGERS_STORAGE_KEY = 'tet2027_vf6_chargers_v1';
 const DEFAULT_CHARGERS_LIST = CHARGERS.map((c, idx) => ({ id: `chg-def-${idx + 1}`, ...c }));
 let chargersList = [];
 
+function normalizeCharger(c, fallbackId) {
+  return {
+    id: c.id || fallbackId,
+    area: String(c.area || '').trim(),
+    when: String(c.when || '').trim(),
+    primary: String(c.primary || '').trim(),
+    detail: String(c.detail || '').trim(),
+    backup: String(c.backup || '').trim(),
+    note: String(c.note || '').trim(),
+    mapUrl: String(c.mapUrl || '').trim()
+  };
+}
+
 function loadChargers() {
   try {
     const raw = localStorage.getItem(CHARGERS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        chargersList = parsed.map((c, idx) => ({
-          id: c.id || `chg-${Date.now()}-${idx}`,
-          area: String(c.area || '').trim(),
-          when: String(c.when || '').trim(),
-          primary: String(c.primary || '').trim(),
-          detail: String(c.detail || '').trim(),
-          backup: String(c.backup || '').trim(),
-          note: String(c.note || '').trim(),
-          mapUrl: String(c.mapUrl || '').trim()
-        }));
+        chargersList = parsed.map((c, idx) => normalizeCharger(c, `chg-${Date.now()}-${idx}`));
         return;
       }
     }
@@ -217,12 +221,15 @@ function renderChecklist() {
           : 'bg-stone-50 border-stone-200 text-stone-600 font-medium hover:bg-white hover:border-stone-300'
       }">${escapeHtml(g)}</button>`;
     }).join('');
-    chipHost.querySelectorAll('[data-check-group]').forEach(btn => {
-      btn.addEventListener('click', () => {
+    if (!chipHost.dataset.delegated) {
+      chipHost.dataset.delegated = '1';
+      chipHost.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-check-group]');
+        if (!btn) return;
         sel.value = btn.getAttribute('data-check-group');
         renderChecklist();
       });
-    });
+    }
   }
 
   if (state.checklist.length === 0) {
@@ -268,10 +275,6 @@ function renderChecklist() {
 
 function getExpenseCatMeta(catId) {
   return EXPENSE_CATEGORIES.find(c => c.id === catId) || EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length - 1];
-}
-
-function escapeHtmlExp(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // =========================================================
@@ -344,22 +347,25 @@ function renderExpenseCategoryChips(selectedVal) {
   host.innerHTML = cats.map(c => {
     const active = c.id === cur;
     return `
-      <button type="button" data-exp-cat="${escapeHtmlExp(c.id)}" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs transition cursor-pointer min-w-0 ${
+      <button type="button" data-exp-cat="${escapeHtml(c.id)}" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs transition cursor-pointer min-w-0 ${
         active
           ? 'bg-[#edf7ef] border-emerald-500 text-emerald-900 font-bold shadow-xs'
           : 'bg-stone-50 border-stone-200 text-stone-700 font-medium hover:bg-white hover:border-stone-300'
       }">
         <i data-lucide="${c.icon}" class="w-3.5 h-3.5 shrink-0 ${active ? 'text-emerald-700' : 'text-stone-400'}"></i>
-        <span class="truncate">${escapeHtmlExp(c.id)}</span>
+        <span class="truncate">${escapeHtml(c.id)}</span>
       </button>
     `;
   }).join('');
 
-  host.querySelectorAll('[data-exp-cat]').forEach(btn => {
-    btn.addEventListener('click', () => {
+  if (!host.dataset.delegated) {
+    host.dataset.delegated = '1';
+    host.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-exp-cat]');
+      if (!btn) return;
       renderExpenseCategoryChips(btn.getAttribute('data-exp-cat'));
     });
-  });
+  }
   refreshIcons(host);
 }
 
@@ -489,7 +495,7 @@ function renderExpenses() {
     ...activeCatList.map(c => {
       const cnt = list.filter(e => e.category === c.id).length;
       const active = state.expenseFilter === c.id;
-      return `<button type="button" data-exp-filter="${escapeHtmlExp(c.id)}" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-emerald-50/50 hover:text-emerald-700'}">${escapeHtmlExp(c.id)}${cnt > 0 ? ` (${cnt})` : ''}</button>`;
+      return `<button type="button" data-exp-filter="${escapeHtml(c.id)}" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-emerald-50/50 hover:text-emerald-700'}">${escapeHtml(c.id)}${cnt > 0 ? ` (${cnt})` : ''}</button>`;
     })
   ].join('');
 
@@ -503,7 +509,7 @@ function renderExpenses() {
         <div class="flex items-center justify-between text-xs">
           <span class="font-medium text-stone-700 flex items-center gap-1.5">
             <i data-lucide="${c.icon}" class="w-3.5 h-3.5 text-stone-500"></i>
-            ${escapeHtmlExp(c.id)}
+            ${escapeHtml(c.id)}
           </span>
           <span class="tabular-nums font-semibold text-stone-900">${formatNumber(sum)} đ <span class="text-stone-400 font-normal">(${pct}%)</span></span>
         </div>
@@ -544,19 +550,19 @@ function renderExpenses() {
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.badge}">
                 <i data-lucide="${meta.icon}" class="w-3 h-3"></i>
-                ${escapeHtmlExp(e.category)}
+                ${escapeHtml(e.category)}
               </span>
-              ${e.date ? `<span class="text-[11px] text-stone-400 tabular-nums">${escapeHtmlExp(e.date)}</span>` : ''}
-              ${leg ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 truncate max-w-[200px]">${escapeHtmlExp(leg.route)}</span>` : ''}
+              ${e.date ? `<span class="text-[11px] text-stone-400 tabular-nums">${escapeHtml(e.date)}</span>` : ''}
+              ${leg ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 truncate max-w-[200px]">${escapeHtml(leg.route)}</span>` : ''}
             </div>
-            <div class="text-sm font-medium text-stone-800 break-words">${escapeHtmlExp(e.note || e.category)}</div>
+            <div class="text-sm font-medium text-stone-800 break-words">${escapeHtml(e.note || e.category)}</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <div class="text-right font-extrabold text-stone-900 text-sm sm:text-base tabular-nums">${formatNumber(e.amount)} đ</div>
-            <button type="button" data-exp-edit="${escapeHtmlExp(e.id)}" title="Sửa" class="p-1.5 rounded-lg text-stone-400 hover:text-amber-700 hover:bg-amber-50 cursor-pointer">
+            <button type="button" data-exp-edit="${escapeHtml(e.id)}" title="Sửa" class="p-1.5 rounded-lg text-stone-400 hover:text-amber-700 hover:bg-amber-50 cursor-pointer">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
-            <button type="button" data-exp-del="${escapeHtmlExp(e.id)}" title="Xóa" class="p-1.5 rounded-lg text-stone-400 hover:text-red-700 hover:bg-red-50 cursor-pointer">
+            <button type="button" data-exp-del="${escapeHtml(e.id)}" title="Xóa" class="p-1.5 rounded-lg text-stone-400 hover:text-red-700 hover:bg-red-50 cursor-pointer">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
@@ -628,30 +634,16 @@ function applyImportedJSON(parsed, fileName = '') {
     state.legs.forEach(l => { state.expandedLegs[l.id] = true; });
   }
   if (Array.isArray(parsed.chargers)) {
-    chargersList = parsed.chargers.map((c, idx) => ({
-      id: c.id || `chg-imp-${Date.now()}-${idx}`,
-      area: String(c.area || '').trim(),
-      when: String(c.when || '').trim(),
-      primary: String(c.primary || '').trim(),
-      detail: String(c.detail || '').trim(),
-      backup: String(c.backup || '').trim(),
-      note: String(c.note || '').trim(),
-      mapUrl: String(c.mapUrl || '').trim()
-    }));
+    chargersList = parsed.chargers.map((c, idx) => normalizeCharger(c, `chg-imp-${Date.now()}-${idx}`));
     saveChargers();
   }
   if (Array.isArray(parsed.checklist)) state.checklist = parsed.checklist;
   if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
   if (typeof parsed.batteryPct === 'number') state.batteryPct = parsed.batteryPct;
-    if (typeof parsed.vetcRatePerKm === 'number' && parsed.vetcRatePerKm >= 0) state.vetcRatePerKm = Math.round(parsed.vetcRatePerKm);
+  if (typeof parsed.vetcRatePerKm === 'number' && parsed.vetcRatePerKm >= 0) state.vetcRatePerKm = Math.round(parsed.vetcRatePerKm);
   if (parsed.driveMode) state.driveMode = parsed.driveMode;
   if (parsed.driveModeRanges && typeof parsed.driveModeRanges === 'object') {
-    state.driveModeRanges = {
-      real360: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.real360) || 360)),
-      eco90: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.eco90) || 300)),
-      fast110: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.fast110) || 255)),
-      dash418: Math.max(100, Math.min(800, Number(parsed.driveModeRanges.dash418) || 418))
-    };
+    state.driveModeRanges = normalizeDriveModeRanges(parsed.driveModeRanges);
   }
   if (fileName) state.loadedFileName = fileName;
   state.activePhase = 'all';
@@ -732,8 +724,9 @@ function generateZaloSummaryText() {
     const legsPool = zaloScope === 'progress'
       ? state.legs.filter(l => l.status === 'Đang đi' || l.status === 'Hoàn thành')
       : state.legs;
+    const poolMetrics = new Map(legsPool.map(l => [l.id, computeLegMetrics(l)]));
     const totalKm = legsPool.reduce((s, l) => s + (Number(l.distance) || 0), 0);
-    const doneKm = legsPool.reduce((s, l) => s + computeLegMetrics(l).kmDone, 0);
+    const doneKm = legsPool.reduce((s, l) => s + poolMetrics.get(l.id).kmDone, 0);
     const doneLegs = legsPool.filter(l => l.status === 'Hoàn thành').length;
 
     lines.push('');
@@ -742,7 +735,7 @@ function generateZaloSummaryText() {
       lines.push('- Chưa có chặng nào đang chạy hoặc hoàn thành.');
     } else {
       legsPool.forEach((l, i) => {
-        const m = computeLegMetrics(l);
+        const m = poolMetrics.get(l.id);
         const icon = l.status === 'Hoàn thành' ? '✅' : (l.status === 'Đang đi' ? '▶️' : '⏳');
         const kmPart = Number(l.distance) > 0 ? `${formatNumber(l.distance)} km` : 'Nghỉ';
         const batPart = m.isBatCalibrated ? ` · ~${(m.effectiveRangeKm / 100).toFixed(2).replace('.', ',')} km/%` : '';

@@ -256,34 +256,6 @@ select { max-width: 100%; }
   transition: none;
 }
 
-/* Accessibility: prefers-reduced-motion guard */
-@media (prefers-reduced-motion: reduce) {
-  .tab-enter,
-  .modal-backdrop:not(.hidden),
-  .modal-backdrop:not(.hidden) > div,
-  .nm-panel-enter,
-  .nm-pulse-dot,
-  .picker-sheet-card,
-  .t-num-pop,
-  .t-toast-enter,
-  .t-shake,
-  .cp-rain-lane {
-    animation: none !important;
-  }
-  .cp-rain-lane { opacity: 0 !important; }
-  .bento-card,
-  .tab-btn,
-  .card-hover,
-  .progress-bar,
-  #exp-category-chips button,
-  #exp-filter-chips button,
-  #new-check-group-chips button,
-  #f-status-pills button {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-
 /* ==========================================================================
    Lucian UX/UI Upgrades (v1.4.1): #420 Tiles, #435 Toast, #454 Steps,
    Sliding Pill Bottom Nav, Checklist Micro-Interaction & Animated Icons
@@ -347,6 +319,13 @@ select { max-width: 100%; }
 }
 .kpi-tile-icon {
   transition: transform 240ms var(--t-ease-spring);
+}
+.phase-bento-card {
+  transition: transform var(--t-duration-fast) var(--t-ease-out), background-color var(--t-duration-fast) ease, border-color var(--t-duration-fast) ease, box-shadow var(--t-duration-base) var(--t-ease-out);
+}
+.phase-bento-card:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 20px -12px rgba(28, 25, 23, 0.16);
 }
 
 /* 3. #435 Toast Notification with Countdown Progress Bar */
@@ -414,7 +393,18 @@ select { max-width: 100%; }
   animation: iconZapPulse 420ms var(--t-ease-spring);
 }
 
+/* Accessibility: prefers-reduced-motion guard */
 @media (prefers-reduced-motion: reduce) {
+  .tab-enter,
+  .modal-backdrop:not(.hidden),
+  .modal-backdrop:not(.hidden) > div,
+  .nm-panel-enter,
+  .nm-pulse-dot,
+  .picker-sheet-card,
+  .t-num-pop,
+  .t-toast-enter,
+  .t-shake,
+  .cp-rain-lane,
   #nav-sliding-pill,
   .kpi-feature-tile,
   .kpi-tile-icon,
@@ -423,6 +413,21 @@ select { max-width: 100%; }
   .tab-btn.is-active-tab svg,
   .tab-btn[data-tab="chargers"].is-active-tab svg {
     animation: none !important;
+  }
+  .cp-rain-lane { opacity: 0 !important; }
+  .bento-card,
+  .tab-btn,
+  .card-hover,
+  .progress-bar,
+  #exp-category-chips button,
+  #exp-filter-chips button,
+  #new-check-group-chips button,
+  #f-status-pills button,
+  #nav-sliding-pill,
+  .kpi-feature-tile,
+  .kpi-tile-icon,
+  .phase-bento-card {
     transition: none !important;
+    transform: none !important;
   }
 }

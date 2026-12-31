@@ -82,9 +82,7 @@ function computeLegMetrics(leg) {
         }
       } else {
         cpETAs[i] = cursorMins;
-        if (cursorMins !== null && cp.status !== 'done') {
-          cursorMins += Number(cp.stopMins) || 0;
-        } else if (cursorMins !== null && cp.status === 'done') {
+        if (cursorMins !== null) {
           cursorMins += Number(cp.stopMins) || 0;
         }
       }
@@ -111,16 +109,6 @@ function computeLegMetrics(leg) {
     ? Math.round(finalETA - plannedEnd)
     : null;
 
-  const getBatArr = cp => {
-    if (cp.batteryArrive !== undefined && cp.batteryArrive !== null && cp.batteryArrive !== '') return Number(cp.batteryArrive);
-    if (cp.batteryPct !== undefined && cp.batteryPct !== null && cp.batteryPct !== '') return Number(cp.batteryPct);
-    return null;
-  };
-  const getBatDep = cp => {
-    if (cp.batteryDepart !== undefined && cp.batteryDepart !== null && cp.batteryDepart !== '') return Number(cp.batteryDepart);
-    return null;
-  };
-
   // Base %/km burn rate from selected driveMode
   const modeRange = getDriveModeMeta(state.driveMode).rangeKm;
   let burnRate = 100 / modeRange;
@@ -130,11 +118,11 @@ function computeLegMetrics(leg) {
   let totalCalKm = 0;
   let totalCalPct = 0;
   for (let i = 0; i < cps.length - 1; i++) {
-    const depI = getBatDep(cps[i]) !== null ? getBatDep(cps[i]) : getBatArr(cps[i]);
+    const depI = getCpBatteryDepart(cps[i]) !== null ? getCpBatteryDepart(cps[i]) : getCpBatteryArrive(cps[i]);
     if (depI === null) continue;
     // Find next checkpoint with logged arrival battery
     for (let j = i + 1; j < cps.length; j++) {
-      const arrJ = getBatArr(cps[j]);
+      const arrJ = getCpBatteryArrive(cps[j]);
       if (arrJ !== null) {
         const dKm = Math.max(0, (Number(cps[j].kmFromStart) || 0) - (Number(cps[i].kmFromStart) || 0));
         const usedPct = depI - arrJ;
@@ -148,7 +136,7 @@ function computeLegMetrics(leg) {
         break;
       }
       // Stop searching if an intermediate checkpoint has a departure override (charged)
-      if (getBatDep(cps[j]) !== null) break;
+      if (getCpBatteryDepart(cps[j]) !== null) break;
     }
   }
   if (totalCalKm >= 10 && totalCalPct > 0) {
@@ -161,8 +149,8 @@ function computeLegMetrics(leg) {
   const cpEstBattery = new Array(cps.length).fill(null);
   if (totalKm > 0 && cps.length > 0) {
     let batCursor = 100;
-    const startDep = getBatDep(cps[0]);
-    const startArr = getBatArr(cps[0]);
+    const startDep = getCpBatteryDepart(cps[0]);
+    const startArr = getCpBatteryArrive(cps[0]);
     if (startDep !== null) batCursor = startDep;
     else if (startArr !== null) batCursor = startArr;
     cpEstBattery[0] = startArr !== null ? startArr : Math.round(batCursor);
@@ -172,11 +160,9 @@ function computeLegMetrics(leg) {
       const predictedArr = Math.max(0, Math.min(100, Math.round(batCursor - dKm * burnRate)));
       cpEstBattery[i] = predictedArr;
 
-      const actualArr = getBatArr(cps[i]);
-      const actualDep = getBatDep(cps[i]);
-      const cpTarget = (cps[i].targetBattery !== undefined && cps[i].targetBattery !== null && cps[i].targetBattery !== '')
-        ? Number(cps[i].targetBattery)
-        : ((cps[i].type === 'charge' || cps[i].type === 'lunch') ? 100 : null);
+      const actualArr = getCpBatteryArrive(cps[i]);
+      const actualDep = getCpBatteryDepart(cps[i]);
+      const cpTarget = getCpTargetBattery(cps[i], true);
       if (actualDep !== null) {
         batCursor = actualDep;
       } else if (actualArr !== null) {
@@ -226,8 +212,8 @@ function computeLegMetrics(leg) {
     const verb = cur.status === 'active' ? 'Đã đến' : (cur.type === 'start' ? 'Đã xuất phát từ' : (cur.type === 'arrive' ? 'Đã đến đích' : 'Đã rời'));
     const timePart = cur.actualTime ? ` (${cur.actualTime})` : '';
     const actPart = cur.activity ? ` · ${cur.activity}` : '';
-    const ba = getBatArr(cur);
-    const bd = getBatDep(cur);
+    const ba = getCpBatteryArrive(cur);
+    const bd = getCpBatteryDepart(cur);
     let batPart = '';
     if (ba !== null && bd !== null) batPart = ` · Pin ${ba}% → ${bd}%`;
     else if (ba !== null) batPart = ` · Pin đến ${ba}%`;
@@ -268,6 +254,29 @@ function syncLegStatusFromCheckpoints(leg) {
   if (lastDone) leg.status = 'Hoàn thành';
   else if (allPending) leg.status = 'Chưa đi';
   else leg.status = 'Đang đi';
+}
+
+function moveLeg(legId, dir) {
+  const visible = state.activePhase === 'all'
+    ? state.legs
+    : state.legs.filter(l => l.phase === state.activePhase);
+  const visIdx = visible.findIndex(l => l.id === legId);
+  const targetVisIdx = visIdx + dir;
+  if (visIdx === -1 || targetVisIdx < 0 || targetVisIdx >= visible.length) return;
+
+  const idxA = state.legs.findIndex(l => l.id === visible[visIdx].id);
+  const idxB = state.legs.findIndex(l => l.id === visible[targetVisIdx].id);
+  if (idxA === -1 || idxB === -1) return;
+
+  const movedLeg = state.legs[idxA];
+  state.legs[idxA] = state.legs[idxB];
+  state.legs[idxB] = movedLeg;
+
+  saveState();
+  renderKPIs();
+  renderItinerary();
+  renderExpenses();
+  showToast(`Đã chuyển "${movedLeg.route}" ${dir < 0 ? 'lên trên' : 'xuống dưới'}`);
 }
 
 function cycleStatus(legId) {
@@ -370,8 +379,9 @@ function renderKPIs() {
   const doneLegs = state.legs.filter(l => l.status === 'Hoàn thành').length;
   const pct = totalLegs > 0 ? Math.round((doneLegs / totalLegs) * 100) : 0;
 
+  const metricsMap = new Map(state.legs.map(l => [l.id, computeLegMetrics(l)]));
   const totalKm = state.legs.reduce((s, l) => s + (Number(l.distance) || 0), 0);
-  const doneKm = state.legs.reduce((s, l) => s + computeLegMetrics(l).kmDone, 0);
+  const doneKm = state.legs.reduce((s, l) => s + metricsMap.get(l.id).kmDone, 0);
 
   const plannedCost = state.legs.reduce((s, l) => s + (Number(l.cost) || 0), 0);
   const actualCost = (state.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -384,7 +394,7 @@ function renderKPIs() {
   document.getElementById('kpi-progress-text').textContent = `${doneLegs} / ${totalLegs} chặng`;
   document.getElementById('kpi-progress-bar').style.width = `${pct}%`;
   animateCounterText('kpi-distance-total', totalKm, v => `${formatNumber(v)} km`);
-  const vetcSum = computeTripVetcSummary();
+  const vetcSum = computeTripVetcSummary(metricsMap);
   document.getElementById('kpi-distance-done').textContent = vetcSum.total > 0
     ? `Đã đi: ${formatNumber(doneKm)} km · VETC ${vetcSum.officialLegs === vetcSum.activeLegs ? '' : '~'}${formatVetcCompact(vetcSum.total)}`
     : `Đã đi: ${formatNumber(doneKm)} km`;
@@ -404,15 +414,9 @@ function diffHHMM(startStr, endStr) {
   return d >= 0 ? d : null;
 }
 
-function computeLegActualStats(leg) {
-  const m = computeLegMetrics(leg);
+function computeLegActualStats(leg, metrics = null) {
+  const m = metrics || computeLegMetrics(leg);
   const cps = Array.isArray(leg.checkpoints) ? leg.checkpoints : [];
-  const getArrBat = c => (c.batteryArrive !== undefined && c.batteryArrive !== null && c.batteryArrive !== '')
-    ? Number(c.batteryArrive)
-    : ((c.batteryPct !== undefined && c.batteryPct !== null && c.batteryPct !== '') ? Number(c.batteryPct) : null);
-  const getDepBat = c => (c.batteryDepart !== undefined && c.batteryDepart !== null && c.batteryDepart !== '')
-    ? Number(c.batteryDepart)
-    : null;
 
   let driveMins = 0;
   let stopMins = 0;
@@ -464,7 +468,7 @@ function computeLegActualStats(leg) {
   let lastBatVal = null;
   let lastBatKm = null;
   if (cps.length > 0 && (cps[0].status === 'active' || cps[0].status === 'done')) {
-    const b0 = getDepBat(cps[0]) !== null ? getDepBat(cps[0]) : getArrBat(cps[0]);
+    const b0 = getCpBatteryDepart(cps[0]) !== null ? getCpBatteryDepart(cps[0]) : getCpBatteryArrive(cps[0]);
     if (b0 !== null) {
       lastBatVal = b0;
       lastBatKm = Number(cps[0].kmFromStart) || 0;
@@ -474,8 +478,8 @@ function computeLegActualStats(leg) {
     const cur = cps[i];
     if (cur.status !== 'active' && cur.status !== 'done') break;
     const curKm = Number(cur.kmFromStart) || 0;
-    const bArr = getArrBat(cur);
-    const bDep = getDepBat(cur);
+    const bArr = getCpBatteryArrive(cur);
+    const bDep = getCpBatteryDepart(cur);
     if (bArr !== null && lastBatVal !== null && lastBatVal > bArr) {
       const dKm = Math.max(0, curKm - lastBatKm);
       if (dKm > 0) {
@@ -517,7 +521,7 @@ function computeLegActualStats(leg) {
   };
 }
 
-function renderLegStatsTable() {
+function renderLegStatsTable(metricsMap = null) {
   const kmEl = document.getElementById('sum-actual-km');
   const drvEl = document.getElementById('sum-actual-drive');
   const stpEl = document.getElementById('sum-actual-stop');
@@ -534,7 +538,7 @@ function renderLegStatsTable() {
   let anyDrive = false, anyStop = false, anyBat = false;
 
   filtered.forEach(leg => {
-    const st = computeLegActualStats(leg);
+    const st = computeLegActualStats(leg, metricsMap ? metricsMap.get(leg.id) : null);
     sumKmDone += st.kmDone;
     sumTotalKm += st.totalKm;
     if (st.hasActualDrive) { sumDrive += st.driveMins; anyDrive = true; }
@@ -588,7 +592,7 @@ function computePreviewNextArrivalPct(leg, curIdx, departPct) {
   return Math.max(0, Math.min(100, Math.round(departPct - usedPct)));
 }
 
-function renderNextMilestone() {
+function renderNextMilestone(metricsMap = null) {
   const host = document.getElementById('next-milestone-container');
   if (!host) return;
   const target = getNextMilestoneTarget();
@@ -598,7 +602,7 @@ function renderNextMilestone() {
   }
 
   const { leg, cp, idx, nextCp } = target;
-  const m = computeLegMetrics(leg);
+  const m = (metricsMap && metricsMap.get(leg.id)) || computeLegMetrics(leg);
   const etaMins = m.cpETAs[idx];
   const estBat = m.cpEstBattery ? m.cpEstBattery[idx] : null;
   const isStopped = cp.status === 'active';
@@ -721,8 +725,9 @@ function renderNextMilestone() {
 }
 
 function renderItinerary() {
-  renderNextMilestone();
-  renderLegStatsTable();
+  const metricsMap = new Map(state.legs.map(l => [l.id, computeLegMetrics(l)]));
+  renderNextMilestone(metricsMap);
+  renderLegStatsTable(metricsMap);
   const controlsBar = document.getElementById('itinerary-controls-bar');
   const summaryStrip = document.getElementById('trip-actual-summary');
   const phaseBar = document.getElementById('phase-filter-bar');
@@ -730,6 +735,11 @@ function renderItinerary() {
 
   if (controlsBar) controlsBar.classList.toggle('hidden', state.legs.length === 0);
   if (summaryStrip) summaryStrip.classList.toggle('hidden', state.legs.length === 0);
+  const toggleAllTxt = document.getElementById('btn-toggle-all-legs-text');
+  if (toggleAllTxt) {
+    const anyExpanded = state.legs.some(l => state.expandedLegs[l.id]);
+    toggleAllTxt.textContent = anyExpanded ? 'Thu gọn tất cả' : 'Mở tất cả';
+  }
 
   if (state.legs.length === 0) {
     container.innerHTML = `
@@ -756,24 +766,101 @@ function renderItinerary() {
     return;
   }
 
-  // Dynamically render phase filter buttons from loaded legs
+  // Dynamically render Bento phase filter cards from loaded legs
   if (phaseBar) {
     const phases = [];
     state.legs.forEach(l => {
-      const p = (l.phase || '').trim();
+      const p = normalizePhaseName(l.phase);
       if (p && !phases.includes(p)) phases.push(p);
     });
     if (state.activePhase !== 'all' && !phases.includes(state.activePhase)) {
       state.activePhase = 'all';
     }
-    const allItems = [{ key: 'all', label: `Tất cả (${state.legs.length})` }, ...phases.map(p => ({ key: p, label: p }))];
+    const PHASE_THEMES = {
+      all: {
+        icon: 'layers',
+        idle: 'bg-white border-stone-200/85 hover:border-emerald-300/80 text-stone-800',
+        active: 'bg-[#ddf0e0] border-emerald-500 ring-2 ring-emerald-500/20 text-emerald-950 shadow-sm',
+        iconIdle: 'bg-[#edf7ef] text-emerald-700',
+        iconActive: 'bg-emerald-600 text-white',
+        subIdle: 'text-stone-500',
+        subActive: 'text-emerald-900/80',
+        dot: 'bg-emerald-600'
+      },
+      'Lượt đi': {
+        icon: 'arrow-up-right',
+        idle: 'bg-[#fffaf2] border-[#f4dfb6]/90 hover:border-amber-400 text-amber-950',
+        active: 'bg-[#fde6c4] border-amber-500 ring-2 ring-amber-500/20 text-amber-950 shadow-sm',
+        iconIdle: 'bg-[#fde6c4]/85 text-amber-800',
+        iconActive: 'bg-amber-600 text-white',
+        subIdle: 'text-amber-900/70',
+        subActive: 'text-amber-950/85',
+        dot: 'bg-amber-600'
+      },
+      'Tại điểm đến': {
+        icon: 'sun',
+        idle: 'bg-[#fff7f8] border-[#f7d5dc]/90 hover:border-rose-400 text-rose-950',
+        active: 'bg-[#fce4e8] border-rose-500 ring-2 ring-rose-500/20 text-rose-950 shadow-sm',
+        iconIdle: 'bg-[#fce4e8] text-rose-700',
+        iconActive: 'bg-rose-500 text-white',
+        subIdle: 'text-rose-900/70',
+        subActive: 'text-rose-950/85',
+        dot: 'bg-rose-500'
+      },
+      'Lượt về': {
+        icon: 'home',
+        idle: 'bg-[#f4f9fe] border-[#c8dcf3]/90 hover:border-sky-400 text-sky-950',
+        active: 'bg-[#dcebfa] border-sky-500 ring-2 ring-sky-500/20 text-sky-950 shadow-sm',
+        iconIdle: 'bg-[#e4eef9] text-sky-700',
+        iconActive: 'bg-sky-600 text-white',
+        subIdle: 'text-sky-900/70',
+        subActive: 'text-sky-950/85',
+        dot: 'bg-sky-600'
+      }
+    };
+    const FALLBACK_THEME = {
+      icon: 'map-pin',
+      idle: 'bg-white border-stone-200/85 hover:border-emerald-300 text-stone-800',
+      active: 'bg-[#edf7ef] border-emerald-500 ring-2 ring-emerald-500/20 text-emerald-950 shadow-sm',
+      iconIdle: 'bg-stone-100 text-stone-600',
+      iconActive: 'bg-emerald-600 text-white',
+      subIdle: 'text-stone-500',
+      subActive: 'text-emerald-900/80',
+      dot: 'bg-emerald-600'
+    };
+
+    const allItems = [{ key: 'all', label: 'Tất cả' }, ...phases.map(p => ({ key: p, label: p }))];
     phaseBar.innerHTML = allItems.map(item => {
       const active = item.key === state.activePhase;
-      const cls = active
-        ? 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs whitespace-nowrap cursor-pointer'
-        : 'phase-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 whitespace-nowrap cursor-pointer';
-      return `<button data-phase="${escapeHtml(item.key)}" type="button" class="${cls}">${escapeHtml(item.label)}</button>`;
+      const pool = item.key === 'all' ? state.legs : state.legs.filter(l => l.phase === item.key);
+      const count = pool.length;
+      const done = pool.filter(l => l.status === 'Hoàn thành').length;
+      const km = pool.reduce((s, l) => s + (Number(l.distance) || 0), 0);
+      const th = PHASE_THEMES[item.key] || FALLBACK_THEME;
+      const isStayOnly = km === 0 && item.key === PHASE_AT_DEST;
+      const statLine = isStayOnly
+        ? `${count} lịch · Nghỉ & chơi`
+        : `${count} chặng${km > 0 ? ` · ${formatNumber(km)} km` : ' · Tại chỗ'}`;
+      const progressLine = done > 0 ? `Xong ${done}/${count}` : (isStayOnly ? 'Tại điểm đến' : `${done}/${count} hoàn thành`);
+
+      return `
+        <button data-phase="${escapeHtml(item.key)}" type="button" aria-pressed="${active ? 'true' : 'false'}" class="phase-btn phase-bento-card text-left rounded-2xl border p-2.5 sm:p-3 cursor-pointer min-w-0 flex flex-col justify-between gap-1.5 ${active ? th.active : th.idle}">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs sm:text-[13px] font-extrabold leading-tight truncate">${escapeHtml(item.label)}</span>
+            <span class="w-6 h-6 rounded-xl inline-flex items-center justify-center shrink-0 transition ${active ? th.iconActive : th.iconIdle}">
+              <i data-lucide="${th.icon}" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <div class="space-y-0.5 min-w-0">
+            <div class="text-[11px] font-bold tabular-nums truncate">${statLine}</div>
+            <div class="flex items-center justify-between gap-1 text-[10px] font-medium tabular-nums ${active ? th.subActive : th.subIdle}">
+              <span class="truncate">${progressLine}</span>
+              ${active ? `<span class="w-1.5 h-1.5 rounded-full ${th.dot} shrink-0"></span>` : ''}
+            </div>
+          </div>
+        </button>`;
     }).join('');
+    refreshIcons(phaseBar);
   }
 
   const filtered = state.activePhase === 'all'
@@ -784,15 +871,18 @@ function renderItinerary() {
     return;
   }
 
-  container.innerHTML = filtered.map(leg => {
-    const m = computeLegMetrics(leg);
+  container.innerHTML = filtered.map((leg, visIdx) => {
+    const m = metricsMap.get(leg.id) || computeLegMetrics(leg);
     const isDone = leg.status === 'Hoàn thành';
     const isActive = leg.status === 'Đang đi';
+    const isDestStop = leg.phase === PHASE_AT_DEST && Number(leg.distance) <= 0;
     const isExpanded = Boolean(state.expandedLegs[leg.id]);
-    const kmText = Number(leg.distance) > 0 ? `${formatNumber(leg.distance)} km` : 'Nghỉ / tại chỗ';
+    const canMoveUp = visIdx > 0;
+    const canMoveDown = visIdx < filtered.length - 1;
+    const kmText = Number(leg.distance) > 0 ? `${formatNumber(leg.distance)} km` : (isDestStop ? 'Điểm dừng chơi' : 'Nghỉ / tại chỗ');
     const timeText = (leg.depart && leg.depart !== '—')
       ? `${escapeHtml(leg.depart)} → ${escapeHtml(leg.arrive || '—')}`
-      : 'Không di chuyển đường dài';
+      : (isDestStop ? 'Hoạt động & nghỉ ngơi tại điểm đến' : 'Không di chuyển đường dài');
     const hotelDisplay = leg.hotel
       ? `<span class="font-medium text-stone-800">${escapeHtml(leg.hotel)}</span>`
       : `<span class="italic text-stone-400">Chưa chọn khách sạn</span>`;
@@ -879,9 +969,9 @@ function renderItinerary() {
       if (isCpDone) metaParts.push('<span class="font-semibold text-emerald-700">Đã qua</span>');
 
       // Battery bar calculations
-      const cpBa = (cp.batteryArrive !== undefined && cp.batteryArrive !== null && cp.batteryArrive !== '') ? Number(cp.batteryArrive) : ((cp.batteryPct !== undefined && cp.batteryPct !== null && cp.batteryPct !== '') ? Number(cp.batteryPct) : null);
-      const cpBd = (cp.batteryDepart !== undefined && cp.batteryDepart !== null && cp.batteryDepart !== '') ? Number(cp.batteryDepart) : null;
-      const cpTargetBat = (cp.targetBattery !== undefined && cp.targetBattery !== null && cp.targetBattery !== '') ? Number(cp.targetBattery) : null;
+      const cpBa = getCpBatteryArrive(cp);
+      const cpBd = getCpBatteryDepart(cp);
+      const cpTargetBat = getCpTargetBattery(cp);
 
       let batBarHtml = '';
       if (Number(leg.distance) > 0) {
@@ -906,8 +996,7 @@ function renderItinerary() {
             }
           } else {
             const prefix = idx === 0 ? 'Pin xuất phát: ' : (isActualArr ? 'Pin thực tế: ' : 'Dự kiến: ~');
-            const valTxt = idx === 0 && !isActualArr ? `${clampedArr}%` : `${clampedArr}%`;
-            labelHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-medium ${clampedArr < 20 ? 'text-rose-700 font-semibold' : (clampedArr < 35 ? 'text-amber-800 font-semibold' : 'text-stone-600')} tabular-nums"><i data-lucide="battery-medium" class="w-3 h-3 ${clampedArr < 20 ? 'text-rose-500' : (clampedArr < 35 ? 'text-amber-500' : 'text-emerald-600')}"></i>${prefix}<strong class="text-stone-800">${valTxt}</strong></span>`;
+            labelHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-medium ${clampedArr < 20 ? 'text-rose-700 font-semibold' : (clampedArr < 35 ? 'text-amber-800 font-semibold' : 'text-stone-600')} tabular-nums"><i data-lucide="battery-medium" class="w-3 h-3 ${clampedArr < 20 ? 'text-rose-500' : (clampedArr < 35 ? 'text-amber-500' : 'text-emerald-600')}"></i>${prefix}<strong class="text-stone-800">${clampedArr}%</strong></span>`;
           }
 
           // Segment consumption & km/% pin from previous checkpoint
@@ -919,8 +1008,8 @@ function renderItinerary() {
               let prevBatKm = null;
               for (let j = idx - 1; j >= 0; j--) {
                 const p = cps[j];
-                const pbDep = (p.batteryDepart !== undefined && p.batteryDepart !== null && p.batteryDepart !== '') ? Number(p.batteryDepart) : null;
-                const pbArr = (p.batteryArrive !== undefined && p.batteryArrive !== null && p.batteryArrive !== '') ? Number(p.batteryArrive) : ((p.batteryPct !== undefined && p.batteryPct !== null && p.batteryPct !== '') ? Number(p.batteryPct) : null);
+                const pbDep = getCpBatteryDepart(p);
+                const pbArr = getCpBatteryArrive(p);
                 const pVal = pbDep !== null ? pbDep : pbArr;
                 if (pVal !== null) {
                   prevBat = pVal;
@@ -1008,8 +1097,30 @@ function renderItinerary() {
       `;
     }).join('');
 
+    const articleSurfaceCls = isDone
+      ? 'border-[#c4e4c9] bg-[#f4faf5]'
+      : (isActive
+          ? (isDestStop ? 'border-rose-400 border-l-4 border-l-rose-500 ring-2 ring-rose-500/15 bg-[#fff9fa]' : 'border-emerald-400 ring-2 ring-emerald-500/15')
+          : (isDestStop ? 'border-[#f5cdd6] border-l-4 border-l-rose-400 bg-gradient-to-br from-[#fff9fa] to-white' : 'border-stone-200/80'));
+
+    const badgeRightHtml = isDestStop
+      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#fce4e8] border border-[#f5c2cd] text-[11px] font-bold text-rose-800"><i data-lucide="sun" class="w-3 h-3 text-rose-600"></i>${kmText}</span>`
+      : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f7f5f0] border border-stone-200/80 text-[11px] font-bold text-stone-800 tabular-nums"><i data-lucide="navigation" class="w-3 h-3 text-emerald-600"></i>${kmText}</span>${(() => { const vi = getLegVetcInfo(leg); if (vi.amount <= 0) return ""; const pfx = vi.mode === "official" ? "" : "~"; const tip = vi.mode === "official" ? `Biểu phí CĐBVN (${vi.count} đoạn): ${formatNumber(vi.amount)} đ` : `Ước tính (${formatNumber(state.vetcRatePerKm)} đ/km): ${formatNumber(vi.amount)} đ`; return `<span title="${tip}" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-[11px] font-semibold text-amber-800 tabular-nums"><i data-lucide="car-front" class="w-3 h-3 text-amber-600"></i>${pfx}${formatVetcCompact(vi.amount)}</span>`; })()}`;
+
+    const reorderBtnsHtml = filtered.length > 1
+      ? `<div class="inline-flex items-center rounded-full bg-white border border-stone-200 overflow-hidden shrink-0">
+          <button data-action="move-leg" data-dir="-1" data-id="${escapeHtml(leg.id)}" type="button" ${canMoveUp ? '' : 'disabled'} title="Đưa chặng lên trên" aria-label="Đưa chặng lên trên" class="w-6 h-7 inline-flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-stone-900 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer">
+            <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+          </button>
+          <span class="w-px h-3.5 bg-stone-200"></span>
+          <button data-action="move-leg" data-dir="1" data-id="${escapeHtml(leg.id)}" type="button" ${canMoveDown ? '' : 'disabled'} title="Đưa chặng xuống dưới" aria-label="Đưa chặng xuống dưới" class="w-6 h-7 inline-flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-stone-900 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer">
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>`
+      : '';
+
     return `
-      <article class="card-hover bento-card border ${isDone ? 'border-[#c4e4c9] bg-[#f4faf5]' : (isActive ? 'border-emerald-400 ring-2 ring-emerald-500/15' : 'border-stone-200/80')} p-3 sm:p-4">
+      <article class="card-hover bento-card border ${articleSurfaceCls} p-3 sm:p-4">
         <!-- Compact Leg Header -->
         <div class="space-y-1">
           <div class="flex items-center justify-between gap-2">
@@ -1017,7 +1128,8 @@ function renderItinerary() {
               <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold border shrink-0 ${phaseBadgeClasses(leg.phase)}">${escapeHtml(leg.phase)}</span>
               <span class="text-[11px] font-medium text-stone-500 truncate">${escapeHtml(leg.date)}${leg.lunar ? ` · ${escapeHtml(leg.lunar)}` : ''}</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1 shrink-0">
+              ${reorderBtnsHtml}
               <button data-action="cycle-status" data-id="${escapeHtml(leg.id)}" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${statusClasses(leg.status)}" title="Bấm để đổi trạng thái">
                 ${escapeHtml(leg.status)}
               </button>
@@ -1030,17 +1142,17 @@ function renderItinerary() {
 
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-[15px] sm:text-lg font-extrabold text-stone-900 truncate ${isDone ? 'line-through decoration-emerald-400 decoration-2' : ''}">${escapeHtml(leg.route)}</h3>
-            <div class="shrink-0 flex items-center gap-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f7f5f0] border border-stone-200/80 text-[11px] font-bold text-stone-800 tabular-nums"><i data-lucide="navigation" class="w-3 h-3 text-emerald-600"></i>${kmText}</span>${(() => { const vi = getLegVetcInfo(leg); if (vi.amount <= 0) return ""; const pfx = vi.mode === "official" ? "" : "~"; const tip = vi.mode === "official" ? `Biểu phí CĐBVN (${vi.count} đoạn): ${formatNumber(vi.amount)} đ` : `Ước tính (${formatNumber(state.vetcRatePerKm)} đ/km): ${formatNumber(vi.amount)} đ`; return `<span title="${tip}" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-[11px] font-semibold text-amber-800 tabular-nums"><i data-lucide="car-front" class="w-3 h-3 text-amber-600"></i>${pfx}${formatVetcCompact(vi.amount)}</span>`; })()}</div>
+            <div class="shrink-0 flex items-center gap-1">${badgeRightHtml}</div>
           </div>
 
           <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-stone-500">
-            <span class="inline-flex items-center gap-1 tabular-nums"><i data-lucide="clock" class="w-3 h-3 text-stone-400"></i>${timeText}</span>
-            <span class="inline-flex items-center gap-1"><i data-lucide="moon" class="w-3 h-3 text-stone-400"></i>Nghỉ: <strong class="font-medium text-stone-700">${escapeHtml(leg.overnight || '—')}</strong></span>
+            <span class="inline-flex items-center gap-1 tabular-nums"><i data-lucide="${isDestStop ? 'sun' : 'clock'}" class="w-3 h-3 ${isDestStop ? 'text-rose-500' : 'text-stone-400'}"></i>${timeText}</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="${isDestStop ? 'map-pin' : 'moon'}" class="w-3 h-3 ${isDestStop ? 'text-rose-500' : 'text-stone-400'}"></i>${isDestStop ? 'Khu vực:' : 'Nghỉ:'} <strong class="font-medium text-stone-700">${escapeHtml(leg.overnight || '—')}</strong></span>
           </div>
         </div>
 
         <!-- Per-Leg Status Progress Bar & Live ETA -->
-        <div class="mt-2.5 p-2.5 rounded-2xl bg-[#f7f5f0] border border-stone-200/70 space-y-2">
+        <div class="mt-2.5 p-2.5 rounded-2xl ${isDestStop ? 'bg-[#fdf2f4]/80 border border-[#f5d5dd]' : 'bg-[#f7f5f0] border border-stone-200/70'} space-y-2">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
               <div class="flex items-center gap-1.5 min-w-0">
@@ -1056,7 +1168,7 @@ function renderItinerary() {
 
           ${(() => {
             if (Number(leg.distance) <= 0) return '';
-            const st = computeLegActualStats(leg);
+            const st = computeLegActualStats(leg, m);
             return `
               <div class="grid grid-cols-4 gap-1.5">
                 <div class="rounded-xl bg-[#edf7ef] border border-[#d6ecd9] px-2 py-1.5 min-w-0">
@@ -1096,8 +1208,8 @@ function renderItinerary() {
           <div class="flex items-center gap-1.5">
             <button type="button" data-action="toggle-cps" data-id="${escapeHtml(leg.id)}" class="flex-1 min-w-0 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-stone-200/90 hover:border-stone-400 text-[11.5px] font-semibold text-stone-800 transition cursor-pointer">
             <span class="inline-flex items-center gap-1.5">
-              <i data-lucide="milestone" class="w-3.5 h-3.5 text-emerald-600"></i>
-              <span>Checkpoints (${m.doneCps}/${m.totalCps})</span>
+              <i data-lucide="${isDestStop ? 'calendar-heart' : 'milestone'}" class="w-3.5 h-3.5 ${isDestStop ? 'text-rose-500' : 'text-emerald-600'}"></i>
+              <span>${isDestStop ? 'Hoạt động tại điểm đến' : 'Checkpoints'} (${m.doneCps}/${m.totalCps})</span>
             </span>
             <span class="inline-flex items-center gap-1 text-[10.5px] font-medium text-stone-500">
               <span>${isExpanded ? 'Thu gọn' : 'Mở rộng'}</span>
@@ -1134,24 +1246,25 @@ function renderItinerary() {
         </div>
 
         <div class="mt-3.5 pt-3.5 border-t border-stone-100 grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+          ${(!isDestStop || leg.charge || mapBtn) ? `
           <div class="md:col-span-6 space-y-1.5">
-            <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">Điểm sạc & ăn trưa dự kiến</div>
+            <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">${isDestStop ? 'Hoạt động / Ăn uống / Sạc tại chỗ' : 'Điểm sạc & ăn trưa dự kiến'}</div>
             <p class="text-stone-700 leading-relaxed">${escapeHtml(leg.charge || 'Chưa cập nhật')}</p>
-            ${(() => {
+            ${!isDestStop ? (() => {
               const chargeTargets = cps.filter(c => c.targetBattery !== undefined && c.targetBattery !== null && c.targetBattery !== '');
               if (chargeTargets.length === 0) return '';
               return `<div class="flex flex-wrap items-center gap-1.5 pt-0.5">${chargeTargets.map(c => {
                 const shortName = c.name.split('(')[0].trim();
                 return `<button type="button" data-action="edit-cp-target" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(c.id)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#e4eef9] hover:bg-[#d4e5f7] border border-[#c4dbf3] text-[11px] font-semibold text-sky-950 tabular-nums cursor-pointer transition"><i data-lucide="target" class="w-3 h-3 text-sky-700"></i>${escapeHtml(shortName)}: <strong>${c.targetBattery}%</strong></button>`;
               }).join('')}</div>`;
-            })()}
+            })() : ''}
             ${mapBtn ? `<div class="pt-0.5">${mapBtn}</div>` : ''}
-          </div>
-          <div class="md:col-span-4 space-y-1">
+          </div>` : ''}
+          <div class="${(!isDestStop || leg.charge || mapBtn) ? 'md:col-span-4' : 'md:col-span-8'} space-y-1">
             <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">Khách sạn / Nơi ở</div>
             <div>${hotelDisplay}</div>
           </div>
-          <div class="md:col-span-2 space-y-1 md:text-right">
+          <div class="${(!isDestStop || leg.charge || mapBtn) ? 'md:col-span-2' : 'md:col-span-4'} space-y-1 md:text-right">
             <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">Chi phí</div>
             <div>${costDisplay}</div>
           </div>
@@ -1187,20 +1300,17 @@ function renderEstimator() {
     const spanEl = syncNoteEl.querySelector('span');
     if (spanEl) spanEl.textContent = `Đang đồng bộ trực tiếp với toàn bộ Lịch trình (${modeMeta.label}: ${baseRange} km · ${kmPerPctStr} km/%).`;
   }
-  document.querySelectorAll('.mode-btn').forEach(btn => {
-    const mId = btn.getAttribute('data-mode');
-    const meta = getDriveModeMeta(mId);
-    const prefix = mId === 'dash418' ? '' : '~';
-    btn.innerHTML = `${meta.label}<br class="sm:hidden" /> (${prefix}${meta.rangeKm} km)`;
-  });
-
   const noteEl = document.getElementById('est-safe-note');
   if (pct <= 20) noteEl.textContent = 'Nên tấp trạm sạc ngay';
   else if (pct <= 45) noteEl.textContent = 'Canh trạm tiếp theo';
   else noteEl.textContent = 'Đủ cho chặng 2–3h';
 
   document.querySelectorAll('.mode-btn').forEach(btn => {
-    if (btn.getAttribute('data-mode') === state.driveMode) {
+    const mId = btn.getAttribute('data-mode');
+    const meta = getDriveModeMeta(mId);
+    const prefix = mId === 'dash418' ? '' : '~';
+    btn.innerHTML = `${meta.label}<br class="sm:hidden" /> (${prefix}${meta.rangeKm} km)`;
+    if (mId === state.driveMode) {
       btn.className = 'mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/90 font-semibold shadow-xs cursor-pointer text-center leading-tight';
     } else {
       btn.className = 'mode-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-stone-600 cursor-pointer text-center leading-tight';

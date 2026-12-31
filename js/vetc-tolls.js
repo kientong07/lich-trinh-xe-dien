@@ -61,7 +61,7 @@ function getLegVetcInfo(leg) {
   return { amount: estimateVetcFee(dist), mode: 'rate', count: 0 };
 }
 
-function computeTripVetcSummary() {
+function computeTripVetcSummary(metricsMap = null) {
   let total = 0, remaining = 0, go = 0, back = 0, officialLegs = 0, activeLegs = 0;
   state.legs.forEach(leg => {
     const dist = Math.max(0, Number(leg.distance) || 0);
@@ -72,12 +72,11 @@ function computeTripVetcSummary() {
     if (leg.phase === 'Lượt đi') go += info.amount;
     if (leg.phase === 'Lượt về') back += info.amount;
     if (leg.status !== 'Hoàn thành') {
+      const m = (metricsMap && metricsMap.get(leg.id)) || computeLegMetrics(leg);
       if (info.mode === 'official') {
-        const m = computeLegMetrics(leg);
         const ratio = dist > 0 ? Math.max(0, 1 - (m.kmDone / dist)) : 1;
         remaining += Math.round(info.amount * ratio);
       } else {
-        const m = computeLegMetrics(leg);
         remaining += estimateVetcFee(Math.max(0, dist - m.kmDone));
       }
     }
