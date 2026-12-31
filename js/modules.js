@@ -202,7 +202,9 @@ function renderChargers() {
 function renderChecklist() {
   const container = document.getElementById('checklist-groups');
   const sel = document.getElementById('new-check-group');
-  const baseGroups = ['Xe điện', 'Hành lý & Gia đình', 'Giấy tờ & Khác'];
+  const baseGroups = isGasMode()
+    ? ['Xe hơi', 'Hành lý & Gia đình', 'Giấy tờ & Khác']
+    : ['Xe điện', 'Hành lý & Gia đình', 'Giấy tờ & Khác'];
   const dynamicGroups = [];
   state.checklist.forEach(i => {
     const g = (i.group || '').trim();
@@ -274,6 +276,7 @@ function renderChecklist() {
 }
 
 function getExpenseCatMeta(catId) {
+  if (catId === GAS_EXPENSE_CATEGORY.id) return GAS_EXPENSE_CATEGORY;
   return EXPENSE_CATEGORIES.find(c => c.id === catId) || EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length - 1];
 }
 
@@ -336,10 +339,11 @@ function renderExpenseCategoryChips(selectedVal) {
   const input = document.getElementById('exp-category');
   const host = document.getElementById('exp-category-chips');
   if (!input || !host) return;
-  const cur = selectedVal !== undefined ? selectedVal : (input.value || EXPENSE_CATEGORIES[0].id);
+  const baseCats = getActiveExpenseCategories();
+  const cur = selectedVal !== undefined ? selectedVal : (input.value || baseCats[0].id);
   input.value = cur;
 
-  const cats = [...EXPENSE_CATEGORIES];
+  const cats = [...baseCats];
   if (cur && !cats.some(c => c.id === cur)) {
     cats.push(getExpenseCatMeta(cur));
   }
@@ -416,7 +420,9 @@ function resetExpenseForm() {
   document.getElementById('exp-note').value = '';
   document.getElementById('exp-leg').value = '';
   populateExpenseLegSelect();
-  renderExpenseCategoryChips(document.getElementById('exp-category')?.value || EXPENSE_CATEGORIES[0].id);
+  const activeCats = getActiveExpenseCategories();
+  const curCat = document.getElementById('exp-category')?.value;
+  renderExpenseCategoryChips(activeCats.some(c => c.id === curCat) ? curCat : activeCats[0].id);
   const dateEl = document.getElementById('exp-date');
   if (dateEl && !dateEl.value) {
     const now = new Date();
@@ -492,14 +498,18 @@ function renderExpenses() {
 
   // Filter chips
   const chipsEl = document.getElementById('exp-filter-chips');
-  const allActive = state.expenseFilter === 'all';
+  const baseCatList = getActiveExpenseCategories();
   const extraCatObjs = [];
   list.forEach(e => {
-    if (e.category && !EXPENSE_CATEGORIES.some(c => c.id === e.category) && !extraCatObjs.some(c => c.id === e.category)) {
-      extraCatObjs.push({ id: e.category, icon: 'zap', bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' });
+    if (e.category && !baseCatList.some(c => c.id === e.category) && !extraCatObjs.some(c => c.id === e.category)) {
+      extraCatObjs.push(getExpenseCatMeta(e.category));
     }
   });
-  const activeCatList = [...EXPENSE_CATEGORIES, ...extraCatObjs];
+  const activeCatList = [...baseCatList, ...extraCatObjs];
+  if (state.expenseFilter !== 'all' && !activeCatList.some(c => c.id === state.expenseFilter)) {
+    state.expenseFilter = 'all';
+  }
+  const allActive = state.expenseFilter === 'all';
   chipsEl.innerHTML = [
     `<button type="button" data-exp-filter="all" class="exp-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${allActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-emerald-50/50 hover:text-emerald-700'}">Tất cả (${list.length})</button>`,
     ...activeCatList.map(c => {
@@ -594,6 +604,7 @@ function buildExportPayload() {
     driveMode: state.driveMode,
     driveModeRanges: state.driveModeRanges,
     vetcRatePerKm: state.vetcRatePerKm,
+    vehicleType: state.vehicleType === 'gas' ? 'gas' : 'ev',
     legs: state.legs,
     chargers: chargersList,
     checklist: state.checklist,
@@ -655,8 +666,15 @@ function applyImportedJSON(parsed, fileName = '') {
   if (parsed.driveModeRanges && typeof parsed.driveModeRanges === 'object') {
     state.driveModeRanges = normalizeDriveModeRanges(parsed.driveModeRanges);
   }
+  if (parsed.vehicleType === 'gas' || parsed.vehicleType === 'ev') {
+    state.vehicleType = parsed.vehicleType;
+    if (typeof applyVehicleType === 'function') applyVehicleType(state.vehicleType, false);
+  }
   if (fileName) state.loadedFileName = fileName;
   state.activePhase = 'all';
+  state.expenseFilter = 'all';
+  state.expandedNotes = {};
+  nextMilestoneInlineMode = null;
   saveState();
   renderTripMeta();
   renderKPIs();
@@ -722,6 +740,7 @@ let zaloScope = 'all';
 const ZALO_EXPENSE_ICONS = {
   'VETC / Cầu đường': '🎟️',
   'Sạc điện': '⚡',
+  'Đổ xăng': '⛽',
   'Ăn uống': '🍜',
   'Khách sạn': '🏨',
   'Bé & Gia đình': '🧸',
@@ -732,12 +751,13 @@ function generateZaloSummaryText() {
   const includeItin = document.getElementById('zalo-opt-itinerary')?.checked ?? true;
   const includeExp = document.getElementById('zalo-opt-expenses')?.checked ?? true;
   const includeExpItems = document.getElementById('zalo-opt-expense-items')?.checked ?? false;
+  const gas = isGasMode();
 
   const lines = [];
   const title = state.tripMeta.title || 'Lịch trình';
   lines.push(`🧭 ${title.toUpperCase()}`);
   if (state.tripMeta.badge) lines.push(`🗓️ ${state.tripMeta.badge}`);
-  if (state.tripMeta.vehicle) lines.push(`🔋 ${state.tripMeta.vehicle}`);
+  if (state.tripMeta.vehicle) lines.push(`${gas ? '🚘' : '🔋'} ${state.tripMeta.vehicle}`);
   if (state.tripMeta.travelers) lines.push(`👥 ${state.tripMeta.travelers}`);
 
   if (includeItin && state.legs.length > 0) {
@@ -761,7 +781,7 @@ function generateZaloSummaryText() {
         const kmPart = dist > 0
           ? `${formatNumber(dist)} km`
           : (l.phase === PHASE_AT_DEST ? '🌴 Điểm dừng chơi' : 'Tại chỗ');
-        const batPart = m.isBatCalibrated ? ` · ~${(m.effectiveRangeKm / 100).toFixed(2).replace('.', ',')} km/%` : '';
+        const batPart = (!gas && m.isBatCalibrated) ? ` · ~${(m.effectiveRangeKm / 100).toFixed(2).replace('.', ',')} km/%` : '';
         const statusPart = l.status === 'Đang đi' ? ' · đang đi' : '';
         lines.push(`${mark} ${i + 1}. ${l.route} (${kmPart}${batPart}${statusPart})`);
       });
@@ -813,8 +833,8 @@ function closeZaloSummaryModal() {
   document.getElementById('zalo-summary-modal')?.classList.add('hidden');
 }
 
-function sortAndRebalanceCheckpoints(leg, changedCpId = '') {
-  if (!leg || !Array.isArray(leg.checkpoints) || leg.checkpoints.length <= 1) return;
+function sortAndRebalanceCheckpoints(leg, changedCpId = '', parsedTotalMins = null) {
+  if (!leg || !Array.isArray(leg.checkpoints) || leg.checkpoints.length === 0) return;
   const startCps = leg.checkpoints.filter(c => c.type === 'start');
   const arriveCps = leg.checkpoints.filter(c => c.type === 'arrive');
   const midCps = leg.checkpoints
@@ -822,10 +842,38 @@ function sortAndRebalanceCheckpoints(leg, changedCpId = '') {
     .sort((a, b) => (Number(a.kmFromStart) || 0) - (Number(b.kmFromStart) || 0));
   leg.checkpoints = [...startCps, ...midCps, ...arriveCps];
 
+  // Keep leg.distance synchronized with checkpoints so KPIs, VETC, ETA & battery stay up to date
+  const arriveCp = arriveCps[arriveCps.length - 1] || null;
+  const maxMidKm = midCps.reduce((mx, c) => Math.max(mx, Number(c.kmFromStart) || 0), 0);
+  const arriveKm = arriveCp ? (Number(arriveCp.kmFromStart) || 0) : 0;
+
+  if (arriveCp && changedCpId && arriveCp.id === changedCpId) {
+    // User explicitly edited destination checkpoint km -> update leg distance directly
+    const nextDist = Math.max(arriveKm, maxMidKm);
+    arriveCp.kmFromStart = nextDist;
+    leg.distance = nextDist;
+  } else {
+    const maxKm = Math.max(arriveKm, maxMidKm);
+    if (maxKm > (Number(leg.distance) || 0)) {
+      leg.distance = maxKm;
+      if (arriveCp && arriveKm < maxKm) arriveCp.kmFromStart = maxKm;
+    } else if (!changedCpId && leg.checkpoints.length > 0 && maxKm > 0 && (Number(leg.distance) || 0) === 0) {
+      leg.distance = maxKm;
+    }
+  }
+
+  // Rebalance driveMinsFromPrev across affected segments
   for (let i = 1; i < leg.checkpoints.length; i++) {
-    const dKm = Math.max(0, (Number(leg.checkpoints[i].kmFromStart) || 0) - (Number(leg.checkpoints[i - 1].kmFromStart) || 0));
-    if (!changedCpId || leg.checkpoints[i].id === changedCpId || leg.checkpoints[i - 1].id === changedCpId) {
-      leg.checkpoints[i].driveMinsFromPrev = Math.max(10, Math.round((dKm / 72) * 60));
+    const cur = leg.checkpoints[i];
+    const prev = leg.checkpoints[i - 1];
+    const dKm = Math.max(0, (Number(cur.kmFromStart) || 0) - (Number(prev.kmFromStart) || 0));
+    const touched = !changedCpId || cur.id === changedCpId || prev.id === changedCpId;
+    if (touched || (dKm > 0 && !(Number(cur.driveMinsFromPrev) > 0))) {
+      if (parsedTotalMins && cur.id === changedCpId && i === 1) {
+        cur.driveMinsFromPrev = Math.max(5, Math.round(parsedTotalMins));
+      } else {
+        cur.driveMinsFromPrev = dKm > 0 ? Math.max(5, Math.round((dKm / 72) * 60)) : 0;
+      }
     }
   }
 }

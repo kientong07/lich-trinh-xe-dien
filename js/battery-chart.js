@@ -1,36 +1,56 @@
 // Sawtooth SVG Battery Chart (Actual vs Predicted) & Multi-stop Google Maps Builder
 
+function isGenericCheckpointName(name) {
+  const clean = String(name || '').trim().toLowerCase();
+  return !clean || clean === 'xuất phát' || clean === 'đích đến';
+}
+
 function getCpMapLocation(cp) {
   if (cp && typeof cp.lat === 'number' && typeof cp.lng === 'number' && Number.isFinite(cp.lat) && Number.isFinite(cp.lng)) {
     return `${cp.lat},${cp.lng}`;
   }
-  return (cp && cp.name) ? String(cp.name).trim() : '';
+  const rawName = (cp && cp.name) ? String(cp.name).trim() : '';
+  const name = rawName.replace(/^đích:\s*/i, '').trim();
+  return isGenericCheckpointName(name) ? '' : name;
 }
 
 function buildRemainingGoogleMapsUrl(leg) {
   if (!leg) return { ok: false, count: 0, url: '' };
   ensureLegCheckpoints(leg);
-  const rem = (leg.checkpoints || []).filter(cp => cp.status !== 'done' && getCpMapLocation(cp));
+  const rem = (leg.checkpoints || []).filter(cp => cp.status !== 'done' && (getCpMapLocation(cp) || (cp.mapUrl && String(cp.mapUrl).trim())));
   if (rem.length === 0) return { ok: false, count: 0, url: '' };
+
   if (rem.length === 1) {
-    const dest = encodeURIComponent(getCpMapLocation(rem[0]));
-    return {
-      ok: true,
-      count: 1,
-      url: `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`
-    };
+    const loc = getCpMapLocation(rem[0]);
+    if (loc) {
+      return {
+        ok: true,
+        count: 1,
+        url: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(loc)}&travelmode=driving`
+      };
+    }
+    return { ok: true, count: 1, url: String(rem[0].mapUrl).trim() };
   }
-  const isFromStart = rem[0].type === 'start';
-  const dest = encodeURIComponent(getCpMapLocation(rem[rem.length - 1]));
-  let url = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${dest}`;
-  if (isFromStart) {
-    const origin = encodeURIComponent(getCpMapLocation(rem[0]));
-    url += `&origin=${origin}`;
+
+  const first = rem[0];
+  const last = rem[rem.length - 1];
+  const destLoc = getCpMapLocation(last);
+  if (!destLoc) {
+    const fallbackUrl = String(last.mapUrl || first.mapUrl || '').trim();
+    return fallbackUrl ? { ok: true, count: rem.length, url: fallbackUrl } : { ok: false, count: 0, url: '' };
+  }
+
+  const isFromStart = first.type === 'start';
+  const startLoc = getCpMapLocation(first);
+  let url = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(destLoc)}`;
+  if (isFromStart && startLoc) {
+    url += `&origin=${encodeURIComponent(startLoc)}`;
     const wps = rem.slice(1, -1).slice(0, 9).map(getCpMapLocation).filter(Boolean);
     if (wps.length > 0) url += `&waypoints=${encodeURIComponent(wps.join('|'))}`;
   } else {
-    // Already departed start: omit origin so Google Maps routes from current GPS location
-    const wps = rem.slice(0, -1).slice(0, 9).map(getCpMapLocation).filter(Boolean);
+    // Already departed start or start has no concrete location: route from current GPS
+    const sliceStart = isFromStart ? 1 : 0;
+    const wps = rem.slice(sliceStart, -1).slice(0, 9).map(getCpMapLocation).filter(Boolean);
     if (wps.length > 0) url += `&waypoints=${encodeURIComponent(wps.join('|'))}`;
   }
   return { ok: true, count: rem.length, url };

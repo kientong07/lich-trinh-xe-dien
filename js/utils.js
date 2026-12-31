@@ -114,6 +114,27 @@ function getCurrentHHMM() {
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
+function formatVietnameseDateFromISO(isoStr) {
+  const m = String(isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '';
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  if (Number.isNaN(dt.getTime())) return '';
+  const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  return `${days[dt.getDay()]}, ${String(d).padStart(2, '0')}/${String(mo).padStart(2, '0')}/${y}`;
+}
+
+function parseISOFromVietnameseDate(str) {
+  const s = String(str || '').trim();
+  const iso = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const vn = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (vn) {
+    return `${vn[3]}-${String(vn[2]).padStart(2, '0')}-${String(vn[1]).padStart(2, '0')}`;
+  }
+  return '';
+}
+
 function parseBatteryValue(v) {
   return (v !== undefined && v !== null && v !== '' && !Number.isNaN(Number(v))) ? Number(v) : null;
 }
@@ -170,15 +191,24 @@ function applyAutoMarquees(root = document) {
 
     let track = el.querySelector(':scope > .marquee-track');
     if (track) {
-      el.classList.remove('is-marquee');
-      track.style.removeProperty('--marquee-shift');
-      track.style.removeProperty('--marquee-dur');
       const overflow = Math.ceil(track.scrollWidth - el.clientWidth);
       if (overflow > 3) {
+        const nextShift = `-${overflow + 8}px`;
         const durSec = Math.max(5.5, Math.min(18, Math.round(overflow / 24) + 4.5));
-        track.style.setProperty('--marquee-shift', `-${overflow + 8}px`);
-        track.style.setProperty('--marquee-dur', `${durSec}s`);
-        el.classList.add('is-marquee');
+        const nextDur = `${durSec}s`;
+        if (track.style.getPropertyValue('--marquee-shift') !== nextShift) {
+          track.style.setProperty('--marquee-shift', nextShift);
+        }
+        if (track.style.getPropertyValue('--marquee-dur') !== nextDur) {
+          track.style.setProperty('--marquee-dur', nextDur);
+        }
+        if (!el.classList.contains('is-marquee')) {
+          el.classList.add('is-marquee');
+        }
+      } else if (el.classList.contains('is-marquee')) {
+        el.classList.remove('is-marquee');
+        track.style.removeProperty('--marquee-shift');
+        track.style.removeProperty('--marquee-dur');
       }
       return;
     }

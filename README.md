@@ -1,6 +1,6 @@
-# Lịch trình Roadtrip PWA (v1.6.1)
+# Lịch trình Roadtrip PWA (v1.7.0)
 
-Ứng dụng Progressive Web App (PWA) quản lý lịch trình đường dài cho xe điện, tối ưu cho điện thoại di động và Android Box, hoạt động hoàn toàn ngoại tuyến (offline-first) trên GitHub Pages.
+Ứng dụng Progressive Web App (PWA) quản lý lịch trình đường dài cho xe điện & xe xăng, tối ưu cho điện thoại di động và Android Box, hoạt động hoàn toàn ngoại tuyến (offline-first) trên GitHub Pages.
 
 ## Cấu trúc dự án
 
@@ -27,6 +27,6 @@
 ```
 
 ## Triển khai & Cập nhật
-1. Tải file `lich_trinh_pwa_v1.6.1.zip` lên GitHub (**Add file → Upload files → Commit changes**).
+1. Tải file `lich_trinh_pwa_v1.7.0.zip` lên GitHub (**Add file → Upload files → Commit changes**).
 2. Chờ GitHub Actions tự giải nén và triển khai lên GitHub Pages (dấu tích xanh).
 3. Mở app và chạm biểu tượng **Kiểm tra cập nhật** ngay đầu trang.

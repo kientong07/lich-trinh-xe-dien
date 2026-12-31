@@ -124,6 +124,174 @@ function detectAreaFromText(text) {
   return '';
 }
 
+function findOfflineAreaCoords(text) {
+  const norm = normalizeVN(text || '');
+  if (!norm) return null;
+  for (const p of VN_CORRIDOR_PLACES) {
+    for (const k of p.keys) {
+      const re = new RegExp(`(?:^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^a-z0-9])`);
+      if (re.test(norm)) return { lat: p.lat, lng: p.lng, label: p.label };
+    }
+  }
+  return null;
+}
+
+function isInVietnamBounds(lat, lng) {
+  return typeof lat === 'number' && typeof lng === 'number' &&
+    !Number.isNaN(lat) && !Number.isNaN(lng) &&
+    lat >= 8.0 && lat <= 23.8 && lng >= 102.0 && lng <= 110.0;
+}
+
+function matchesExpectedArea(resultText, lat, lng, expectedArea) {
+  if (!expectedArea) return true;
+  const normExpected = normalizeVN(expectedArea);
+  const tokens = normExpected.split(/[,\-–]+/).map(s => s.trim()).filter(s => s.length >= 2);
+  const normRes = normalizeVN(resultText || '');
+  if (tokens.some(t => normRes.includes(t))) return true;
+  const offlineAnchor = findOfflineAreaCoords(expectedArea);
+  if (offlineAnchor && haversineKm(lat, lng, offlineAnchor.lat, offlineAnchor.lng) <= 80) return true;
+  return false;
+}
+
+async function forwardGeocodePlace(primaryName, addressLine, area) {
+  const cleanStr = s => String(s || '')
+    .replace(/\b[2-9CFGHJMPQRVWX]{4}\+[2-9CFGHJMPQRVWX]{2,4}\b/gi, '')
+    .replace(/\b\d{5,6}\b/g, '')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  const cleanAddr = cleanStr(addressLine);
+  const cleanName = cleanStr(primaryName)
+    .replace(/^(trạm sạc vinfast|vinfast charging station)\s*[-–—]?\s*/i, '')
+    .trim();
+  const cleanArea = cleanStr(area);
+
+  const queries = [];
+  if (cleanAddr) {
+    queries.push(cleanAddr);
+    // Also try without leading house number if address starts with digits
+    const noNum = cleanAddr.replace(/^\d+[a-zA-Z]?(\/\d+)*\s+/, '').trim();
+    if (noNum && noNum !== cleanAddr) queries.push(noNum);
+  }
+  if (cleanName && cleanArea && !normalizeVN(cleanName).includes(normalizeVN(cleanArea.split(',')[0]))) {
+    queries.push(`${cleanName}, ${cleanArea}`);
+  } else if (cleanName) {
+    queries.push(cleanName);
+  }
+  if (cleanArea) queries.push(cleanArea);
+
+  const uniqueQueries = [...new Set(queries.filter(q => q.length >= 3))].slice(0, 4);
+
+  const tryPhoton = async (q, ctrl) => {
+    try {
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=3&bbox=102.1,8.1,109.6,23.5`;
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const feats = Array.isArray(data.features) ? data.features : [];
+      for (const f of feats) {
+        const coords = f?.geometry?.coordinates;
+        if (!Array.isArray(coords) || coords.length < 2) continue;
+        const lng = Number(coords[0]), lat = Number(coords[1]);
+        if (!isInVietnamBounds(lat, lng)) continue;
+        const p = f.properties || {};
+        const desc = [p.name, p.street, p.district, p.city, p.county, p.state].filter(Boolean).join(', ');
+        if (matchesExpectedArea(desc, lat, lng, cleanArea)) {
+          return { lat, lng, source: 'địa chỉ (OSM)' };
+        }
+      }
+    } catch (e) {}
+    return null;
+  };
+
+  const tryNominatim = async (q, ctrl) => {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=vn&accept-language=vi&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) return null;
+      const items = await res.json();
+      if (!Array.isArray(items)) return null;
+      for (const it of items) {
+        const lat = parseFloat(it.lat), lng = parseFloat(it.lon);
+        if (!isInVietnamBounds(lat, lng)) continue;
+        if (matchesExpectedArea(it.display_name || '', lat, lng, cleanArea)) {
+          return { lat, lng, source: 'địa chỉ (Nominatim)' };
+        }
+      }
+    } catch (e) {}
+    return null;
+  };
+
+  const raceProviders = (q, timeoutMs) => new Promise(resolve => {
+    const ctrlA = new AbortController();
+    const ctrlB = new AbortController();
+    let pending = 2;
+    let settled = false;
+    const timer = setTimeout(() => {
+      ctrlA.abort();
+      ctrlB.abort();
+      if (!settled) { settled = true; resolve(null); }
+    }, timeoutMs);
+
+    const onResult = (val, otherCtrl) => {
+      if (!settled && val) {
+        settled = true;
+        clearTimeout(timer);
+        otherCtrl.abort();
+        resolve(val);
+      } else if (--pending === 0 && !settled) {
+        settled = true;
+        clearTimeout(timer);
+        resolve(null);
+      }
+    };
+
+    tryPhoton(q, ctrlA).then(v => onResult(v, ctrlB));
+    tryNominatim(q, ctrlB).then(v => onResult(v, ctrlA));
+  });
+
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+    const deadline = Date.now() + 6500;
+    for (const q of uniqueQueries) {
+      const remMs = deadline - Date.now();
+      if (remMs < 600) break;
+      const hit = await raceProviders(q, Math.min(3500, remMs));
+      if (hit) return hit;
+    }
+  }
+
+  // Offline corridor fallback when online geocoders cannot resolve
+  const offline = findOfflineAreaCoords(`${cleanAddr} ${cleanName} ${cleanArea}`);
+  if (offline) {
+    return { lat: offline.lat, lng: offline.lng, source: `gần đúng theo khu vực ${offline.label}`, approx: true };
+  }
+  return null;
+}
+
+async function enrichWithReverseGeocode(info, onBusy) {
+  let { lat, lng, primaryName, addressLine, area } = info;
+  if ((!area || !primaryName) && lat !== null && lng !== null) {
+    if (typeof onBusy === 'function') onBusy();
+    const geo = await reverseGeocodeArea(lat, lng);
+    if (!area && geo.area) area = geo.area;
+    if (!addressLine && geo.address) addressLine = safeDecodeURIPart(geo.address);
+    if (!primaryName) {
+      const geoFirst = geo.name || (addressLine ? addressLine.split(',')[0].trim() : '');
+      if (geoFirst && !/^\d{4,6}$/.test(geoFirst) && !isBoilerplateShareLine(geoFirst)) {
+        primaryName = safeDecodeURIPart(geoFirst, false);
+      }
+    }
+  }
+  if (!primaryName && addressLine) {
+    const firstPart = addressLine.split(',')[0].trim();
+    if (firstPart && !/^\d{4,6}$/.test(firstPart) && !isBoilerplateShareLine(firstPart)) {
+      primaryName = safeDecodeURIPart(firstPart, false);
+    }
+  }
+  return { ...info, primaryName, addressLine, area };
+}
+
 function nearestOfflineArea(lat, lng) {
   let best = null;
   let bestDist = Infinity;
@@ -263,7 +431,10 @@ function extractCoordsFromText(text) {
   const atMatch = normalized.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);
   if (atMatch) return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
 
-  const llMatch = normalized.match(/[?&](?:q|ll|query|destination|center)=(-?\d{1,2}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/i);
+  const pathCoordMatch = normalized.match(/\/maps\/(?:search|place)\/(-?\d{1,2}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/i);
+  if (pathCoordMatch) return { lat: parseFloat(pathCoordMatch[1]), lng: parseFloat(pathCoordMatch[2]) };
+
+  const llMatch = normalized.match(/[?&](?:q|ll|sll|query|destination|center)=(-?\d{1,2}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/i);
   if (llMatch) return { lat: parseFloat(llMatch[1]), lng: parseFloat(llMatch[2]) };
 
   const rawCoord = normalized.replace(/https?:\/\/[^\s]+/gi, '').match(/(-?\d{1,2}\.\d{3,})\s*[,\s]\s*(-?\d{1,3}\.\d{3,})/);
@@ -475,26 +646,10 @@ async function parseAndFillChargerFromMaps(rawInput, titleHint = '') {
     }
   });
 
-  let { lat, lng, primaryName, addressLine, area, mapUrl, isShortLink } = parsed;
-
-  if ((!area || !primaryName) && lat !== null && lng !== null) {
-    setBtnBusy(true, 'Đang tra địa điểm...');
-    const geo = await reverseGeocodeArea(lat, lng);
-    if (!area && geo.area) area = geo.area;
-    if (!addressLine && geo.address) addressLine = safeDecodeURIPart(geo.address);
-    if (!primaryName) {
-      const geoFirst = geo.name || (addressLine ? addressLine.split(',')[0].trim() : '');
-      if (geoFirst && !/^\d{4,6}$/.test(geoFirst) && !isBoilerplateShareLine(geoFirst)) {
-        primaryName = safeDecodeURIPart(geoFirst, false);
-      }
-    }
-  }
-  if (!primaryName && addressLine) {
-    const firstPart = addressLine.split(',')[0].trim();
-    if (firstPart && !/^\d{4,6}$/.test(firstPart) && !isBoilerplateShareLine(firstPart)) {
-      primaryName = safeDecodeURIPart(firstPart, false);
-    }
-  }
+  let { lat, lng, primaryName, addressLine, area, mapUrl, isShortLink } = await enrichWithReverseGeocode(
+    parsed,
+    () => setBtnBusy(true, 'Đang tra địa điểm...')
+  );
 
   setBtnBusy(false, 'Phân tích & Điền');
 
@@ -533,7 +688,7 @@ function haversineKm(lat1, lng1, lat2, lng2) {
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-async function parseGoogleMapsForCheckpoint(rawInput, onProgress) {
+async function parseGoogleMapsForCheckpoint(rawInput, onProgress, nameHint = '') {
   const raw = String(rawInput || '').trim();
   if (!raw) return { error: 'Vui lòng dán nội dung chia sẻ, link Google Maps hoặc tọa độ (vĩ độ, kinh độ).' };
 
@@ -543,18 +698,49 @@ async function parseGoogleMapsForCheckpoint(rawInput, onProgress) {
     }
   });
 
-  if (parsed.lat === null && !parsed.primaryName && !parsed.mapUrl) {
+  let { lat, lng, primaryName, addressLine, area, mapUrl, isShortLink } = parsed;
+  let coordSource = '';
+  let coordApprox = false;
+
+  const cleanHint = String(nameHint || '').replace(/^đích:\s*/i, '').trim();
+  const usableHint = (cleanHint && !/^(xuất phát|đích đến)$/i.test(cleanHint)) ? cleanHint : '';
+  const geoName = primaryName || usableHint;
+  const geoArea = area || detectAreaFromText(usableHint);
+
+  // Fallback: forward geocode from place name / address when short link did not yield coords
+  if ((lat === null || lng === null) && (geoName || addressLine || geoArea)) {
+    if (typeof onProgress === 'function') onProgress('Đang tìm tọa độ từ tên & địa chỉ điểm dừng...');
+    const fwd = await forwardGeocodePlace(geoName, addressLine, geoArea);
+    if (fwd) {
+      lat = fwd.lat;
+      lng = fwd.lng;
+      coordSource = fwd.source || '';
+      coordApprox = Boolean(fwd.approx);
+      if (!mapUrl) mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+    }
+  }
+
+  ({ primaryName, addressLine, area } = await enrichWithReverseGeocode(
+    { lat, lng, primaryName, addressLine, area },
+    () => {
+      if (typeof onProgress === 'function') onProgress('Đang tra tên địa điểm từ tọa độ...');
+    }
+  ));
+
+  if (lat === null && !primaryName && !mapUrl) {
     return { error: 'Không tìm thấy tọa độ hoặc link Google Maps hợp lệ. Hãy dán đoạn chia sẻ từ Google Maps, URL đầy đủ hoặc cặp tọa độ (VD: 15.1135, 108.8102).' };
   }
 
   return {
-    lat: parsed.lat,
-    lng: parsed.lng,
-    placeName: parsed.primaryName,
-    addressLine: parsed.addressLine,
-    area: parsed.area,
-    mapUrl: parsed.mapUrl,
-    isShortLink: parsed.isShortLink
+    lat,
+    lng,
+    placeName: safeDecodeURIPart(primaryName, false),
+    addressLine: safeDecodeURIPart(addressLine, false),
+    area: safeDecodeURIPart(area, false),
+    mapUrl,
+    isShortLink,
+    coordSource,
+    coordApprox
   };
 }
 

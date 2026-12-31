@@ -393,6 +393,99 @@ select { max-width: 100%; }
   animation: iconZapPulse 420ms var(--t-ease-spring);
 }
 
+/* Lucian-inspired Tactile Vehicle Toggle Switch (EV ⚡ ⇄ Gas ⛽) */
+.vehicle-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 66px;
+  height: 32px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: #e5f5eb;
+  border: 1px solid #bce4cb;
+  box-shadow: inset 0 1px 2px rgba(6, 78, 59, 0.1);
+  cursor: pointer;
+  transition: background-color 240ms var(--t-ease-out), border-color 240ms var(--t-ease-out), box-shadow 240ms var(--t-ease-out);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.vehicle-switch[data-mode="gas"] {
+  background: #feefd8;
+  border-color: #f3ce95;
+  box-shadow: inset 0 1px 2px rgba(146, 64, 14, 0.1);
+}
+.vehicle-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 28px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.16), 0 0 0 1px rgba(28, 25, 23, 0.04);
+  transition: transform 320ms var(--t-ease-spring), width 160ms var(--t-ease-out), background-color 220ms ease;
+  will-change: transform, width;
+  z-index: 0;
+}
+.vehicle-switch[data-mode="gas"] .vehicle-switch-thumb {
+  transform: translateX(32px);
+}
+.vehicle-switch:active .vehicle-switch-thumb {
+  width: 33px;
+}
+.vehicle-switch[data-mode="gas"]:active .vehicle-switch-thumb {
+  transform: translateX(27px);
+}
+.vehicle-switch-opt {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  transition: color 220ms ease, opacity 220ms ease, transform 280ms var(--t-ease-spring);
+}
+.vehicle-switch[data-mode="ev"] .vehicle-switch-opt.is-ev {
+  color: #059669;
+  opacity: 1;
+  transform: scale(1.06);
+}
+.vehicle-switch[data-mode="ev"] .vehicle-switch-opt.is-gas {
+  color: #78716c;
+  opacity: 0.45;
+  transform: scale(0.92);
+}
+.vehicle-switch[data-mode="gas"] .vehicle-switch-opt.is-gas {
+  color: #d97706;
+  opacity: 1;
+  transform: scale(1.06);
+}
+.vehicle-switch[data-mode="gas"] .vehicle-switch-opt.is-ev {
+  color: #78716c;
+  opacity: 0.45;
+  transform: scale(0.92);
+}
+
+/* Gas mode global EV-feature hiding */
+[data-vehicle="gas"] .ev-only {
+  display: none !important;
+}
+[data-vehicle="gas"] #nav-tabs-track {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 639px) {
+  [data-vehicle="gas"] #trip-actual-summary > div:first-child {
+    grid-column: span 2 / span 2;
+  }
+}
+@media (min-width: 640px) {
+  [data-vehicle="gas"] #trip-actual-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Back-and-forth auto-marquee for any overflowing truncated text */
 .marquee-box,
 .truncate.is-marquee {
@@ -448,7 +541,10 @@ select { max-width: 100%; }
   #nav-sliding-pill,
   .kpi-feature-tile,
   .kpi-tile-icon,
-  .phase-bento-card {
+  .phase-bento-card,
+  .vehicle-switch,
+  .vehicle-switch-thumb,
+  .vehicle-switch-opt {
     transition: none !important;
     transform: none !important;
   }
@@ -463,6 +559,7 @@ select { max-width: 100%; }
 [data-theme="dark"] header {
   background-color: #141311 !important;
   color: #f3f0ea !important;
+  color-scheme: dark;
 }
 [data-theme="dark"] .bento-card,
 [data-theme="dark"] .bg-white,
@@ -672,4 +769,22 @@ select { max-width: 100%; }
 }
 [data-theme="dark"] .modal-backdrop {
   background: rgba(8, 7, 6, 0.72);
+}
+[data-theme="dark"] .vehicle-switch {
+  background: #152b21 !important;
+  border-color: #24523e !important;
+}
+[data-theme="dark"] .vehicle-switch[data-mode="gas"] {
+  background: #2d2112 !important;
+  border-color: #5c421d !important;
+}
+[data-theme="dark"] .vehicle-switch-thumb {
+  background: #2b2825 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .vehicle-switch[data-mode="ev"] .vehicle-switch-opt.is-ev {
+  color: #34d399 !important;
+}
+[data-theme="dark"] .vehicle-switch[data-mode="gas"] .vehicle-switch-opt.is-gas {
+  color: #fbbf24 !important;
 }

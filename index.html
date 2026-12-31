@@ -41,6 +41,10 @@
       if (localStorage.getItem('tet2027_vf6_theme_v1') === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
       }
+      var _st = JSON.parse(localStorage.getItem('tet2027_vf6_tracker_v1') || 'null');
+      if (_st && _st.vehicleType === 'gas') {
+        document.documentElement.setAttribute('data-vehicle', 'gas');
+      }
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="./css/styles.css" />
@@ -70,11 +74,16 @@
 
         <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
           <div class="hidden sm:inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white/90 border border-stone-200/80 shadow-xs text-[11px] font-semibold text-stone-600">
-            <span id="app-version-label" class="tabular-nums text-stone-700">v1.6.1</span>
+            <span id="app-version-label" class="tabular-nums text-stone-700">v1.7.0</span>
             <button id="check-update-btn" type="button" title="Kiểm tra cập nhật ứng dụng" aria-label="Kiểm tra cập nhật ứng dụng" class="w-5 h-5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 inline-flex items-center justify-center transition cursor-pointer active:scale-90">
               <i data-lucide="refresh-cw" class="w-3 h-3"></i>
             </button>
           </div>
+          <button id="btn-vehicle-switch" type="button" role="switch" aria-checked="false" data-mode="ev" title="Đang chọn: Xe điện · Gạt sang Xe xăng để ẩn mục pin/sạc" aria-label="Chuyển đổi Xe điện và Xe xăng" class="vehicle-switch shrink-0">
+            <span class="vehicle-switch-thumb" aria-hidden="true"></span>
+            <span class="vehicle-switch-opt is-ev"><i data-lucide="zap" class="w-3.5 h-3.5"></i></span>
+            <span class="vehicle-switch-opt is-gas"><i data-lucide="fuel" class="w-3.5 h-3.5"></i></span>
+          </button>
           <button id="btn-open-trips" type="button" title="Chuyển đổi / Quản lý nhiều chuyến đi" aria-label="Quản lý chuyến đi" class="inline-flex items-center justify-center gap-1 min-w-8 h-8 px-2 rounded-full bg-white/90 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-stone-200/80 shadow-xs text-[11px] font-semibold text-stone-700 transition cursor-pointer active:scale-95">
             <i data-lucide="folder-kanban" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
             <span id="trip-count-badge" class="hidden px-1 py-0 rounded-full bg-emerald-600 text-white text-[9.5px] font-bold tabular-nums leading-tight">1</span>
@@ -137,7 +146,7 @@
               </button>
               <button type="button" data-more-action="check-update" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center justify-between gap-2 cursor-pointer">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i><span>Kiểm tra cập nhật</span></span>
-                <span id="menu-version-label" class="text-[10.5px] font-bold text-stone-400 tabular-nums">v1.6.1</span>
+                <span id="menu-version-label" class="text-[10.5px] font-bold text-stone-400 tabular-nums">v1.7.0</span>
               </button>
               <div class="my-1 border-t border-stone-100"></div>
               <button type="button" data-more-action="reset" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer">
@@ -212,7 +221,7 @@
           <i data-lucide="map" class="w-4 h-4 shrink-0"></i>
           <span>Lộ trình</span>
         </button>
-        <button data-tab="chargers" type="button" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 hover:bg-emerald-50/50 whitespace-nowrap cursor-pointer">
+        <button data-tab="chargers" type="button" class="tab-btn ev-only flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 hover:bg-emerald-50/50 whitespace-nowrap cursor-pointer">
           <i data-lucide="battery-charging" class="w-4 h-4 shrink-0"></i>
           <span>Trạm sạc</span>
         </button>
@@ -275,7 +284,7 @@
           <div class="text-[11px] font-medium text-amber-900/70">Tổng TG dừng</div>
           <div id="sum-actual-stop" class="text-sm sm:text-base font-extrabold text-amber-800 tabular-nums mt-0.5">—</div>
         </div>
-        <div class="min-w-0 rounded-2xl bg-[#fdefef] px-3 py-2">
+        <div id="sum-actual-bat-card" class="ev-only min-w-0 rounded-2xl bg-[#fdefef] px-3 py-2">
           <div class="text-[11px] font-medium text-rose-900/70 truncate">Pin &amp; hiệu suất (km/%)</div>
           <div id="sum-actual-bat" class="text-sm sm:text-base font-extrabold text-rose-700 tabular-nums mt-0.5 truncate">—</div>
           <div id="sum-actual-eff" class="text-[10.5px] font-semibold text-rose-800/75 tabular-nums truncate">Dự kiến ~3,6 km/%</div>
@@ -585,12 +594,12 @@
       </div>
       <form id="leg-form" class="p-5 space-y-4">
         <input id="f-id" type="hidden" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
-            <label for="f-route" class="block text-xs font-semibold text-stone-600 mb-1">Tên chặng di chuyển</label>
-            <input id="f-route" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
+            <label for="f-route" class="block text-xs font-semibold text-stone-600 mb-1">Tên chặng di chuyển *</label>
+            <input id="f-route" type="text" required placeholder="VD: TP.HCM → Đà Lạt" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-500" />
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-stone-600 mb-1">Giai đoạn</label>
             <input type="hidden" id="f-phase" value="Lượt đi" />
             <div id="f-phase-pills" class="grid grid-cols-3 gap-1.5">
@@ -600,59 +609,82 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">Trạng thái</label>
-            <input type="hidden" id="f-status" value="Chưa đi" />
-            <div id="f-status-pills" class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-seg-val="Chưa đi" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Chưa đi</button>
-              <button type="button" data-seg-val="Đang đi" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Đang đi</button>
-              <button type="button" data-seg-val="Hoàn thành" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Hoàn thành</button>
+            <label for="f-date" class="block text-xs font-semibold text-stone-600 mb-1">Ngày</label>
+            <div class="flex gap-1.5 min-w-0">
+              <input id="f-date" type="text" placeholder="Chọn lịch hoặc gõ ngày..." class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl border border-stone-300" />
+              <label class="relative w-10 shrink-0 rounded-xl bg-[#edf7ef] hover:bg-[#ddf0e0] border border-[#cbe7d0] text-emerald-700 inline-flex items-center justify-center cursor-pointer transition" title="Mở lịch chọn ngày">
+                <i data-lucide="calendar" class="w-4 h-4 pointer-events-none"></i>
+                <input id="f-date-picker" type="date" aria-label="Chọn ngày từ lịch" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              </label>
             </div>
           </div>
           <div>
-            <label for="f-date" class="block text-xs font-semibold text-stone-600 mb-1">Ngày Dương lịch</label>
-            <input id="f-date" type="text" placeholder="Ví dụ: Thứ Bảy, 30/01/2027" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
-          </div>
-          <div>
-            <label for="f-lunar" class="block text-xs font-semibold text-stone-600 mb-1">Ngày Âm lịch</label>
-            <input id="f-lunar" type="text" placeholder="Ví dụ: 23 tháng Chạp" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
+            <label for="f-depart" class="block text-xs font-semibold text-stone-600 mb-1">Giờ xuất phát</label>
+            <input id="f-depart" type="time" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 tabular-nums" />
+            <div class="flex flex-wrap gap-1 mt-1">
+              <button type="button" data-quick-depart="05:00" class="leg-quick-depart px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[10.5px] font-semibold text-stone-600 tabular-nums cursor-pointer">05:00</button>
+              <button type="button" data-quick-depart="06:00" class="leg-quick-depart px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[10.5px] font-semibold text-stone-600 tabular-nums cursor-pointer">06:00</button>
+              <button type="button" data-quick-depart="07:00" class="leg-quick-depart px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[10.5px] font-semibold text-stone-600 tabular-nums cursor-pointer">07:00</button>
+              <button type="button" data-quick-depart="08:00" class="leg-quick-depart px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-[#ddf0e0] hover:text-emerald-900 text-[10.5px] font-semibold text-stone-600 tabular-nums cursor-pointer">08:00</button>
+            </div>
           </div>
           <div>
             <label for="f-distance" class="block text-xs font-semibold text-stone-600 mb-1">Quãng đường (km)</label>
-            <input id="f-distance" type="number" min="0" step="1" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 tabular-nums" />
+            <input id="f-distance" type="number" min="0" step="1" placeholder="Tự cập nhật theo mốc" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 tabular-nums" />
           </div>
           <div>
-            <label for="f-cost" class="block text-xs font-semibold text-stone-600 mb-1">Chi phí dự kiến (VNĐ)</label>
-            <input id="f-cost" type="number" min="0" step="1000" placeholder="Ví dụ: 1200000" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 tabular-nums" />
-          </div>
-          <div>
-            <label for="f-depart" class="block text-xs font-semibold text-stone-600 mb-1">Giờ xuất phát</label>
-            <input id="f-depart" type="text" placeholder="Ví dụ: 08:00" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
-          </div>
-          <div>
-            <label for="f-arrive" class="block text-xs font-semibold text-stone-600 mb-1">Giờ đến dự kiến</label>
-            <input id="f-arrive" type="text" placeholder="Ví dụ: 15:00 – 15:30" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="f-charge" class="block text-xs font-semibold text-stone-600 mb-1">Điểm sạc & ăn trưa dự kiến</label>
-            <input id="f-charge" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
-          </div>
-          <div>
-            <label for="f-overnight" class="block text-xs font-semibold text-stone-600 mb-1">Điểm nghỉ đêm</label>
-            <input id="f-overnight" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
-          </div>
-          <div>
-            <label for="f-hotel" class="block text-xs font-semibold text-stone-600 mb-1">Khách sạn / Nơi ở</label>
-            <input id="f-hotel" type="text" placeholder="Chưa chọn khách sạn" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="f-mapurl" class="block text-xs font-semibold text-stone-600 mb-1">Link Google Maps điểm sạc (tùy chọn)</label>
-            <input id="f-mapurl" type="url" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="f-notes" class="block text-xs font-semibold text-stone-600 mb-1">Ghi chú chi tiết</label>
-            <textarea id="f-notes" rows="3" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300"></textarea>
+            <label for="f-overnight" class="block text-xs font-semibold text-stone-600 mb-1">Điểm đích / Nghỉ đêm</label>
+            <input id="f-overnight" type="text" placeholder="VD: TP. Đà Lạt" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300" />
           </div>
         </div>
+
+        <details id="leg-advanced-details" class="rounded-2xl border border-stone-200/80 bg-stone-50/70">
+          <summary class="px-3.5 py-2.5 text-xs font-semibold text-stone-600 hover:text-stone-900 cursor-pointer select-none flex items-center justify-between">
+            <span id="leg-advanced-summary-label">Tùy chọn thêm (trạng thái, chi phí, điểm sạc, ghi chú)</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-400"></i>
+          </summary>
+          <div class="px-3.5 pb-3.5 pt-2 border-t border-stone-200/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Trạng thái</label>
+              <input type="hidden" id="f-status" value="Chưa đi" />
+              <div id="f-status-pills" class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-seg-val="Chưa đi" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Chưa đi</button>
+                <button type="button" data-seg-val="Đang đi" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Đang đi</button>
+                <button type="button" data-seg-val="Hoàn thành" class="px-2 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Hoàn thành</button>
+              </div>
+            </div>
+            <div>
+              <label for="f-arrive" class="block text-xs font-semibold text-stone-600 mb-1">Giờ đến dự kiến</label>
+              <div class="flex gap-1.5 min-w-0">
+                <input id="f-arrive" type="text" placeholder="Để trống sẽ tự tính" class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white" />
+                <label class="relative w-10 shrink-0 rounded-xl bg-[#edf7ef] hover:bg-[#ddf0e0] border border-[#cbe7d0] text-emerald-700 inline-flex items-center justify-center cursor-pointer transition" title="Chọn giờ đến">
+                  <i data-lucide="clock" class="w-4 h-4 pointer-events-none"></i>
+                  <input id="f-arrive-picker" type="time" aria-label="Chọn giờ đến" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+            <div>
+              <label for="f-cost" class="block text-xs font-semibold text-stone-600 mb-1">Chi phí dự kiến (VNĐ)</label>
+              <input id="f-cost" type="number" min="0" step="1000" placeholder="VD: 1200000" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white tabular-nums" />
+            </div>
+            <div>
+              <label for="f-lunar" class="block text-xs font-semibold text-stone-600 mb-1">Ngày Âm lịch</label>
+              <input id="f-lunar" type="text" placeholder="VD: 23 tháng Chạp" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white" />
+            </div>
+            <div>
+              <label for="f-mapurl" class="block text-xs font-semibold text-stone-600 mb-1">Link Google Maps (tùy chọn)</label>
+              <input id="f-mapurl" type="url" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label id="f-charge-label" for="f-charge" class="block text-xs font-semibold text-stone-600 mb-1">Điểm sạc &amp; ăn trưa dự kiến</label>
+              <input id="f-charge" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="f-notes" class="block text-xs font-semibold text-stone-600 mb-1">Ghi chú chi tiết</label>
+              <textarea id="f-notes" rows="2" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white"></textarea>
+            </div>
+          </div>
+        </details>
 
         <div class="pt-3 border-t border-stone-200 flex items-center justify-between gap-3">
           <button id="btn-delete-leg" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition cursor-pointer hidden">
@@ -660,7 +692,7 @@
           </button>
           <div class="flex items-center gap-2 ml-auto">
             <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 text-sm font-medium cursor-pointer">Hủy</button>
-            <button type="submit" class="px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Lưu thay đổi</button>
+            <button type="submit" class="px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Lưu chặng</button>
           </div>
         </div>
       </form>
@@ -707,7 +739,7 @@
         <!-- Contextual Battery + Time inputs -->
         <div id="cp-progress-fields" class="space-y-3">
           <!-- Shown when "Đã đến" (active) -->
-          <div id="cp-bat-arrive-wrap" class="space-y-1">
+          <div id="cp-bat-arrive-wrap" class="ev-only space-y-1">
             <label for="cp-bat-arrive" class="block text-xs font-semibold text-stone-700">% Pin lúc đến</label>
             <div class="relative">
               <input id="cp-bat-arrive" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="Nhập % pin khi vừa tới (VD: 35)" class="w-full px-3.5 py-2.5 pr-9 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white text-base sm:text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
@@ -716,7 +748,7 @@
           </div>
 
           <!-- Shown when "Xuất phát tiếp" (done) -->
-          <div id="cp-bat-depart-wrap" class="hidden space-y-1">
+          <div id="cp-bat-depart-wrap" class="ev-only hidden space-y-1">
             <div class="flex items-center justify-between gap-2">
               <label for="cp-bat-depart" class="block text-xs font-semibold text-stone-700">% Pin lúc xuất phát</label>
               <span id="cp-bat-arrive-ref" class="hidden text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full tabular-nums"></span>
@@ -744,7 +776,7 @@
         </div>
 
         <!-- Target Battery % after charging (visible for intermediate charging/rest stops) -->
-        <div id="cp-target-bat-wrap" class="rounded-2xl bg-[#e4eef9]/65 border border-[#c8dcf3] p-3 space-y-2">
+        <div id="cp-target-bat-wrap" class="ev-only rounded-2xl bg-[#e4eef9]/65 border border-[#c8dcf3] p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label for="cp-target-bat" class="text-xs font-semibold text-sky-950 inline-flex items-center gap-1.5">
               <i data-lucide="target" class="w-3.5 h-3.5 text-sky-700 shrink-0"></i>
@@ -790,7 +822,7 @@
             </div>
 
             <!-- Feature 4: Pick from Saved Chargers -->
-            <div class="p-3 rounded-xl bg-[#edf7ef]/70 border border-[#cbe7d0] space-y-2">
+            <div id="cp-charger-picker-box" class="ev-only p-3 rounded-xl bg-[#edf7ef]/70 border border-[#cbe7d0] space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold text-emerald-950 inline-flex items-center gap-1.5">
                   <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-emerald-700"></i>
@@ -1090,7 +1122,7 @@
           <p id="share-preview-text" class="text-xs text-stone-800 whitespace-pre-line break-all max-h-24 overflow-y-auto leading-relaxed"></p>
         </div>
 
-        <button id="btn-share-to-charger" type="button" class="w-full p-3.5 rounded-2xl bg-[#edf7ef] hover:bg-[#ddf0e0] border border-[#cbe7d0] text-left flex items-center gap-3 transition cursor-pointer">
+        <button id="btn-share-to-charger" type="button" class="ev-only w-full p-3.5 rounded-2xl bg-[#edf7ef] hover:bg-[#ddf0e0] border border-[#cbe7d0] text-left flex items-center gap-3 transition cursor-pointer">
           <span class="w-10 h-10 rounded-xl bg-emerald-700 text-white inline-flex items-center justify-center shrink-0">
             <i data-lucide="battery-charging" class="w-5 h-5"></i>
           </span>
@@ -1150,7 +1182,7 @@
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone-700">
           <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
             <input id="zalo-opt-itinerary" type="checkbox" checked class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" />
-            <span>Kèm lộ trình &amp; hiệu suất pin</span>
+            <span id="zalo-opt-itinerary-label">Kèm lộ trình &amp; hiệu suất pin</span>
           </label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
             <input id="zalo-opt-expenses" type="checkbox" checked class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500" />

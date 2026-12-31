@@ -215,9 +215,11 @@ function computeLegMetrics(leg) {
     const ba = getCpBatteryArrive(cur);
     const bd = getCpBatteryDepart(cur);
     let batPart = '';
-    if (ba !== null && bd !== null) batPart = ` · Pin ${ba}% → ${bd}%`;
-    else if (ba !== null) batPart = ` · Pin đến ${ba}%`;
-    else if (bd !== null) batPart = ` · Pin đi ${bd}%`;
+    if (!isGasMode()) {
+      if (ba !== null && bd !== null) batPart = ` · Pin ${ba}% → ${bd}%`;
+      else if (ba !== null) batPart = ` · Pin đến ${ba}%`;
+      else if (bd !== null) batPart = ` · Pin đi ${bd}%`;
+    }
     activeSummary = `${verb} ${cur.name}${timePart}${actPart}${batPart}`;
   }
 
@@ -301,6 +303,7 @@ function cycleStatus(legId) {
   saveState();
   renderKPIs();
   renderItinerary();
+  renderExpenses();
   showToast(`"${leg.route}" → ${leg.status}`);
 }
 
@@ -553,6 +556,54 @@ function renderLegStatsTable(metricsMap = null) {
 
 let nextMilestoneInlineMode = null;
 
+function performCheckpointCheckIn(legId, cpId, mode, batRaw = '') {
+  const leg = state.legs.find(l => l.id === legId);
+  if (!leg) return null;
+  ensureLegCheckpoints(leg);
+  const idx = leg.checkpoints.findIndex(c => c.id === cpId);
+  if (idx === -1) return null;
+  const cp = leg.checkpoints[idx];
+  const batClean = String(batRaw ?? '').trim();
+  const parsedBat = batClean === '' ? NaN : Number(batClean);
+  const batVal = Number.isFinite(parsedBat) ? Math.min(100, Math.max(0, parsedBat)) : null;
+  const nowStr = getCurrentHHMM();
+
+  if (mode === 'depart') {
+    cp.status = 'done';
+    cp.actualTime = nowStr;
+    cp.actualDepartTime = nowStr;
+    if (batVal !== null) {
+      cp.batteryDepart = batVal;
+      cp.batteryPct = batVal;
+      state.batteryPct = batVal;
+      renderEstimator();
+    }
+  } else {
+    cp.status = cp.type === 'arrive' ? 'done' : 'active';
+    cp.actualTime = nowStr;
+    cp.actualArriveTime = nowStr;
+    if (batVal !== null) {
+      cp.batteryArrive = batVal;
+      cp.batteryPct = batVal;
+      state.batteryPct = batVal;
+      renderEstimator();
+    }
+  }
+  for (let i = 0; i < idx; i++) {
+    if (leg.checkpoints[i].status !== 'done') leg.checkpoints[i].status = 'done';
+  }
+
+  nextMilestoneInlineMode = null;
+  syncLegStatusFromCheckpoints(leg);
+  saveState();
+  renderKPIs();
+  renderItinerary();
+  renderExpenses();
+  const verb = mode === 'depart' ? 'Đã xuất phát từ' : 'Đã đến';
+  showToast(`${verb} "${cp.name}"${batVal !== null ? ` · Pin ${batVal}%` : ''}`);
+  return { leg, cp, batVal };
+}
+
 function getNextMilestoneTarget() {
   if (!Array.isArray(state.legs) || state.legs.length === 0) return null;
   const leg = state.legs.find(l => l.status === 'Đang đi')
@@ -631,7 +682,8 @@ function renderNextMilestone(metricsMap = null) {
     ? (cp.batteryDepart ?? cp.targetBattery ?? (isStart ? state.batteryPct : (estBat ?? 80)))
     : (cp.batteryArrive ?? estBat ?? state.batteryPct);
 
-  const inlineOpen = nextMilestoneInlineMode === `${leg.id}:${cp.id}:${actionType}`;
+  const gas = isGasMode();
+  const inlineOpen = !gas && nextMilestoneInlineMode === `${leg.id}:${cp.id}:${actionType}`;
   const previewNextPct = (inlineOpen && actionType === 'depart' && nextCp)
     ? computePreviewNextArrivalPct(leg, idx, Number(defaultBat))
     : null;
@@ -672,11 +724,11 @@ function renderNextMilestone(metricsMap = null) {
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600">
               <span class="inline-flex items-center gap-1 tabular-nums"><i data-lucide="milestone" class="w-3.5 h-3.5 text-emerald-600"></i>Km ${formatNumber(cp.kmFromStart || 0)}</span>
               ${etaMins !== null && etaMins !== undefined ? `<span class="inline-flex items-center gap-1 tabular-nums"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>Dự kiến ${formatHHMM(etaMins)}</span>` : ''}
-              ${estBat !== null && estBat !== undefined ? `<span class="inline-flex items-center gap-1 tabular-nums font-semibold ${estBat <= 20 ? 'text-rose-600' : 'text-emerald-700'}"><i data-lucide="battery-charging" class="w-3.5 h-3.5"></i>Pin dự kiến ~${estBat}%</span>` : ''}
-              ${cp.targetBattery ? `<span class="inline-flex items-center gap-1 tabular-nums text-sky-700 font-medium">Mục tiêu sạc ${cp.targetBattery}%</span>` : ''}
+              ${(!gas && estBat !== null && estBat !== undefined) ? `<span class="inline-flex items-center gap-1 tabular-nums font-semibold ${estBat <= 20 ? 'text-rose-600' : 'text-emerald-700'}"><i data-lucide="battery-charging" class="w-3.5 h-3.5"></i>Pin dự kiến ~${estBat}%</span>` : ''}
+              ${(!gas && cp.targetBattery) ? `<span class="inline-flex items-center gap-1 tabular-nums text-sky-700 font-medium">Mục tiêu sạc ${cp.targetBattery}%</span>` : ''}
             </div>
           </div>
-          <button type="button" data-action="nm-toggle-inline" data-key="${escapeHtml(leg.id + ':' + cp.id + ':' + actionType)}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap shrink-0">
+          <button type="button" data-action="${gas ? 'nm-confirm-inline' : 'nm-toggle-inline'}" data-key="${escapeHtml(leg.id + ':' + cp.id + ':' + actionType)}" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" data-mode="${actionType}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap shrink-0">
             <i data-lucide="${actionType === 'depart' ? 'navigation' : 'check-circle-2'}" class="w-4 h-4"></i>
             <span>${actionLabel}</span>
           </button>
@@ -865,6 +917,7 @@ function renderItinerary() {
     return;
   }
 
+  const gas = isGasMode();
   container.innerHTML = filtered.map((leg, visIdx) => {
     const m = metricsMap.get(leg.id) || computeLegMetrics(leg);
     const isDone = leg.status === 'Hoàn thành';
@@ -874,9 +927,12 @@ function renderItinerary() {
     const canMoveUp = visIdx > 0;
     const canMoveDown = visIdx < filtered.length - 1;
     const kmText = Number(leg.distance) > 0 ? `${formatNumber(leg.distance)} km` : (isDestStop ? 'Điểm dừng chơi' : 'Nghỉ / tại chỗ');
+    const arriveDisplay = (leg.arrive && leg.arrive !== '—')
+      ? escapeHtml(leg.arrive)
+      : (m.finalETA !== null ? `~${formatHHMM(m.finalETA)}` : '—');
     const timeText = (leg.depart && leg.depart !== '—')
-      ? `${escapeHtml(leg.depart)} → ${escapeHtml(leg.arrive || '—')}`
-      : (isDestStop ? 'Hoạt động & nghỉ ngơi tại điểm đến' : 'Không di chuyển đường dài');
+      ? `${escapeHtml(leg.depart)} → ${arriveDisplay}`
+      : (m.finalETA !== null ? `Dự kiến đến ~${formatHHMM(m.finalETA)}` : (isDestStop ? 'Hoạt động & nghỉ ngơi tại điểm đến' : 'Chưa đặt giờ xuất phát'));
     const costDisplay = Number(leg.cost) > 0
       ? `<span class="font-semibold text-stone-900 tabular-nums">${formatNumber(leg.cost)} đ</span>`
       : `<span class="text-stone-400">—</span>`;
@@ -965,7 +1021,7 @@ function renderItinerary() {
       const cpTargetBat = getCpTargetBattery(cp);
 
       let batBarHtml = '';
-      if (Number(leg.distance) > 0) {
+      if (!gas && Number(leg.distance) > 0) {
         const arrPct = cpBa !== null ? cpBa : (m.cpEstBattery[idx] !== null ? m.cpEstBattery[idx] : null);
         const depPct = cpBd !== null ? cpBd : (cpTargetBat !== null ? cpTargetBat : null);
         if (arrPct !== null) {
@@ -1161,7 +1217,7 @@ function renderItinerary() {
             if (Number(leg.distance) <= 0) return '';
             const st = computeLegActualStats(leg, m);
             return `
-              <div class="grid grid-cols-4 gap-1.5">
+              <div class="grid ${gas ? 'grid-cols-3' : 'grid-cols-4'} gap-1.5">
                 <div class="rounded-xl bg-[#edf7ef] border border-[#d6ecd9] px-2 py-1.5 min-w-0">
                   <div class="text-[9.5px] font-medium text-emerald-900/65 truncate">Đã đi</div>
                   <div class="text-[11px] font-bold tabular-nums truncate ${st.kmDone > 0 ? 'text-emerald-800' : 'text-stone-600'}">${formatNumber(st.kmDone)}<span class="font-normal text-stone-400">/${formatNumber(st.totalKm)}</span></div>
@@ -1174,18 +1230,18 @@ function renderItinerary() {
                   <div class="text-[9.5px] font-medium text-amber-900/65 truncate">Dừng</div>
                   <div class="text-[11px] font-bold tabular-nums truncate ${st.hasActualStop ? 'text-amber-800' : 'text-stone-400'}">${st.hasActualStop ? formatDuration(st.stopMins) : '—'}</div>
                 </div>
-                <div class="rounded-xl bg-[#fdefef] border border-[#f7d8d8] px-2 py-1.5 min-w-0">
+                ${!gas ? `<div class="rounded-xl bg-[#fdefef] border border-[#f7d8d8] px-2 py-1.5 min-w-0">
                   <div class="text-[9.5px] font-medium text-rose-900/65 truncate">Pin · km/%</div>
                   <div class="text-[11px] font-bold tabular-nums truncate ${st.hasActualBat ? 'text-rose-700' : 'text-stone-400'}">${st.hasActualBat ? `${st.batUsedPct}%` : '—'}</div>
                   <div class="text-[9.5px] font-semibold tabular-nums truncate ${st.kmPerPct !== null ? 'text-rose-800/80' : 'text-stone-400'}">${st.kmPerPct !== null ? `${st.kmPerPct.toFixed(2).replace('.', ',')} km/%` : `~${(m.effectiveRangeKm / 100).toFixed(1).replace('.', ',')} km/%`}</div>
-                </div>
+                </div>` : ''}
               </div>
             `;
           })()}
           ${m.activeSummary ? `<div class="text-[11px] font-medium text-amber-900 flex items-center gap-1.5"><i data-lucide="radio" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i><span>${escapeHtml(m.activeSummary)}</span></div>` : ''}
-          ${m.nextBatHint ? `<div class="text-[11px] flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg border ${m.nextBatHint.pct < 20 ? 'bg-red-50 border-red-200 text-red-900' : (m.nextBatHint.pct < 30 ? 'bg-amber-100/70 border-amber-300 text-amber-950' : 'bg-white/90 border-amber-200/80 text-stone-700')}"><i data-lucide="battery-charging" class="w-3.5 h-3.5 shrink-0 ${m.nextBatHint.pct < 20 ? 'text-red-600' : (m.nextBatHint.pct < 30 ? 'text-amber-600' : 'text-emerald-600')}"></i><span>Mốc tiếp: <strong>${escapeHtml(m.nextBatHint.name)}</strong> — ước tính còn <strong class="tabular-nums">${m.nextBatHint.pct}%</strong> pin</span><span class="text-[10px] text-stone-500">(${escapeHtml(m.nextBatHint.srcTag)})</span></div>` : ''}
+          ${(!gas && m.nextBatHint) ? `<div class="text-[11px] flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg border ${m.nextBatHint.pct < 20 ? 'bg-red-50 border-red-200 text-red-900' : (m.nextBatHint.pct < 30 ? 'bg-amber-100/70 border-amber-300 text-amber-950' : 'bg-white/90 border-amber-200/80 text-stone-700')}"><i data-lucide="battery-charging" class="w-3.5 h-3.5 shrink-0 ${m.nextBatHint.pct < 20 ? 'text-red-600' : (m.nextBatHint.pct < 30 ? 'text-amber-600' : 'text-emerald-600')}"></i><span>Mốc tiếp: <strong>${escapeHtml(m.nextBatHint.name)}</strong> — ước tính còn <strong class="tabular-nums">${m.nextBatHint.pct}%</strong> pin</span><span class="text-[10px] text-stone-500">(${escapeHtml(m.nextBatHint.srcTag)})</span></div>` : ''}
 
-          ${Number(leg.distance) > 0 ? `
+          ${(!gas && Number(leg.distance) > 0) ? `
             <div class="px-2.5 py-1.5 rounded-xl bg-white/90 border border-stone-200/80 flex items-center justify-between gap-2 text-[11px]">
               <div class="inline-flex items-center gap-1.5 text-stone-600 min-w-0">
                 <i data-lucide="gauge" class="w-3.5 h-3.5 ${m.isBatCalibrated ? 'text-emerald-600' : 'text-sky-600'} shrink-0"></i>
@@ -1208,16 +1264,15 @@ function renderItinerary() {
             </span>
           </button>
             ${(() => {
-              if (Number(leg.distance) <= 0) return '';
               const remInfo = buildRemainingGoogleMapsUrl(leg);
               if (!remInfo.ok) return '';
-              return `<button type="button" data-action="open-leg-multistop" data-leg-id="${escapeHtml(leg.id)}" title="Mở Google Maps chỉ gồm ${remInfo.count} checkpoint chưa đi" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap"><i data-lucide="navigation-2" class="w-3.5 h-3.5 shrink-0"></i><span>Maps (${remInfo.count})</span></button>`;
+              return `<button type="button" data-action="open-leg-multistop" data-leg-id="${escapeHtml(leg.id)}" title="Mở chỉ đường Google Maps (${remInfo.count} điểm chưa đi)" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap"><i data-lucide="navigation-2" class="w-3.5 h-3.5 shrink-0"></i><span>Maps (${remInfo.count})</span></button>`;
             })()}
           </div>
 
           ${isExpanded ? `
             <div class="pt-1">
-              ${renderLegBatteryStrip(leg, m)}
+              ${gas ? '' : renderLegBatteryStrip(leg, m)}
               <div class="pt-0.5">${cpRowsHtml}</div>
               <div class="mt-1 pt-2 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-stone-500">
@@ -1239,9 +1294,9 @@ function renderItinerary() {
         <div class="mt-3.5 pt-3.5 border-t border-stone-100 grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
           ${(!isDestStop || leg.charge || mapBtn) ? `
           <div class="md:col-span-9 space-y-1.5">
-            <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">${isDestStop ? 'Hoạt động / Ăn uống / Sạc tại chỗ' : 'Điểm sạc & ăn trưa dự kiến'}</div>
+            <div class="text-stone-400 font-medium uppercase tracking-wide text-[10px]">${isDestStop ? (gas ? 'Hoạt động / Ăn uống tại chỗ' : 'Hoạt động / Ăn uống / Sạc tại chỗ') : (gas ? 'Điểm dừng & ăn uống dự kiến' : 'Điểm sạc & ăn trưa dự kiến')}</div>
             <p class="text-stone-700 leading-relaxed">${escapeHtml(leg.charge || 'Chưa cập nhật')}</p>
-            ${!isDestStop ? (() => {
+            ${(!isDestStop && !gas) ? (() => {
               const chargeTargets = cps.filter(c => c.targetBattery !== undefined && c.targetBattery !== null && c.targetBattery !== '');
               if (chargeTargets.length === 0) return '';
               return `<div class="flex flex-wrap items-center gap-1.5 pt-0.5">${chargeTargets.map(c => {

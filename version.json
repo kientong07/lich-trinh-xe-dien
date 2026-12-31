@@ -1,5 +1,5 @@
 {
-  "version": "1.6.1",
+  "version": "1.7.0",
   "updated": "2026-12-31",
-  "notes": "v1.6.1: Xóa dòng Khách sạn / Nơi ở khỏi thẻ chặng giúp bố cục lộ trình gọn gàng và cân đối hơn."
+  "notes": "v1.7.0: Nút gạt Xe điện ⚡ ⇄ Xe xăng ⛽, đơn giản hóa popup thêm chặng với lịch chọn ngày & giờ, đồng bộ KPI/VETC/ETA khi sửa checkpoint, nâng cấp đọc link Google Maps rút gọn (4 tầng) & tối ưu hiệu năng."
 }

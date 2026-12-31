@@ -1,5 +1,5 @@
-// App Configuration, Constants & Persistent State (v1.6.1)
-const APP_VERSION = '1.6.1';
+// App Configuration, Constants & Persistent State (v1.7.0)
+const APP_VERSION = '1.7.0';
 
 const STORAGE_KEY = 'tet2027_vf6_tracker_v1';
 
@@ -30,6 +30,7 @@ function normalizeDriveModeRanges(raw) {
 let state = {
   activeTripId: '',
   theme: 'light',
+  vehicleType: 'ev',
   legs: [],
   checklist: [],
   activeTab: 'itinerary',
@@ -55,6 +56,17 @@ const EXPENSE_CATEGORIES = [
   { id: 'Bé & Gia đình', icon: 'baby', bar: 'bg-pink-500', badge: 'bg-pink-100 text-pink-800 border-pink-200' },
   { id: 'Khác', icon: 'shopping-bag', bar: 'bg-stone-500', badge: 'bg-stone-100 text-stone-700 border-stone-200' }
 ];
+
+const GAS_EXPENSE_CATEGORY = { id: 'Đổ xăng', icon: 'fuel', bar: 'bg-amber-600', badge: 'bg-amber-100 text-amber-900 border-amber-200' };
+
+function isGasMode() {
+  return state.vehicleType === 'gas';
+}
+
+function getActiveExpenseCategories() {
+  if (!isGasMode()) return EXPENSE_CATEGORIES;
+  return EXPENSE_CATEGORIES.map(c => (c.id === 'Sạc điện' ? GAS_EXPENSE_CATEGORY : c));
+}
 
 const PHASE_AT_DEST = 'Tại điểm đến';
 
@@ -104,6 +116,9 @@ function loadState() {
     if (typeof parsed.loadedFileName === 'string') {
       state.loadedFileName = parsed.loadedFileName;
     }
+    if (parsed.vehicleType === 'gas' || parsed.vehicleType === 'ev') {
+      state.vehicleType = parsed.vehicleType;
+    }
   } catch (e) {
     // Ignore storage errors inside restricted environments
   }
@@ -121,6 +136,7 @@ function saveState() {
       driveModeRanges: state.driveModeRanges,
       vetcRatePerKm: state.vetcRatePerKm,
       loadedFileName: state.loadedFileName || '',
+      vehicleType: state.vehicleType === 'gas' ? 'gas' : 'ev',
       driveModeV2: true
     }));
   } catch (e) {

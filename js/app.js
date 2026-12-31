@@ -78,6 +78,7 @@ function updateNavSlidingPill(tabName) {
 }
 
 function switchTab(tabName) {
+  if (tabName === 'chargers' && isGasMode()) tabName = 'itinerary';
   const prevTab = state.activeTab;
   if (prevTab === tabName) {
     tabScrollMemory[tabName] = 0;
@@ -103,10 +104,11 @@ function switchTab(tabName) {
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
     const t = btn.getAttribute('data-tab');
+    const evOnly = (btn.classList.contains('ev-only') || t === 'chargers') ? ' ev-only' : '';
     if (t === tabName) {
-      btn.className = 'tab-btn is-active-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold text-emerald-700 whitespace-nowrap cursor-pointer';
+      btn.className = `tab-btn${evOnly} is-active-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-semibold text-emerald-700 whitespace-nowrap cursor-pointer`;
     } else {
-      btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 whitespace-nowrap cursor-pointer';
+      btn.className = `tab-btn${evOnly} flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-1 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-sm font-medium text-stone-500 hover:text-emerald-700 whitespace-nowrap cursor-pointer`;
     }
   });
   const PAGE_META = {
@@ -147,23 +149,34 @@ function openLegModal(leg = null) {
   document.getElementById('f-route').value = isEdit ? leg.route : '';
   syncSegmentedControl('f-phase', 'f-phase-pills', isEdit ? normalizePhaseName(leg.phase) : 'Lượt đi');
   syncSegmentedControl('f-status', 'f-status-pills', isEdit ? leg.status : 'Chưa đi');
-  document.getElementById('f-date').value = isEdit ? leg.date : '';
-  document.getElementById('f-lunar').value = isEdit ? leg.lunar : '';
-  document.getElementById('f-distance').value = isEdit ? (leg.distance ?? 0) : 0;
-  document.getElementById('f-cost').value = isEdit ? (leg.cost ?? 0) : 0;
-  document.getElementById('f-depart').value = isEdit ? leg.depart : '';
-  document.getElementById('f-arrive').value = isEdit ? leg.arrive : '';
-  document.getElementById('f-charge').value = isEdit ? leg.charge : '';
-  document.getElementById('f-overnight').value = isEdit ? leg.overnight : '';
-  document.getElementById('f-hotel').value = isEdit ? leg.hotel : '';
+  document.getElementById('f-date').value = isEdit ? (leg.date || '') : '';
+  const datePicker = document.getElementById('f-date-picker');
+  if (datePicker) datePicker.value = isEdit ? parseISOFromVietnameseDate(leg.date) : '';
+  document.getElementById('f-lunar').value = isEdit ? (leg.lunar || '') : '';
+  document.getElementById('f-distance').value = isEdit ? (leg.distance ?? 0) : '';
+  document.getElementById('f-cost').value = isEdit ? (leg.cost ?? 0) : '';
+  const depMins = isEdit ? parseHHMM(leg.depart) : null;
+  document.getElementById('f-depart').value = depMins !== null ? formatHHMM(depMins).slice(0, 5) : '';
+  document.getElementById('f-arrive').value = isEdit ? (leg.arrive && leg.arrive !== '—' ? leg.arrive : '') : '';
+  const arrPicker = document.getElementById('f-arrive-picker');
+  if (arrPicker) {
+    const arrMins = isEdit ? parseHHMM(leg.arrive) : null;
+    arrPicker.value = arrMins !== null ? formatHHMM(arrMins).slice(0, 5) : '';
+  }
+  document.getElementById('f-charge').value = isEdit ? (leg.charge || '') : '';
+  document.getElementById('f-overnight').value = isEdit ? (leg.overnight || '') : '';
   document.getElementById('f-mapurl').value = isEdit ? (leg.mapUrl || '') : '';
-  document.getElementById('f-notes').value = isEdit ? leg.notes : '';
+  document.getElementById('f-notes').value = isEdit ? (leg.notes || '') : '';
+
+  const advDetails = document.getElementById('leg-advanced-details');
+  if (advDetails) advDetails.open = false;
 
   const delBtn = document.getElementById('btn-delete-leg');
   if (isEdit) delBtn.classList.remove('hidden');
   else delBtn.classList.add('hidden');
 
   modal.classList.remove('hidden');
+  refreshIcons(modal);
 }
 
 function updateCpStatusButtons(val, isUserSwitch = false) {
@@ -303,6 +316,7 @@ function openCheckpointModal(legId, cpId) {
   document.getElementById('cp-modal-sub').textContent = `${leg.route} (${leg.date})`;
   document.getElementById('cp-name').value = cp ? cp.name : '';
   document.getElementById('cp-km').value = cp ? (cp.kmFromStart ?? 0) : Math.round((Number(leg.distance) || 0) / 2);
+  document.getElementById('cp-km').dataset.parsedDriveMins = '';
   document.getElementById('cp-stop-mins').value = cp ? (cp.stopMins ?? 0) : 30;
   const resolvedType = cp ? (cp.type || 'rest') : 'rest';
   const preservedStatus = cp ? (cp.status || 'pending') : 'pending';
@@ -444,6 +458,7 @@ function bindEvents() {
           saveState();
           renderKPIs();
           renderItinerary();
+          renderExpenses();
           const m = computeLegMetrics(leg);
           const etaMsg = m.finalETA !== null ? ` · Dự kiến đến ${formatHHMM(m.finalETA)}` : '';
           showToast(`Đã cập nhật "${cp.name}"${etaMsg}`);
@@ -501,6 +516,9 @@ function bindEvents() {
       document.getElementById('btn-cp-now').addEventListener('click', () => {
         document.getElementById('cp-actual-time').value = getCurrentHHMM();
       });
+      document.getElementById('cp-km')?.addEventListener('input', e => {
+        e.target.dataset.parsedDriveMins = '';
+      });
       document.querySelectorAll('.cp-target-preset').forEach(btn => {
         btn.addEventListener('click', () => {
           const inp = document.getElementById('cp-target-bat');
@@ -533,10 +551,11 @@ function bindEvents() {
         };
 
         setBtnState(true, 'Đang phân tích...');
+        const currentCpName = document.getElementById('cp-name')?.value || '';
         const parsed = await parseGoogleMapsForCheckpoint(inputVal, (msg) => {
           fb.className = 'text-[11px] text-amber-800 font-medium leading-relaxed';
           fb.textContent = msg;
-        });
+        }, currentCpName);
 
         if (parsed.error) {
           setBtnState(false);
@@ -547,7 +566,8 @@ function bindEvents() {
 
         if (parsed.mapUrl) document.getElementById('cp-mapurl').value = parsed.mapUrl;
         const nameInput = document.getElementById('cp-name');
-        if (parsed.placeName && !nameInput.value.trim()) {
+        const curName = nameInput.value.trim();
+        if (parsed.placeName && (!curName || /^(xuất phát|đích đến)$/i.test(curName))) {
           const niceLabel = (parsed.area && !normalizeVN(parsed.placeName).includes(normalizeVN(parsed.area.split(',')[0])))
             ? `${parsed.placeName} (${parsed.area})`
             : parsed.placeName;
@@ -568,12 +588,20 @@ function bindEvents() {
         document.getElementById('cp-lat').value = parsed.lat.toFixed(6);
         document.getElementById('cp-lng').value = parsed.lng.toFixed(6);
 
-        // Determine start coordinates from leg.startCoords or first checkpoint
-        const startCoords = (leg && leg.startCoords)
-          ? leg.startCoords
-          : (leg && Array.isArray(leg.checkpoints) && leg.checkpoints[0] && typeof leg.checkpoints[0].lat === 'number' && typeof leg.checkpoints[0].lng === 'number'
-              ? { lat: leg.checkpoints[0].lat, lng: leg.checkpoints[0].lng }
-              : null);
+        const cpTypeVal = document.getElementById('cp-type')?.value || 'rest';
+        if (cpTypeVal === 'start') {
+          setBtnState(false);
+          document.getElementById('cp-km').value = 0;
+          fb.className = 'text-[11px] text-emerald-900 bg-[#edf7ef] border border-[#cbe7d0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
+          fb.textContent = `✓ Đã lưu tọa độ điểm xuất phát (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)}). Bấm "Lưu" để các mốc sau tự tính km từ điểm này.`;
+          return;
+        }
+
+        // Determine start coordinates from first checkpoint or leg.startCoords
+        const firstCp = leg && Array.isArray(leg.checkpoints) ? leg.checkpoints[0] : null;
+        const startCoords = (firstCp && typeof firstCp.lat === 'number' && typeof firstCp.lng === 'number')
+          ? { lat: firstCp.lat, lng: firstCp.lng }
+          : (leg && leg.startCoords ? leg.startCoords : null);
 
         if (startCoords) {
           setBtnState(true, 'Đang tính km...');
@@ -584,17 +612,21 @@ function bindEvents() {
             startCoords.lat, startCoords.lng,
             parsed.lat, parsed.lng
           );
-          const clampedKm = leg.distance > 0 ? Math.min(leg.distance, routeInfo.km) : routeInfo.km;
-          document.getElementById('cp-km').value = clampedKm;
+          const kmInp = document.getElementById('cp-km');
+          kmInp.value = routeInfo.km;
+          kmInp.dataset.parsedDriveMins = String(routeInfo.mins || '');
 
           setBtnState(false);
           const areaSuffix = parsed.area ? ` · ${parsed.area}` : '';
-          fb.className = 'text-[11px] text-emerald-900 bg-[#edf7ef] border border-[#cbe7d0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
-          fb.textContent = `✓ Đã lấy tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)})${areaSuffix} · Cách đầu chặng ${clampedKm} km (~${formatDuration(routeInfo.mins)}, ${routeInfo.source}). Bấm "Lưu" để cập nhật lộ trình.`;
+          const srcNote = parsed.coordSource ? ` (${parsed.coordSource})` : '';
+          fb.className = parsed.coordApprox
+            ? 'text-[11px] text-amber-900 bg-[#fef4e4] border border-[#f5dfc0] rounded-lg px-2 py-1.5 font-medium leading-relaxed'
+            : 'text-[11px] text-emerald-900 bg-[#edf7ef] border border-[#cbe7d0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
+          fb.textContent = `✓ Đã lấy tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)})${srcNote}${areaSuffix} · Cách đầu chặng ${routeInfo.km} km (~${formatDuration(routeInfo.mins)}, ${routeInfo.source}). Bấm "Lưu" để cập nhật lộ trình, KPI & VETC.`;
         } else {
           setBtnState(false);
           fb.className = 'text-[11px] text-emerald-900 bg-[#edf7ef] border border-[#cbe7d0] rounded-lg px-2 py-1.5 font-medium leading-relaxed';
-          fb.textContent = `✓ Đã lưu link & tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)}). Chặng này không có tọa độ xuất phát nên không cần tính km.`;
+          fb.textContent = `✓ Đã lưu link & tọa độ (${parsed.lat.toFixed(4)}, ${parsed.lng.toFixed(4)}). Hãy nhập tọa độ điểm Xuất phát trước hoặc nhập tay số km ở trên nhé.`;
         }
       });
 
@@ -620,6 +652,9 @@ function bindEvents() {
         const batVal = batDepVal !== null ? batDepVal : batArrVal;
         const activityVal = document.getElementById('cp-activity').value.trim();
 
+        const parsedDriveMinsRaw = document.getElementById('cp-km')?.dataset?.parsedDriveMins || '';
+        const parsedDriveMins = parsedDriveMinsRaw !== '' ? Number(parsedDriveMinsRaw) : null;
+
         let targetIdx = -1;
         if (cpId) {
           targetIdx = leg.checkpoints.findIndex(c => c.id === cpId);
@@ -643,6 +678,8 @@ function bindEvents() {
             } else if (statusVal === 'done') {
               newDepTime = actualTimeVal;
             }
+            const nextLat = latRaw !== '' ? parseFloat(latRaw) : curCp.lat;
+            const nextLng = lngRaw !== '' ? parseFloat(lngRaw) : curCp.lng;
             Object.assign(curCp, {
               name,
               kmFromStart: kmVal,
@@ -657,9 +694,12 @@ function bindEvents() {
               targetBattery: targetBatVal,
               activity: activityVal,
               mapUrl: mapUrlVal || curCp.mapUrl || '',
-              lat: latRaw !== '' ? parseFloat(latRaw) : curCp.lat,
-              lng: lngRaw !== '' ? parseFloat(lngRaw) : curCp.lng
+              lat: nextLat,
+              lng: nextLng
             });
+            if (tType === 'start' && typeof nextLat === 'number' && typeof nextLng === 'number' && !Number.isNaN(nextLat) && !Number.isNaN(nextLng)) {
+              leg.startCoords = { lat: nextLat, lng: nextLng };
+            }
           }
         } else {
           const mapUrlVal = document.getElementById('cp-mapurl').value.trim();
@@ -686,11 +726,11 @@ function bindEvents() {
             lng: lngRaw !== '' ? parseFloat(lngRaw) : null
           };
           leg.checkpoints.push(newCp);
-          sortAndRebalanceCheckpoints(leg, newCp.id);
+          sortAndRebalanceCheckpoints(leg, newCp.id, parsedDriveMins);
           targetIdx = leg.checkpoints.findIndex(c => c.id === newCp.id);
         }
         if (cpId) {
-          sortAndRebalanceCheckpoints(leg, cpId);
+          sortAndRebalanceCheckpoints(leg, cpId, parsedDriveMins);
           targetIdx = leg.checkpoints.findIndex(c => c.id === cpId);
         }
 
@@ -712,6 +752,7 @@ function bindEvents() {
         closeCheckpointModal();
         renderKPIs();
         renderItinerary();
+        renderExpenses();
         const m = computeLegMetrics(leg);
         const etaText = m.finalETA !== null ? ` · ETA mới: ${formatHHMM(m.finalETA)}` : '';
         showToast(`Đã cập nhật "${name}"${etaText}`);
@@ -726,11 +767,13 @@ function bindEvents() {
         const cpIdx = cps.findIndex(c => c.id === cpId);
         if (cpIdx === -1) return;
         const [removed] = cps.splice(cpIdx, 1);
+        sortAndRebalanceCheckpoints(leg);
         syncLegStatusFromCheckpoints(leg);
         saveState();
         closeCheckpointModal();
         renderKPIs();
         renderItinerary();
+        renderExpenses();
         showToast(`Đã xóa mốc "${removed.name}"`, {
           duration: 4500,
           undoLabel: 'Hoàn tác',
@@ -739,10 +782,12 @@ function bindEvents() {
             if (!targetLeg) return;
             targetLeg.checkpoints = targetLeg.checkpoints || [];
             targetLeg.checkpoints.splice(Math.min(cpIdx, targetLeg.checkpoints.length), 0, removed);
+            sortAndRebalanceCheckpoints(targetLeg);
             syncLegStatusFromCheckpoints(targetLeg);
             saveState();
             renderKPIs();
             renderItinerary();
+            renderExpenses();
             showToast('Đã khôi phục điểm dừng');
           }
         });
@@ -754,21 +799,36 @@ function bindEvents() {
       document.getElementById('leg-modal').addEventListener('click', e => {
         if (e.target.id === 'leg-modal') closeLegModal();
       });
+      document.getElementById('f-date-picker')?.addEventListener('change', e => {
+        const formatted = formatVietnameseDateFromISO(e.target.value);
+        if (formatted) document.getElementById('f-date').value = formatted;
+      });
+      document.getElementById('f-arrive-picker')?.addEventListener('change', e => {
+        if (e.target.value) document.getElementById('f-arrive').value = e.target.value;
+      });
+      document.querySelectorAll('.leg-quick-depart').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-quick-depart');
+          const inp = document.getElementById('f-depart');
+          if (inp && val) inp.value = val;
+        });
+      });
 
       document.getElementById('leg-form').addEventListener('submit', e => {
         e.preventDefault();
         const id = document.getElementById('f-id').value;
+        const departVal = document.getElementById('f-depart').value.trim() || '—';
         const data = {
           phase: document.getElementById('f-phase').value,
           date: document.getElementById('f-date').value.trim(),
           lunar: document.getElementById('f-lunar').value.trim(),
           route: document.getElementById('f-route').value.trim(),
           distance: Math.max(0, Number(document.getElementById('f-distance').value) || 0),
-          depart: document.getElementById('f-depart').value.trim() || '—',
+          depart: departVal,
+          plannedStartMins: parseHHMM(departVal),
           arrive: document.getElementById('f-arrive').value.trim() || '—',
           charge: document.getElementById('f-charge').value.trim(),
           overnight: document.getElementById('f-overnight').value.trim(),
-          hotel: document.getElementById('f-hotel').value.trim(),
           cost: Math.max(0, Number(document.getElementById('f-cost').value) || 0),
           status: document.getElementById('f-status').value,
           mapUrl: document.getElementById('f-mapurl').value.trim(),
@@ -779,7 +839,16 @@ function bindEvents() {
           const idx = state.legs.findIndex(l => l.id === id);
           if (idx !== -1) {
             const existing = state.legs[idx];
-            state.legs[idx] = { ...existing, id, ...data };
+            const prevDist = Number(existing.distance) || 0;
+            const updated = { ...existing, id, ...data };
+            if (Array.isArray(updated.checkpoints) && updated.checkpoints.length >= 2) {
+              const arrCp = updated.checkpoints.find(c => c.type === 'arrive');
+              if (arrCp && (Number(arrCp.kmFromStart) === prevDist || Number(arrCp.kmFromStart) === 0)) {
+                arrCp.kmFromStart = updated.distance;
+                sortAndRebalanceCheckpoints(updated, arrCp.id);
+              }
+            }
+            state.legs[idx] = updated;
           }
           showToast('Đã lưu cập nhật chặng');
         } else {
@@ -792,6 +861,7 @@ function bindEvents() {
         closeLegModal();
         renderKPIs();
         renderItinerary();
+        renderExpenses();
       });
 
       document.getElementById('btn-delete-leg').addEventListener('click', () => {
@@ -966,54 +1036,12 @@ function bindEvents() {
         }
         const confirmBtn = e.target.closest('[data-action="nm-confirm-inline"]');
         if (confirmBtn) {
-          const legId = confirmBtn.getAttribute('data-leg-id');
-          const cpId = confirmBtn.getAttribute('data-cp-id');
-          const mode = confirmBtn.getAttribute('data-mode');
-          const leg = state.legs.find(l => l.id === legId);
-          if (!leg) return;
-          ensureLegCheckpoints(leg);
-          const idx = leg.checkpoints.findIndex(c => c.id === cpId);
-          if (idx === -1) return;
-          const cp = leg.checkpoints[idx];
-          const batRaw = (document.getElementById('nm-bat-input')?.value || '').trim();
-          const batVal = batRaw === '' ? null : Math.min(100, Math.max(0, Number(batRaw)));
-          const nowStr = getCurrentHHMM();
-
-          if (mode === 'depart') {
-            cp.status = 'done';
-            cp.actualTime = nowStr;
-            cp.actualDepartTime = nowStr;
-            if (batVal !== null) {
-              cp.batteryDepart = batVal;
-              cp.batteryPct = batVal;
-              state.batteryPct = batVal;
-              renderEstimator();
-            }
-            for (let i = 0; i < idx; i++) {
-              if (leg.checkpoints[i].status !== 'done') leg.checkpoints[i].status = 'done';
-            }
-          } else {
-            cp.status = cp.type === 'arrive' ? 'done' : 'active';
-            cp.actualTime = nowStr;
-            cp.actualArriveTime = nowStr;
-            if (batVal !== null) {
-              cp.batteryArrive = batVal;
-              cp.batteryPct = batVal;
-              state.batteryPct = batVal;
-              renderEstimator();
-            }
-            for (let i = 0; i < idx; i++) {
-              if (leg.checkpoints[i].status !== 'done') leg.checkpoints[i].status = 'done';
-            }
-          }
-
-          nextMilestoneInlineMode = null;
-          syncLegStatusFromCheckpoints(leg);
-          saveState();
-          renderKPIs();
-          renderItinerary();
-          const verb = mode === 'depart' ? 'Đã xuất phát từ' : 'Đã đến';
-          showToast(`${verb} "${cp.name}"${batVal !== null ? ` · Pin ${batVal}%` : ''}`);
+          performCheckpointCheckIn(
+            confirmBtn.getAttribute('data-leg-id'),
+            confirmBtn.getAttribute('data-cp-id'),
+            confirmBtn.getAttribute('data-mode'),
+            document.getElementById('nm-bat-input')?.value || ''
+          );
         }
       });
 
@@ -1373,9 +1401,12 @@ ${chg.mapUrl}`;
         state.batteryPct = 85;
         state.driveMode = 'real360';
         state.driveModeRanges = { ...DEFAULT_DRIVE_MODE_RANGES };
+        state.vetcRatePerKm = 1200;
         state.activePhase = 'all';
         state.expandedLegs = {};
+        state.expandedNotes = {};
         state.loadedFileName = '';
+        nextMilestoneInlineMode = null;
         loadedFileHandle = null;
         chargersList = [];
         saveChargers();
@@ -1483,6 +1514,7 @@ ${chg.mapUrl}`;
     initTheme();
     loadState();
     initTripsStore();
+    applyVehicleType(state.vehicleType, false);
     loadChargers();
     bindEvents();
     bindEnhancementEvents();

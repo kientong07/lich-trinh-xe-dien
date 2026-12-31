@@ -46,6 +46,92 @@ function toggleTheme() {
 }
 
 // =========================================================
+// 1b. Vehicle Type Switch (EV ⚡ ⇄ Gas ⛽)
+// =========================================================
+function applyVehicleType(type, persist = true) {
+  const mode = type === 'gas' ? 'gas' : 'ev';
+  state.vehicleType = mode;
+  document.documentElement.setAttribute('data-vehicle', mode);
+
+  const sw = document.getElementById('btn-vehicle-switch');
+  if (sw) {
+    const isGas = mode === 'gas';
+    sw.setAttribute('data-mode', mode);
+    sw.setAttribute('aria-checked', isGas ? 'true' : 'false');
+    sw.setAttribute('title', isGas
+      ? 'Đang chọn: Xe xăng (ẩn mục pin/sạc) · Bấm để chuyển sang Xe điện'
+      : 'Đang chọn: Xe điện · Bấm để chuyển sang Xe xăng');
+  }
+
+  const chargeLbl = document.getElementById('f-charge-label');
+  if (chargeLbl) {
+    chargeLbl.textContent = mode === 'gas' ? 'Điểm dừng & ăn uống dự kiến' : 'Điểm sạc & ăn trưa dự kiến';
+  }
+  const legAdvLbl = document.getElementById('leg-advanced-summary-label');
+  if (legAdvLbl) {
+    legAdvLbl.textContent = mode === 'gas'
+      ? 'Tùy chọn thêm (trạng thái, chi phí, điểm dừng, ghi chú)'
+      : 'Tùy chọn thêm (trạng thái, chi phí, điểm sạc, ghi chú)';
+  }
+  const expNoteInp = document.getElementById('exp-note');
+  if (expNoteInp) {
+    expNoteInp.placeholder = mode === 'gas'
+      ? 'VD: Nạp ví VETC, Đổ xăng, Ăn trưa...'
+      : 'VD: Nạp ví VETC, Sạc nhanh DC, Ăn trưa...';
+  }
+  const tripVehInp = document.getElementById('input-trip-vehicle');
+  if (tripVehInp) {
+    tripVehInp.placeholder = mode === 'gas'
+      ? 'VD: Xe xăng · 7 chỗ (tự lái)'
+      : 'VD: Xe điện (thực tế ~360 km)';
+  }
+  const cpActInp = document.getElementById('cp-activity');
+  if (cpActInp) {
+    cpActInp.placeholder = mode === 'gas' ? 'VD: Đổ xăng, ăn trưa, nghỉ ngơi...' : 'VD: Đang sạc 250kW, bé ngủ...';
+  }
+  const zaloItinLbl = document.getElementById('zalo-opt-itinerary-label');
+  if (zaloItinLbl) {
+    zaloItinLbl.textContent = mode === 'gas' ? 'Kèm tiến độ lộ trình' : 'Kèm lộ trình & hiệu suất pin';
+  }
+
+  if (mode === 'gas' && state.activeTab === 'chargers') {
+    switchTab('itinerary');
+  }
+
+  const curExpCat = document.getElementById('exp-category')?.value || '';
+  const nextExpCat = (mode === 'gas' && curExpCat === 'Sạc điện')
+    ? 'Đổ xăng'
+    : ((mode === 'ev' && curExpCat === 'Đổ xăng') ? 'Sạc điện' : (curExpCat || undefined));
+  if (typeof renderExpenseCategoryChips === 'function') {
+    renderExpenseCategoryChips(nextExpCat);
+  }
+
+  if (persist) {
+    const list = Array.isArray(state.expenses) ? state.expenses : [];
+    if (mode === 'gas' && state.expenseFilter === 'Sạc điện' && !list.some(e => e.category === 'Sạc điện')) {
+      state.expenseFilter = 'all';
+    } else if (mode === 'ev' && state.expenseFilter === 'Đổ xăng' && !list.some(e => e.category === 'Đổ xăng')) {
+      state.expenseFilter = 'all';
+    }
+    saveState();
+    renderKPIs();
+    renderItinerary();
+    renderExpenses();
+    renderChecklist();
+    const carModal = document.getElementById('car-mode-modal');
+    if (carModal && !carModal.classList.contains('hidden')) renderCarMode();
+  }
+
+  requestAnimationFrame(() => updateNavSlidingPill(state.activeTab));
+}
+
+function toggleVehicleType() {
+  const next = isGasMode() ? 'ev' : 'gas';
+  applyVehicleType(next, true);
+  showToast(next === 'gas' ? 'Chế độ Xe xăng · Đã ẩn các mục pin & trạm sạc' : 'Chế độ Xe điện · Đã bật theo dõi pin & trạm sạc');
+}
+
+// =========================================================
 // 2. Mobile Header Overflow Menu
 // =========================================================
 function closeHeaderMoreMenu() {
@@ -69,13 +155,18 @@ function toggleHeaderMoreMenu() {
 // 3. Quick Expense from Checkpoint / Next Milestone / Car Mode
 // =========================================================
 function detectSmartExpenseCategory(cp) {
-  if (!cp) return 'Sạc điện';
+  const gas = isGasMode();
+  if (!cp) return gas ? 'Đổ xăng' : 'Sạc điện';
   const hay = normalizeVN(`${cp.name || ''} ${cp.activity || ''}`);
-  if (cp.type === 'charge' || /\b(sac|vinfast|tram sac|tru sac|ev|dc)\b/.test(hay)) return 'Sạc điện';
+  if (gas) {
+    if (/\b(xang|petrolimex|pvoil|do xang|cay xang|tram xang)\b/.test(hay)) return 'Đổ xăng';
+  } else {
+    if (cp.type === 'charge' || /\b(sac|vinfast|tram sac|tru sac|ev|dc)\b/.test(hay)) return 'Sạc điện';
+  }
   if (cp.type === 'lunch' || /\b(an|com|pho|bun|quan|nha hang|cafe|ca phe|trua|toi|sang|buffet)\b/.test(hay)) return 'Ăn uống';
   if (/\b(vetc|thu phi|cau duong|bot|cao toc)\b/.test(hay)) return 'VETC / Cầu đường';
   if (cp.type === 'arrive' || /\b(khach san|hotel|resort|homestay|nha nghi)\b/.test(hay)) return 'Khách sạn';
-  return 'Sạc điện';
+  return gas ? 'Đổ xăng' : 'Sạc điện';
 }
 
 function openQuickExpenseForLeg(legId, cp = null) {
@@ -120,6 +211,7 @@ function captureCurrentTripSnapshot(id) {
     driveMode: state.driveMode,
     driveModeRanges: normalizeDriveModeRanges(state.driveModeRanges),
     vetcRatePerKm: state.vetcRatePerKm,
+    vehicleType: state.vehicleType === 'gas' ? 'gas' : 'ev',
     loadedFileName: state.loadedFileName || ''
   };
 }
@@ -195,14 +287,18 @@ function applyTripSnapshotToState(trip) {
   state.driveMode = trip.driveMode || 'real360';
   state.driveModeRanges = normalizeDriveModeRanges(trip.driveModeRanges);
   state.vetcRatePerKm = typeof trip.vetcRatePerKm === 'number' ? trip.vetcRatePerKm : 1200;
+  state.vehicleType = trip.vehicleType === 'gas' ? 'gas' : 'ev';
   state.loadedFileName = trip.loadedFileName || '';
   state.activePhase = 'all';
   state.expenseFilter = 'all';
   state.expandedLegs = {};
+  state.expandedNotes = {};
+  nextMilestoneInlineMode = null;
   loadedFileHandle = null;
   _suppressTripSync = false;
 
   tripsStore.activeTripId = trip.id;
+  applyVehicleType(state.vehicleType, false);
   saveState();
   renderTripMeta();
   renderKPIs();
@@ -294,6 +390,7 @@ function createNewTrip() {
     driveMode: state.driveMode || 'real360',
     driveModeRanges: normalizeDriveModeRanges(state.driveModeRanges),
     vetcRatePerKm: state.vetcRatePerKm || 1200,
+    vehicleType: state.vehicleType === 'gas' ? 'gas' : 'ev',
     loadedFileName: ''
   };
   tripsStore.trips.unshift(newTrip);
@@ -369,6 +466,7 @@ function handleImportJSONAsNewTripFile(file) {
         driveMode: parsed.driveMode || 'real360',
         driveModeRanges: normalizeDriveModeRanges(parsed.driveModeRanges),
         vetcRatePerKm: typeof parsed.vetcRatePerKm === 'number' ? Math.round(parsed.vetcRatePerKm) : 1200,
+        vehicleType: parsed.vehicleType === 'gas' ? 'gas' : 'ev',
         loadedFileName: file.name || ''
       };
       tripsStore.trips.unshift(newTrip);
@@ -477,6 +575,8 @@ function renderCarMode() {
     : (cp.batteryArrive ?? estBat ?? state.batteryPct);
   const quickChips = actionType === 'depart' ? [80, 85, 90, 95, 100] : [15, 20, 30, 40, 50];
 
+  const gas = isGasMode();
+
   body.innerHTML = `
     <div class="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-between gap-4 sm:gap-5 py-2">
       <!-- Leg context & progress -->
@@ -502,7 +602,7 @@ function renderCarMode() {
 
         <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">${escapeHtml(cp.name)}</h2>
 
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+        <div class="grid ${gas ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5 sm:gap-3 pt-1">
           <div class="rounded-2xl bg-[#272421] border border-stone-700/60 p-3 sm:p-4">
             <div class="text-[11px] sm:text-xs font-medium text-stone-400">Cự ly tới mốc</div>
             <div class="mt-1 text-xl sm:text-3xl font-extrabold text-white tabular-nums">${distDisplay}</div>
@@ -513,14 +613,14 @@ function renderCarMode() {
             <div class="mt-1 text-xl sm:text-3xl font-extrabold text-amber-300 tabular-nums">${etaMins !== null && etaMins !== undefined ? formatHHMM(etaMins) : '—'}</div>
             <div class="text-[10.5px] text-stone-400 tabular-nums truncate mt-0.5">${m.finalETA !== null ? `Đích ${formatHHMM(m.finalETA)}` : 'Theo kế hoạch'}</div>
           </div>
-          <div class="rounded-2xl bg-[#272421] border border-stone-700/60 p-3 sm:p-4">
+          ${!gas ? `<div class="rounded-2xl bg-[#272421] border border-stone-700/60 p-3 sm:p-4">
             <div class="text-[11px] sm:text-xs font-medium text-stone-400">Pin dự kiến</div>
             <div class="mt-1 text-xl sm:text-3xl font-extrabold tabular-nums ${batColor}">${estBat !== null && estBat !== undefined ? `~${estBat}%` : '—'}</div>
             <div class="text-[10.5px] text-stone-400 tabular-nums truncate mt-0.5">${cp.targetBattery ? `Sạc lên ${cp.targetBattery}%` : (m.isBatCalibrated ? 'Hiệu chuẩn' : getDriveModeMeta(state.driveMode).label)}</div>
-          </div>
+          </div>` : ''}
         </div>
 
-        ${carModeActionOpen ? `
+        ${(!gas && carModeActionOpen) ? `
           <div class="rounded-2xl bg-[#152920] border border-emerald-700/60 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <label for="car-bat-input" class="text-xs sm:text-sm font-bold text-emerald-200">
@@ -549,7 +649,7 @@ function renderCarMode() {
             <i data-lucide="navigation" class="w-5 h-5 text-emerald-400"></i>
             <span>Mở Google Maps</span>
           </a>` : `<button type="button" disabled class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-stone-800 text-stone-500 text-base font-bold">Chưa có link Maps</button>`}
-          <button type="button" data-car-action="toggle-checkin" class="inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-stone-950 text-base sm:text-lg font-extrabold shadow-lg transition cursor-pointer">
+          <button type="button" data-car-action="${gas ? 'confirm-checkin' : 'toggle-checkin'}" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" data-mode="${actionType}" class="inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-stone-950 text-base sm:text-lg font-extrabold shadow-lg transition cursor-pointer">
             <i data-lucide="${actionType === 'depart' ? 'play' : 'check-circle-2'}" class="w-5 h-5"></i>
             <span>${actionLabel}</span>
           </button>
@@ -594,6 +694,9 @@ function closeCarMode() {
 function bindEnhancementEvents() {
   // Theme toggle
   document.getElementById('btn-toggle-theme')?.addEventListener('click', toggleTheme);
+
+  // Vehicle type toggle (EV ⚡ ⇄ Gas ⛽)
+  document.getElementById('btn-vehicle-switch')?.addEventListener('click', toggleVehicleType);
 
   // Mobile header overflow menu
   document.getElementById('btn-header-more')?.addEventListener('click', (e) => {
@@ -688,52 +791,16 @@ function bindEnhancementEvents() {
       return;
     }
     if (act === 'confirm-checkin') {
-      const lid = actBtn.getAttribute('data-leg-id');
-      const cid = actBtn.getAttribute('data-cp-id');
-      const mode = actBtn.getAttribute('data-mode');
-      const leg = state.legs.find(l => l.id === lid);
-      if (!leg) return;
-      ensureLegCheckpoints(leg);
-      const idx = leg.checkpoints.findIndex(c => c.id === cid);
-      if (idx === -1) return;
-      const cp = leg.checkpoints[idx];
-      const batRaw = (document.getElementById('car-bat-input')?.value || '').trim();
-      const batVal = batRaw === '' ? null : Math.min(100, Math.max(0, Number(batRaw)));
-      const nowStr = getCurrentHHMM();
-
-      if (mode === 'depart') {
-        cp.status = 'done';
-        cp.actualTime = nowStr;
-        cp.actualDepartTime = nowStr;
-        if (batVal !== null) {
-          cp.batteryDepart = batVal;
-          cp.batteryPct = batVal;
-          state.batteryPct = batVal;
-          renderEstimator();
-        }
-      } else {
-        cp.status = cp.type === 'arrive' ? 'done' : 'active';
-        cp.actualTime = nowStr;
-        cp.actualArriveTime = nowStr;
-        if (batVal !== null) {
-          cp.batteryArrive = batVal;
-          cp.batteryPct = batVal;
-          state.batteryPct = batVal;
-          renderEstimator();
-        }
+      const done = performCheckpointCheckIn(
+        actBtn.getAttribute('data-leg-id'),
+        actBtn.getAttribute('data-cp-id'),
+        actBtn.getAttribute('data-mode'),
+        document.getElementById('car-bat-input')?.value || ''
+      );
+      if (done) {
+        carModeActionOpen = false;
+        renderCarMode();
       }
-      for (let i = 0; i < idx; i++) {
-        if (leg.checkpoints[i].status !== 'done') leg.checkpoints[i].status = 'done';
-      }
-
-      carModeActionOpen = false;
-      syncLegStatusFromCheckpoints(leg);
-      saveState();
-      renderKPIs();
-      renderItinerary();
-      renderCarMode();
-      const verb = mode === 'depart' ? 'Đã xuất phát từ' : 'Đã đến';
-      showToast(`${verb} "${cp.name}"${batVal !== null ? ` · Pin ${batVal}%` : ''}`);
     }
   });
 }
