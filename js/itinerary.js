@@ -307,45 +307,30 @@ function cycleStatus(legId) {
 function renderTripMeta() {
   const meta = state.tripMeta || {};
   const hasTripData = Boolean(meta.title || meta.badge || meta.vehicle || meta.travelers || state.legs.length > 0);
-  const badgeEl = document.getElementById('trip-meta-badge');
   const titleEl = document.getElementById('trip-meta-title');
   const welcomeEl = document.getElementById('trip-welcome-line');
-  const subRowEl = document.getElementById('trip-meta-sub-row');
-  const vehEl = document.getElementById('trip-meta-vehicle');
-  const vehWrap = document.getElementById('trip-meta-vehicle-wrap');
-  const travEl = document.getElementById('trip-meta-travelers');
-  const travWrap = document.getElementById('trip-meta-travelers-wrap');
+  const compactEl = document.getElementById('trip-meta-compact-line');
 
-  if (badgeEl) {
-    if (!hasTripData) {
-      badgeEl.textContent = 'Chào mừng đến với Lịch trình';
-      badgeEl.parentElement.classList.remove('hidden');
-    } else {
-      badgeEl.textContent = meta.badge || '';
-      badgeEl.parentElement.classList.toggle('hidden', !meta.badge);
-    }
-  }
   if (titleEl) {
     const rawTitle = meta.title || 'Lịch trình';
     const formatted = escapeHtml(rawTitle)
       .replace(/⇄/g, '<span class="text-emerald-600">⇄</span>')
       .replace(/→/g, '<span class="text-emerald-600">→</span>');
-    titleEl.innerHTML = formatted;
+    const titleTrack = titleEl.querySelector('.marquee-track');
+    if (titleTrack) titleTrack.innerHTML = formatted;
+    else titleEl.innerHTML = formatted;
     document.title = meta.title ? `${meta.title} · Lịch trình` : 'Lịch trình';
   }
   if (welcomeEl) {
     welcomeEl.classList.toggle('hidden', hasTripData);
   }
-  if (vehEl && vehWrap) {
-    vehEl.textContent = meta.vehicle || '';
-    vehWrap.classList.toggle('hidden', !meta.vehicle);
-  }
-  if (travEl && travWrap) {
-    travEl.textContent = meta.travelers || '';
-    travWrap.classList.toggle('hidden', !meta.travelers);
-  }
-  if (subRowEl) {
-    subRowEl.classList.toggle('hidden', !meta.vehicle && !meta.travelers);
+  if (compactEl) {
+    const parts = [meta.badge, meta.vehicle, meta.travelers].map(s => String(s || '').trim()).filter(Boolean);
+    const compactTrack = compactEl.querySelector('.marquee-track');
+    const text = parts.join(' · ');
+    if (compactTrack) compactTrack.textContent = text;
+    else compactEl.textContent = text;
+    compactEl.classList.toggle('hidden', parts.length === 0);
   }
   const fileBadge = document.getElementById('loaded-file-badge');
   const fileNameEl = document.getElementById('loaded-file-name');
@@ -358,6 +343,7 @@ function renderTripMeta() {
       fileBadge.classList.add('hidden');
     }
   }
+  scheduleAutoMarquee();
 }
 
 function openTripMetaModal() {
@@ -403,6 +389,7 @@ function renderKPIs() {
   if (kpiCostSub) kpiCostSub.textContent = `${expCount} khoản • Dự kiến: ${formatNumber(plannedCost)} đ`;
   document.getElementById('kpi-checklist-text').textContent = `${doneCheck} / ${totalCheck} mục`;
   document.getElementById('kpi-checklist-sub').textContent = `Hoàn thành ${checkPct}%`;
+  scheduleAutoMarquee();
 }
 
 function diffHHMM(startStr, endStr) {
@@ -664,6 +651,13 @@ function renderNextMilestone(metricsMap = null) {
             <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
             <span>Maps</span>
           </a>` : ''}
+          <button type="button" data-action="nm-quick-expense" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" title="Ghi nhanh chi tiêu tại mốc này" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-sky-50 border border-stone-200/80 text-sky-800 text-[11px] font-semibold transition cursor-pointer">
+            <i data-lucide="wallet" class="w-3 h-3 text-sky-600"></i>
+            <span class="hidden sm:inline">+ Chi tiêu</span>
+          </button>
+          <button type="button" data-action="nm-car-mode" title="Mở Chế độ lái xe chữ lớn" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white hover:bg-stone-100 border border-stone-200/80 text-stone-700 text-[11px] font-semibold transition cursor-pointer">
+            <i data-lucide="maximize-2" class="w-3 h-3 text-emerald-600"></i>
+          </button>
           <button type="button" data-action="nm-edit-cp" data-leg-id="${escapeHtml(leg.id)}" data-cp-id="${escapeHtml(cp.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-stone-50 border border-stone-200/80 text-stone-600 text-[11px] font-medium transition cursor-pointer">
             <i data-lucide="pencil" class="w-3 h-3"></i>
             <span>Sửa</span>
@@ -1270,7 +1264,24 @@ function renderItinerary() {
           </div>
         </div>
 
-        ${leg.notes ? `<div class="mt-3 px-3 py-2 rounded-xl bg-stone-50 border border-stone-100 text-xs text-stone-600 leading-relaxed"><span class="font-semibold text-stone-700">Ghi chú: </span>${escapeHtml(leg.notes)}</div>` : ''}
+        ${leg.notes ? (() => {
+          const isNoteOpen = Boolean(state.expandedNotes && state.expandedNotes[leg.id]);
+          return `
+            <div class="mt-3 rounded-xl bg-stone-50 border border-stone-200/70 overflow-hidden">
+              <button type="button" data-action="toggle-leg-note" data-id="${escapeHtml(leg.id)}" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs hover:bg-stone-100/70 transition cursor-pointer">
+                <span class="inline-flex items-center gap-1.5 min-w-0 flex-1">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                  <span class="font-semibold text-stone-700 shrink-0">Ghi chú</span>
+                  ${!isNoteOpen ? `<span data-no-marquee class="text-stone-500 truncate">· ${escapeHtml(leg.notes)}</span>` : ''}
+                </span>
+                <span class="inline-flex items-center gap-1 text-[10.5px] font-medium text-stone-500 shrink-0">
+                  <span>${isNoteOpen ? 'Thu gọn' : 'Mở rộng'}</span>
+                  <i data-lucide="${isNoteOpen ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                </span>
+              </button>
+              ${isNoteOpen ? `<div class="px-3 pb-2.5 pt-1 border-t border-stone-200/60 text-xs text-stone-600 leading-relaxed whitespace-pre-line">${escapeHtml(leg.notes)}</div>` : ''}
+            </div>`;
+        })() : ''}
       </article>
     `;
   }).join('');

@@ -1,4 +1,4 @@
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 const CACHE_NAME = `tet-roadtrip-v${APP_VERSION}`;
 const CDN_CACHE_NAME = 'tet-roadtrip-cdn-v1';
 const ALLOWED_CDN_HOSTS = [
@@ -21,6 +21,7 @@ const CORE_ASSETS = [
   './js/maps-parser.js',
   './js/itinerary.js',
   './js/modules.js',
+  './js/enhancements.js',
   './js/app.js',
   './js/pwa-updater.js',
   './icons/icon-192.png',

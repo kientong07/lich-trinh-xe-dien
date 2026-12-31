@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "updated": "2026-12-31",
-  "notes": "v1.5.0: Lưới Bento 4 thẻ giai đoạn, đổi 'Ở quê' thành 'Tại điểm đến' (tự quy đổi JSON cũ), thẻ cột mốc dừng chơi nổi bật, sắp xếp thứ tự chặng ↑↓, đồng nhất 4 ô KPI, sửa lỗi giờ checkpoint/Esc/mobile và tối ưu hiệu năng."
+  "notes": "v1.6.0: Chế độ Ban đêm (Dark Mode), Chế độ lái xe chữ lớn (Car Mode), Quản lý nhiều chuyến đi (Trip Switcher), Ghi nhanh chi tiêu từ checkpoint, Hoàn tác (Undo) mọi thao tác xóa, Header mobile siêu gọn kèm chữ tự chạy khi tràn, thu gọn Ghi chú chặng và nâng cấp emoji xuất Zalo."
 }

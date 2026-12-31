@@ -36,120 +36,168 @@
       }
     };
   </script>
+  <script>
+    try {
+      if (localStorage.getItem('tet2027_vf6_theme_v1') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body class="min-h-screen antialiased">
   <!-- Bento Modern Header -->
   <header class="bg-[#f6f4ef] text-stone-900">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-2.5 sm:pt-5 pb-2 sm:pb-3.5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="space-y-1.5 min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200/80 shadow-xs text-[11px] sm:text-xs font-semibold text-stone-700">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-              <span id="trip-meta-badge">Chào mừng đến với Lịch trình</span>
-            </div>
-            <button id="btn-edit-trip-meta" type="button" title="Sửa tên và thông tin chuyến đi" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-stone-200/80 text-[11px] font-semibold text-stone-600 transition cursor-pointer active:scale-95">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-2.5 sm:pt-4 pb-1.5 sm:pb-3 space-y-2">
+      <!-- Row 1: Trip Title (marquee) + Chuyến đi button -->
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <h1 id="trip-meta-title" class="marquee-box flex-1 min-w-0 text-lg sm:text-2xl font-extrabold tracking-tight leading-snug text-stone-900 cursor-pointer hover:text-stone-700 transition" title="Bấm để sửa tiêu đề chuyến đi">
+              <span class="marquee-track">Lịch trình</span>
+            </h1>
+            <button id="btn-edit-trip-meta" type="button" title="Sửa tên và thông tin chuyến đi" aria-label="Sửa tên và thông tin chuyến đi" class="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/90 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-stone-200/80 text-stone-500 transition cursor-pointer active:scale-95 shrink-0">
               <i data-lucide="pencil" class="w-3 h-3"></i>
-              <span>Sửa tiêu đề</span>
             </button>
-            <div class="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white/90 border border-stone-200/80 shadow-xs text-[11px] font-semibold text-stone-600">
-              <span id="app-version-label" class="tabular-nums text-stone-700">v1.5.0</span>
-              <button id="check-update-btn" type="button" title="Kiểm tra cập nhật ứng dụng" aria-label="Kiểm tra cập nhật ứng dụng" class="w-5 h-5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 inline-flex items-center justify-center transition cursor-pointer active:scale-90">
-                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-              </button>
-            </div>
-            <span id="loaded-file-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#edf7ef] border border-[#cbe7d0] text-[11px] font-semibold text-emerald-800 max-w-[220px] truncate" title="File JSON đang nạp">
-              <i data-lucide="file-json" class="w-3 h-3 shrink-0"></i>
-              <span id="loaded-file-name" class="truncate"></span>
-            </span>
           </div>
-          <h1 id="trip-meta-title" class="text-xl sm:text-3xl font-extrabold tracking-tight leading-tight text-stone-900 cursor-pointer hover:text-stone-700 transition" title="Bấm để sửa tiêu đề chuyến đi">
-            Lịch trình
-          </h1>
-          <p id="trip-welcome-line" class="text-xs sm:text-sm text-stone-500">
-            Chào mừng bạn! Hãy nạp file JSON lịch trình để bắt đầu theo dõi lộ trình, trạm sạc và chi tiêu.
+          <p id="trip-welcome-line" class="text-[11px] sm:text-xs text-stone-500 truncate mt-0.5">
+            Nạp file JSON lịch trình hoặc tạo chặng mới để bắt đầu.
           </p>
-          <p id="trip-meta-sub-row" class="hidden text-xs sm:text-sm text-stone-500 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-            <span id="trip-meta-vehicle-wrap" class="hidden inline-flex items-center gap-1 font-medium text-stone-600"><i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span id="trip-meta-vehicle"></span></span>
-            <span id="trip-meta-travelers-wrap" class="hidden inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i><span id="trip-meta-travelers"></span></span>
+          <p id="trip-meta-compact-line" class="hidden marquee-box text-[11px] sm:text-xs text-stone-500 mt-0.5">
+            <span class="marquee-track"></span>
           </p>
         </div>
 
-        <div class="grid grid-cols-[1fr_auto_auto_auto_auto] sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-          <button id="btn-open-add" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer whitespace-nowrap">
-            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
-            <span>Thêm chặng</span>
-          </button>
-          <button id="btn-open-zalo" type="button" title="Tóm tắt hành trình & chi tiêu gửi Zalo" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl bg-[#edf7ef] hover:bg-[#ddf0e0] active:scale-[0.98] border border-[#cbe7d0] text-emerald-800 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
-            <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Zalo</span>
-          </button>
-          <button id="btn-export" type="button" title="Xuất / Lưu đè đúng file JSON đã nạp" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap">
-            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Xuất<span class="hidden sm:inline"> JSON</span></span>
-          </button>
-          <button id="btn-import-trigger" type="button" title="Nạp file JSON lịch trình" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap">
-            <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Nhập</span>
-          </button>
-          <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
-          <button id="btn-open-reset" type="button" title="Xóa toàn bộ dữ liệu hiện tại" class="inline-flex items-center justify-center px-2.5 py-2 rounded-2xl bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:scale-[0.98] border border-stone-200/90 text-stone-500 text-xs sm:text-sm transition cursor-pointer">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
+        <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+          <div class="hidden sm:inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white/90 border border-stone-200/80 shadow-xs text-[11px] font-semibold text-stone-600">
+            <span id="app-version-label" class="tabular-nums text-stone-700">v1.6.0</span>
+            <button id="check-update-btn" type="button" title="Kiểm tra cập nhật ứng dụng" aria-label="Kiểm tra cập nhật ứng dụng" class="w-5 h-5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 inline-flex items-center justify-center transition cursor-pointer active:scale-90">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <button id="btn-open-trips" type="button" title="Chuyển đổi / Quản lý nhiều chuyến đi" aria-label="Quản lý chuyến đi" class="inline-flex items-center justify-center gap-1 min-w-8 h-8 px-2 rounded-full bg-white/90 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-stone-200/80 shadow-xs text-[11px] font-semibold text-stone-700 transition cursor-pointer active:scale-95">
+            <i data-lucide="folder-kanban" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+            <span id="trip-count-badge" class="hidden px-1 py-0 rounded-full bg-emerald-600 text-white text-[9.5px] font-bold tabular-nums leading-tight">1</span>
           </button>
         </div>
       </div>
 
-      <!-- Pastel Bento KPI Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mt-2.5 sm:mt-4">
+      <!-- Row 2: Actions (left) + Theme & More Buttons (right) -->
+      <div class="flex items-center justify-between gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <button id="btn-open-add" type="button" class="inline-flex items-center justify-center gap-1 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer whitespace-nowrap shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+            <span>Thêm chặng</span>
+          </button>
+          <button id="btn-open-car-mode" type="button" title="Màn hình lái xe chữ lớn (Android Box / Ô tô)" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer whitespace-nowrap shrink-0">
+            <i data-lucide="gauge" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+            <span>Lái xe</span>
+          </button>
+          <button id="btn-open-zalo" type="button" title="Tóm tắt hành trình & chi tiêu gửi Zalo" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-[#edf7ef] hover:bg-[#ddf0e0] active:scale-[0.98] border border-[#cbe7d0] text-emerald-800 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
+            <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Zalo</span>
+          </button>
+          <button id="btn-export" type="button" title="Xuất / Lưu đè đúng file JSON đã nạp" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-sm font-medium transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Xuất JSON</span>
+          </button>
+          <button id="btn-import-trigger" type="button" title="Nạp file JSON lịch trình" class="hidden sm:inline-flex items-center justify-center gap-1 px-3 py-2 rounded-2xl bg-white hover:bg-stone-100 active:scale-[0.98] border border-stone-200/90 text-stone-700 text-sm font-medium transition cursor-pointer whitespace-nowrap">
+            <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Nhập</span>
+          </button>
+          <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btn-open-reset" type="button" title="Xóa toàn bộ dữ liệu hiện tại" class="hidden sm:inline-flex items-center justify-center px-2.5 py-2 rounded-2xl bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:scale-[0.98] border border-stone-200/90 text-stone-500 text-sm transition cursor-pointer">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Theme & Overflow Menu -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-toggle-theme" type="button" title="Chuyển sang chế độ Ban đêm" aria-label="Chuyển sang chế độ Ban đêm" class="w-8 h-8 rounded-full bg-white/90 hover:bg-stone-100 border border-stone-200/80 shadow-xs inline-flex items-center justify-center text-stone-600 transition cursor-pointer active:scale-90">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+          </button>
+          <!-- Mobile Overflow Menu (⋯) -->
+          <div id="header-more-wrap" class="relative sm:hidden">
+            <button id="btn-header-more" type="button" aria-expanded="false" aria-label="Thêm tùy chọn" title="Thêm tùy chọn" class="w-8 h-8 rounded-full bg-white/90 hover:bg-stone-100 border border-stone-200/80 shadow-xs inline-flex items-center justify-center text-stone-700 transition cursor-pointer active:scale-95">
+              <i data-lucide="ellipsis" class="w-4 h-4"></i>
+            </button>
+            <div id="header-more-menu" class="hidden absolute right-0 mt-1.5 w-56 rounded-2xl bg-white border border-stone-200/90 shadow-xl py-1.5 z-50">
+              <div id="loaded-file-badge" class="hidden px-3.5 py-1.5 border-b border-stone-100 mb-1 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 truncate">
+                <i data-lucide="file-json" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="loaded-file-name" class="truncate"></span>
+              </div>
+              <button type="button" data-more-action="import" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-600"></i><span>Nhập file JSON</span>
+              </button>
+              <button type="button" data-more-action="export" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-sky-600"></i><span>Xuất / Lưu JSON</span>
+              </button>
+              <button type="button" data-more-action="edit-meta" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="pencil" class="w-3.5 h-3.5 text-stone-500"></i><span>Sửa tiêu đề chuyến đi</span>
+              </button>
+              <button type="button" data-more-action="check-update" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-100 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="inline-flex items-center gap-2.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i><span>Kiểm tra cập nhật</span></span>
+                <span id="menu-version-label" class="text-[10.5px] font-bold text-stone-400 tabular-nums">v1.6.0</span>
+              </button>
+              <div class="my-1 border-t border-stone-100"></div>
+              <button type="button" data-more-action="reset" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Xóa trắng dữ liệu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Pastel Bento KPI Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-3 mt-2 sm:mt-4">
         <!-- Sage Green Tile -->
-        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-[#ddf0e0] border border-[#c4e4c9] p-2.5 sm:p-4 min-w-0">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-emerald-900/75">
+        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-[#ddf0e0] border border-[#c4e4c9] p-2 sm:p-4 min-w-0">
+          <div class="flex items-center justify-between text-[10.5px] sm:text-xs font-medium text-emerald-900/75">
             <span class="truncate">Tiến độ</span>
-            <span class="kpi-tile-icon w-6 h-6 rounded-full bg-white/75 flex items-center justify-center shrink-0">
-              <i data-lucide="flag" class="w-3.5 h-3.5 text-emerald-700"></i>
+            <span class="kpi-tile-icon w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/75 flex items-center justify-center shrink-0">
+              <i data-lucide="flag" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-700"></i>
             </span>
           </div>
-          <div id="kpi-progress-text" class="mt-1 text-lg sm:text-2xl font-extrabold text-emerald-950 tabular-nums truncate">0 / 0 chặng</div>
-          <div class="mt-2 h-1.5 w-full rounded-full bg-emerald-950/10 overflow-hidden">
+          <div id="kpi-progress-text" class="mt-0.5 sm:mt-1 text-base sm:text-2xl font-extrabold text-emerald-950 tabular-nums truncate">0 / 0 chặng</div>
+          <div class="mt-1.5 sm:mt-2 h-1.5 w-full rounded-full bg-emerald-950/10 overflow-hidden">
             <div id="kpi-progress-bar" class="progress-bar h-full rounded-full bg-emerald-600" style="width: 0%"></div>
           </div>
         </div>
 
         <!-- Warm Apricot / Peach Tile -->
-        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-[#fde6c4] border border-[#f5d29c] p-2.5 sm:p-4 min-w-0">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-amber-950/75">
+        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-[#fde6c4] border border-[#f5d29c] p-2 sm:p-4 min-w-0">
+          <div class="flex items-center justify-between text-[10.5px] sm:text-xs font-medium text-amber-950/75">
             <span class="truncate">Quãng đường</span>
-            <span class="kpi-tile-icon w-6 h-6 rounded-full bg-white/75 flex items-center justify-center shrink-0">
-              <i data-lucide="route" class="w-3.5 h-3.5 text-amber-700"></i>
+            <span class="kpi-tile-icon w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/75 flex items-center justify-center shrink-0">
+              <i data-lucide="route" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-700"></i>
             </span>
           </div>
-          <div id="kpi-distance-total" class="mt-1 text-lg sm:text-2xl font-extrabold text-amber-950 tabular-nums truncate">0 km</div>
-          <div id="kpi-distance-done" class="mt-1 text-[11px] sm:text-xs font-medium text-amber-900/80 tabular-nums truncate">Đã đi: 0 km</div>
+          <div id="kpi-distance-total" class="mt-0.5 sm:mt-1 text-base sm:text-2xl font-extrabold text-amber-950 tabular-nums truncate">0 km</div>
+          <div id="kpi-distance-done" class="mt-0.5 sm:mt-1 text-[10.5px] sm:text-xs font-medium text-amber-900/80 tabular-nums truncate">Đã đi: 0 km</div>
         </div>
 
         <!-- Soft Sky Mist Tile -->
-        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-[#e4eef9] border border-[#c8dcf3] p-2.5 sm:p-4 min-w-0">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-sky-950/75">
+        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-[#e4eef9] border border-[#c8dcf3] p-2 sm:p-4 min-w-0">
+          <div class="flex items-center justify-between text-[10.5px] sm:text-xs font-medium text-sky-950/75">
             <span class="truncate">Chi tiêu</span>
-            <span class="kpi-tile-icon w-6 h-6 rounded-full bg-white/75 flex items-center justify-center shrink-0">
-              <i data-lucide="wallet" class="w-3.5 h-3.5 text-sky-700"></i>
+            <span class="kpi-tile-icon w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/75 flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-sky-700"></i>
             </span>
           </div>
-          <div id="kpi-cost-total" class="mt-1 text-lg sm:text-2xl font-extrabold text-sky-950 tabular-nums truncate">0 đ</div>
-          <div id="kpi-cost-sub" class="mt-1 text-[11px] sm:text-xs font-medium text-sky-900/80 tabular-nums truncate">0 khoản • Dự kiến: 0 đ</div>
+          <div id="kpi-cost-total" class="mt-0.5 sm:mt-1 text-base sm:text-2xl font-extrabold text-sky-950 tabular-nums truncate">0 đ</div>
+          <div id="kpi-cost-sub" class="mt-0.5 sm:mt-1 text-[10.5px] sm:text-xs font-medium text-sky-900/80 tabular-nums truncate">0 khoản • Dự kiến: 0 đ</div>
         </div>
 
         <!-- Clean Porcelain White Tile -->
-        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-white border border-stone-200/80 shadow-xs p-2.5 sm:p-4 min-w-0">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-stone-500">
+        <div class="kpi-feature-tile rounded-2xl sm:rounded-3xl bg-white border border-stone-200/80 shadow-xs p-2 sm:p-4 min-w-0">
+          <div class="flex items-center justify-between text-[10.5px] sm:text-xs font-medium text-stone-500">
             <span class="truncate">Checklist</span>
-            <span class="kpi-tile-icon w-6 h-6 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
-              <i data-lucide="check-square" class="w-3.5 h-3.5 text-stone-700"></i>
+            <span class="kpi-tile-icon w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
+              <i data-lucide="check-square" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-stone-700"></i>
             </span>
           </div>
-          <div id="kpi-checklist-text" class="mt-1 text-lg sm:text-2xl font-extrabold text-stone-900 tabular-nums truncate">0 / 0 mục</div>
-          <div id="kpi-checklist-sub" class="mt-1 text-[11px] sm:text-xs font-medium text-stone-500 tabular-nums truncate">Hoàn thành 0%</div>
+          <div id="kpi-checklist-text" class="mt-0.5 sm:mt-1 text-base sm:text-2xl font-extrabold text-stone-900 tabular-nums truncate">0 / 0 mục</div>
+          <div id="kpi-checklist-sub" class="mt-0.5 sm:mt-1 text-[10.5px] sm:text-xs font-medium text-stone-500 tabular-nums truncate">Hoàn thành 0%</div>
         </div>
       </div>
     </div>
@@ -780,8 +828,14 @@
           </div>
         </details>
 
-        <div class="pt-2 flex items-center justify-between gap-2 border-t border-stone-100">
-          <button id="btn-delete-cp" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 cursor-pointer">Xóa điểm</button>
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-delete-cp" type="button" class="hidden px-2.5 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 cursor-pointer">Xóa điểm</button>
+            <button id="btn-cp-quick-expense" type="button" title="Ghi nhanh khoản chi tiêu cho điểm dừng này" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#e4eef9] hover:bg-[#d4e5f7] text-sky-900 text-xs font-semibold cursor-pointer transition">
+              <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+              <span>+ Chi tiêu</span>
+            </button>
+          </div>
           <div class="flex items-center gap-2 ml-auto">
             <button id="btn-cancel-cp-modal" type="button" class="px-4 py-2 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 text-sm font-medium cursor-pointer">Hủy</button>
             <button type="submit" class="px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Lưu</button>
@@ -1107,7 +1161,7 @@
             <span>Chi tiết từng khoản chi</span>
           </label>
         </div>
-        <textarea id="zalo-summary-output" rows="12" readonly class="w-full p-3.5 rounded-2xl border border-stone-200 bg-[#f6f4ef] text-xs font-mono text-stone-800 leading-relaxed focus:outline-none"></textarea>
+        <textarea id="zalo-summary-output" rows="12" readonly class="w-full p-3.5 rounded-2xl border border-stone-200 bg-[#f6f4ef] text-xs font-sans text-stone-800 leading-relaxed focus:outline-none"></textarea>
         <div class="flex items-center justify-end gap-2 pt-1">
           <button id="btn-cancel-zalo-modal" type="button" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50 cursor-pointer">Đóng</button>
           <button id="btn-copy-zalo-summary" type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm cursor-pointer">
@@ -1156,6 +1210,61 @@
     </div>
   </div>
 
+  <!-- Multi-Trip Switcher Modal -->
+  <div id="trip-switcher-modal" class="hidden fixed inset-0 z-[89] modal-backdrop flex items-end sm:items-center justify-center sm:p-4">
+    <div class="picker-sheet-card w-full sm:max-w-lg max-h-[86dvh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200/80 flex flex-col overflow-hidden">
+      <div class="pt-2.5 pb-1 flex justify-center sm:hidden">
+        <div class="w-10 h-1 rounded-full bg-stone-300"></div>
+      </div>
+      <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-2xl bg-[#ddf0e0] text-emerald-700 inline-flex items-center justify-center shrink-0">
+            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-stone-900 truncate">Danh sách chuyến đi</h3>
+            <p class="text-[11px] text-stone-500">Chạm 1 chuyến để chuyển nhanh, không mất dữ liệu</p>
+          </div>
+        </div>
+        <button id="btn-close-trip-switcher" type="button" aria-label="Đóng" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="trip-switcher-list" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+      <div class="px-4 py-3 border-t border-stone-100 bg-[#faf9f6] flex flex-wrap items-center gap-2">
+        <button id="btn-create-new-trip" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer whitespace-nowrap">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Tạo chuyến mới</span>
+        </button>
+        <button id="btn-import-new-trip" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>Nhập JSON (chuyến mới)</span>
+        </button>
+        <input id="input-import-new-trip-file" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Car Mode Overlay (Android Box / Night Driving) -->
+  <div id="car-mode-modal" class="hidden fixed inset-0 z-[94] bg-[#11100e] text-stone-100 flex flex-col overflow-y-auto">
+    <div class="sticky top-0 z-10 px-4 sm:px-6 py-3 bg-[#11100e]/95 backdrop-blur border-b border-stone-800 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 inline-flex items-center justify-center shrink-0">
+          <i data-lucide="gauge" class="w-4 h-4"></i>
+        </span>
+        <span class="text-sm sm:text-base font-extrabold text-white truncate">Chế độ lái xe</span>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span id="car-mode-clock" class="px-3 py-1 rounded-full bg-[#1d1b19] border border-stone-700 text-sm sm:text-base font-extrabold text-emerald-300 tabular-nums">--:--</span>
+        <button id="btn-close-car-mode" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-xs sm:text-sm font-bold cursor-pointer transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+          <span>Thoát</span>
+        </button>
+      </div>
+    </div>
+    <div id="car-mode-body" class="flex-1 flex flex-col px-4 sm:px-6 py-4"></div>
+  </div>
+
   <div id="toast" class="fixed top-16 sm:top-auto sm:bottom-5 left-1/2 -translate-x-1/2 z-[95] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-emerald-950/95 text-emerald-50 border border-emerald-800/80 backdrop-blur-md text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2.5">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
     <span id="toast-text" class="truncate">Đã cập nhật</span>
@@ -1171,6 +1280,7 @@
   <script src="./js/maps-parser.js"></script>
   <script src="./js/itinerary.js"></script>
   <script src="./js/modules.js"></script>
+  <script src="./js/enhancements.js"></script>
   <script src="./js/app.js"></script>
 
 

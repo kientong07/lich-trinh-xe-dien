@@ -450,11 +450,21 @@ function editExpense(id) {
 function deleteExpense(id) {
   const idx = state.expenses.findIndex(e => e.id === id);
   if (idx === -1) return;
-  state.expenses.splice(idx, 1);
+  const [removed] = state.expenses.splice(idx, 1);
   saveState();
   renderKPIs();
   renderExpenses();
-  showToast('Đã xóa khoản chi');
+  showToast(`Đã xóa khoản chi ${formatNumber(removed.amount)} đ`, {
+    duration: 4500,
+    undoLabel: 'Hoàn tác',
+    onUndo: () => {
+      state.expenses.splice(Math.min(idx, state.expenses.length), 0, removed);
+      saveState();
+      renderKPIs();
+      renderExpenses();
+      showToast('Đã khôi phục khoản chi');
+    }
+  });
 }
 
 function renderExpenses() {
@@ -709,6 +719,15 @@ function renderCpChargerPickerList(query = '') {
 
 let zaloScope = 'all';
 
+const ZALO_EXPENSE_ICONS = {
+  'VETC / Cầu đường': '🎟️',
+  'Sạc điện': '⚡',
+  'Ăn uống': '🍜',
+  'Khách sạn': '🏨',
+  'Bé & Gia đình': '🧸',
+  'Khác': '🛍️'
+};
+
 function generateZaloSummaryText() {
   const includeItin = document.getElementById('zalo-opt-itinerary')?.checked ?? true;
   const includeExp = document.getElementById('zalo-opt-expenses')?.checked ?? true;
@@ -716,9 +735,10 @@ function generateZaloSummaryText() {
 
   const lines = [];
   const title = state.tripMeta.title || 'Lịch trình';
-  lines.push(`🚗 ${title.toUpperCase()}`);
-  if (state.tripMeta.badge) lines.push(`📅 ${state.tripMeta.badge}`);
-  if (state.tripMeta.vehicle) lines.push(`⚡ ${state.tripMeta.vehicle}`);
+  lines.push(`🧭 ${title.toUpperCase()}`);
+  if (state.tripMeta.badge) lines.push(`🗓️ ${state.tripMeta.badge}`);
+  if (state.tripMeta.vehicle) lines.push(`🔋 ${state.tripMeta.vehicle}`);
+  if (state.tripMeta.travelers) lines.push(`👥 ${state.tripMeta.travelers}`);
 
   if (includeItin && state.legs.length > 0) {
     const legsPool = zaloScope === 'progress'
@@ -730,16 +750,20 @@ function generateZaloSummaryText() {
     const doneLegs = legsPool.filter(l => l.status === 'Hoàn thành').length;
 
     lines.push('');
-    lines.push(`📍 TIẾN ĐỘ LỘ TRÌNH (${doneLegs}/${legsPool.length} chặng · ${formatNumber(doneKm)}/${formatNumber(totalKm)} km)`);
+    lines.push(`🛣️ LỘ TRÌNH (${doneLegs}/${legsPool.length} chặng · ${formatNumber(doneKm)}/${formatNumber(totalKm)} km)`);
     if (legsPool.length === 0) {
-      lines.push('- Chưa có chặng nào đang chạy hoặc hoàn thành.');
+      lines.push('▫️ Chưa có chặng nào đang chạy hoặc hoàn thành.');
     } else {
       legsPool.forEach((l, i) => {
         const m = poolMetrics.get(l.id);
-        const icon = l.status === 'Hoàn thành' ? '✅' : (l.status === 'Đang đi' ? '▶️' : '⏳');
-        const kmPart = Number(l.distance) > 0 ? `${formatNumber(l.distance)} km` : 'Nghỉ';
+        const mark = l.status === 'Hoàn thành' ? '🟢' : (l.status === 'Đang đi' ? '🟠' : '⚪');
+        const dist = Number(l.distance) || 0;
+        const kmPart = dist > 0
+          ? `${formatNumber(dist)} km`
+          : (l.phase === PHASE_AT_DEST ? '🌴 Điểm dừng chơi' : 'Tại chỗ');
         const batPart = m.isBatCalibrated ? ` · ~${(m.effectiveRangeKm / 100).toFixed(2).replace('.', ',')} km/%` : '';
-        lines.push(`${icon} ${i + 1}. ${l.route} (${kmPart}${batPart})`);
+        const statusPart = l.status === 'Đang đi' ? ' · đang đi' : '';
+        lines.push(`${mark} ${i + 1}. ${l.route} (${kmPart}${batPart}${statusPart})`);
       });
     }
   }
@@ -747,9 +771,9 @@ function generateZaloSummaryText() {
   if (includeExp) {
     const totalExp = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
     lines.push('');
-    lines.push(`💰 TỔNG CHI TIÊU: ${formatNumber(totalExp)} đ`);
+    lines.push(`💳 TỔNG CHI TIÊU: ${formatNumber(totalExp)} đ`);
     if (state.expenses.length === 0) {
-      lines.push('- Chưa ghi nhận khoản chi nào.');
+      lines.push('▫️ Chưa ghi nhận khoản chi nào.');
     } else {
       const byCat = {};
       state.expenses.forEach(e => {
@@ -759,14 +783,16 @@ function generateZaloSummaryText() {
       Object.entries(byCat)
         .sort((a, b) => b[1] - a[1])
         .forEach(([cat, sum]) => {
-          lines.push(`- ${cat}: ${formatNumber(sum)} đ`);
+          const ic = ZALO_EXPENSE_ICONS[cat] || '▫️';
+          lines.push(`${ic} ${cat}: ${formatNumber(sum)} đ`);
         });
       if (includeExpItems) {
         lines.push('');
-        lines.push('📋 CHI TIẾT KHOẢN CHI:');
+        lines.push('🧾 CHI TIẾT KHOẢN CHI');
         state.expenses.forEach((e, idx) => {
+          const ic = ZALO_EXPENSE_ICONS[e.category] || '▫️';
           const notePart = e.note ? ` (${e.note})` : '';
-          lines.push(`${idx + 1}. ${e.category}: ${formatNumber(e.amount)} đ${notePart}`);
+          lines.push(`${idx + 1}. ${ic} ${e.category}: ${formatNumber(e.amount)} đ${notePart}`);
         });
       }
     }

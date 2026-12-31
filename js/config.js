@@ -1,5 +1,5 @@
-// App Configuration, Constants & Persistent State (v1.5.0)
-const APP_VERSION = '1.5.0';
+// App Configuration, Constants & Persistent State (v1.6.0)
+const APP_VERSION = '1.6.0';
 
 const STORAGE_KEY = 'tet2027_vf6_tracker_v1';
 
@@ -28,6 +28,8 @@ function normalizeDriveModeRanges(raw) {
 }
 
 let state = {
+  activeTripId: '',
+  theme: 'light',
   legs: [],
   checklist: [],
   activeTab: 'itinerary',
@@ -39,6 +41,7 @@ let state = {
   vetcRatePerKm: 1200,
   chargerQuery: '',
   expandedLegs: {},
+  expandedNotes: {},
   expenses: [],
   expenseFilter: 'all',
   loadedFileName: ''
@@ -122,6 +125,9 @@ function saveState() {
     }));
   } catch (e) {
     // Ignore storage errors
+  }
+  if (typeof syncActiveTripToStore === 'function') {
+    syncActiveTripToStore();
   }
 }
 

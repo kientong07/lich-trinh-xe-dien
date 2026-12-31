@@ -400,6 +400,14 @@ function bindEvents() {
           renderItinerary();
           return;
         }
+        const toggleNote = e.target.closest('[data-action="toggle-leg-note"]');
+        if (toggleNote) {
+          const lid = toggleNote.getAttribute('data-id');
+          state.expandedNotes = state.expandedNotes || {};
+          state.expandedNotes[lid] = !state.expandedNotes[lid];
+          renderItinerary();
+          return;
+        }
         const quickToggle = e.target.closest('[data-action="quick-toggle-cp"]');
         if (quickToggle) {
           const lid = quickToggle.getAttribute('data-leg-id');
@@ -714,13 +722,30 @@ function bindEvents() {
         const cpId = document.getElementById('cp-id').value;
         const leg = state.legs.find(l => l.id === legId);
         if (!leg || !cpId) return;
-        leg.checkpoints = (leg.checkpoints || []).filter(c => c.id !== cpId);
+        const cps = leg.checkpoints || [];
+        const cpIdx = cps.findIndex(c => c.id === cpId);
+        if (cpIdx === -1) return;
+        const [removed] = cps.splice(cpIdx, 1);
         syncLegStatusFromCheckpoints(leg);
         saveState();
         closeCheckpointModal();
         renderKPIs();
         renderItinerary();
-        showToast('Đã xóa checkpoint');
+        showToast(`Đã xóa mốc "${removed.name}"`, {
+          duration: 4500,
+          undoLabel: 'Hoàn tác',
+          onUndo: () => {
+            const targetLeg = state.legs.find(l => l.id === legId);
+            if (!targetLeg) return;
+            targetLeg.checkpoints = targetLeg.checkpoints || [];
+            targetLeg.checkpoints.splice(Math.min(cpIdx, targetLeg.checkpoints.length), 0, removed);
+            syncLegStatusFromCheckpoints(targetLeg);
+            saveState();
+            renderKPIs();
+            renderItinerary();
+            showToast('Đã khôi phục điểm dừng');
+          }
+        });
       });
 
       document.getElementById('btn-open-add').addEventListener('click', () => openLegModal(null));
@@ -772,12 +797,28 @@ function bindEvents() {
       document.getElementById('btn-delete-leg').addEventListener('click', () => {
         const id = document.getElementById('f-id').value;
         if (!id) return;
-        state.legs = state.legs.filter(l => l.id !== id);
+        const idx = state.legs.findIndex(l => l.id === id);
+        if (idx === -1) return;
+        const [removed] = state.legs.splice(idx, 1);
+        const wasExpanded = Boolean(state.expandedLegs[id]);
         saveState();
         closeLegModal();
         renderKPIs();
         renderItinerary();
-        showToast('Đã xóa chặng khỏi lịch trình');
+        renderExpenses();
+        showToast(`Đã xóa "${removed.route}"`, {
+          duration: 4500,
+          undoLabel: 'Hoàn tác',
+          onUndo: () => {
+            state.legs.splice(Math.min(idx, state.legs.length), 0, removed);
+            if (wasExpanded) state.expandedLegs[removed.id] = true;
+            saveState();
+            renderKPIs();
+            renderItinerary();
+            renderExpenses();
+            showToast('Đã khôi phục chặng');
+          }
+        });
       });
 
       document.getElementById('battery-slider').addEventListener('input', e => {
@@ -882,6 +923,19 @@ function bindEvents() {
       // Next Milestone Pinned Card events (Feature 2)
       const nmHost = document.getElementById('next-milestone-container');
       nmHost?.addEventListener('click', e => {
+        const quickExpBtn = e.target.closest('[data-action="nm-quick-expense"]');
+        if (quickExpBtn) {
+          const lid = quickExpBtn.getAttribute('data-leg-id');
+          const cid = quickExpBtn.getAttribute('data-cp-id');
+          const leg = state.legs.find(l => l.id === lid);
+          const cp = leg?.checkpoints?.find(c => c.id === cid) || null;
+          openQuickExpenseForLeg(lid, cp);
+          return;
+        }
+        if (e.target.closest('[data-action="nm-car-mode"]')) {
+          openCarMode();
+          return;
+        }
         const editBtn = e.target.closest('[data-action="nm-edit-cp"]');
         if (editBtn) {
           openCheckpointModal(editBtn.getAttribute('data-leg-id'), editBtn.getAttribute('data-cp-id'));
@@ -1098,6 +1152,9 @@ ${chg.mapUrl}`;
 
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
+          closeHeaderMoreMenu();
+          closeCarMode();
+          closeTripSwitcherModal();
           closePickerSheet();
           closeRangeModal();
           closeChargerModal();
@@ -1128,11 +1185,23 @@ ${chg.mapUrl}`;
         const del = e.target.closest('[data-action="delete-check"]');
         if (!del) return;
         const id = del.getAttribute('data-id');
-        state.checklist = state.checklist.filter(c => c.id !== id);
+        const idx = state.checklist.findIndex(c => c.id === id);
+        if (idx === -1) return;
+        const [removed] = state.checklist.splice(idx, 1);
         saveState();
         renderKPIs();
         renderChecklist();
-        showToast('Đã xóa mục khỏi checklist');
+        showToast(`Đã xóa "${removed.text}"`, {
+          duration: 4500,
+          undoLabel: 'Hoàn tác',
+          onUndo: () => {
+            state.checklist.splice(Math.min(idx, state.checklist.length), 0, removed);
+            saveState();
+            renderKPIs();
+            renderChecklist();
+            showToast('Đã khôi phục mục checklist');
+          }
+        });
       });
 
       document.getElementById('btn-add-check').addEventListener('click', () => {
@@ -1405,11 +1474,18 @@ ${chg.mapUrl}`;
     });
 
     // Init
-    const versionEl = document.getElementById('app-version-label');
-    if (versionEl && typeof APP_VERSION !== 'undefined') versionEl.textContent = `v${APP_VERSION}`;
+    if (typeof APP_VERSION !== 'undefined') {
+      const versionEl = document.getElementById('app-version-label');
+      if (versionEl) versionEl.textContent = `v${APP_VERSION}`;
+      const menuVerEl = document.getElementById('menu-version-label');
+      if (menuVerEl) menuVerEl.textContent = `v${APP_VERSION}`;
+    }
+    initTheme();
     loadState();
+    initTripsStore();
     loadChargers();
     bindEvents();
+    bindEnhancementEvents();
     renderTripMeta();
     renderKPIs();
     renderItinerary();
@@ -1468,5 +1544,14 @@ ${chg.mapUrl}`;
     renderChecklist();
     handleIncomingShareTarget();
     refreshIcons();
-requestAnimationFrame(() => updateNavSlidingPill(state.activeTab));
-window.addEventListener('resize', () => updateNavSlidingPill(state.activeTab));
+requestAnimationFrame(() => {
+  updateNavSlidingPill(state.activeTab);
+  scheduleAutoMarquee();
+});
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => scheduleAutoMarquee());
+}
+window.addEventListener('resize', () => {
+  updateNavSlidingPill(state.activeTab);
+  scheduleAutoMarquee();
+});

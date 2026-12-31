@@ -136,16 +136,70 @@ function getCpTargetBattery(cp, includeDefault = false) {
 }
 
 function refreshIcons(root) {
-  if (!window.lucide) return;
-  try {
-    if (root && root instanceof Element) {
-      lucide.createIcons({ root });
+  if (window.lucide) {
+    try {
+      if (root && root instanceof Element) {
+        lucide.createIcons({ root });
+      } else {
+        lucide.createIcons();
+      }
+    } catch (e) {
+      lucide.createIcons();
+    }
+  }
+  scheduleAutoMarquee();
+}
+
+let _marqueeRafId = null;
+function scheduleAutoMarquee() {
+  if (_marqueeRafId !== null) return;
+  _marqueeRafId = requestAnimationFrame(() => {
+    _marqueeRafId = null;
+    applyAutoMarquees(document);
+  });
+}
+
+function applyAutoMarquees(root = document) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  const candidates = root.querySelectorAll('.marquee-box, .truncate');
+  candidates.forEach(el => {
+    if (el.id === 'toast-text' || el.closest('#toast')) return;
+    if (el.hasAttribute('data-no-marquee') || el.closest('[data-no-marquee]')) return;
+    if (el.offsetParent === null || el.clientWidth <= 0) return;
+    if (el.querySelector('.truncate, .marquee-box, svg, i[data-lucide], button, a, input, select, textarea')) return;
+
+    let track = el.querySelector(':scope > .marquee-track');
+    if (track) {
+      el.classList.remove('is-marquee');
+      track.style.removeProperty('--marquee-shift');
+      track.style.removeProperty('--marquee-dur');
+      const overflow = Math.ceil(track.scrollWidth - el.clientWidth);
+      if (overflow > 3) {
+        const durSec = Math.max(5.5, Math.min(18, Math.round(overflow / 24) + 4.5));
+        track.style.setProperty('--marquee-shift', `-${overflow + 8}px`);
+        track.style.setProperty('--marquee-dur', `${durSec}s`);
+        el.classList.add('is-marquee');
+      }
       return;
     }
-  } catch (e) {
-    // Fallback to global scan if lucide version ignores root
-  }
-  lucide.createIcons();
+
+    const overflow = Math.ceil(el.scrollWidth - el.clientWidth);
+    if (overflow <= 3) return;
+
+    track = document.createElement('span');
+    track.className = 'marquee-track';
+    while (el.firstChild) {
+      track.appendChild(el.firstChild);
+    }
+    el.appendChild(track);
+    const realOverflow = Math.ceil(track.scrollWidth - el.clientWidth);
+    if (realOverflow > 3) {
+      const durSec = Math.max(5.5, Math.min(18, Math.round(realOverflow / 24) + 4.5));
+      track.style.setProperty('--marquee-shift', `-${realOverflow + 8}px`);
+      track.style.setProperty('--marquee-dur', `${durSec}s`);
+      el.classList.add('is-marquee');
+    }
+  });
 }
 
 const _kpiCounterState = {};
@@ -158,6 +212,7 @@ function animateCounterText(elId, targetNum, formatter) {
   _kpiCounterState[elId] = endVal;
   if (reduceMotion || prevVal === undefined || prevVal === endVal) {
     el.textContent = formatter(endVal);
+    scheduleAutoMarquee();
     return;
   }
   const startVal = prevVal;
@@ -169,6 +224,7 @@ function animateCounterText(elId, targetNum, formatter) {
     const cur = Math.round(startVal + (endVal - startVal) * eased);
     el.textContent = formatter(cur);
     if (t < 1) requestAnimationFrame(tick);
+    else scheduleAutoMarquee();
   }
   requestAnimationFrame(tick);
 }

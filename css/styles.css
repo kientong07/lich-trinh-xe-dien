@@ -393,6 +393,27 @@ select { max-width: 100%; }
   animation: iconZapPulse 420ms var(--t-ease-spring);
 }
 
+/* Back-and-forth auto-marquee for any overflowing truncated text */
+.marquee-box,
+.truncate.is-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+.marquee-track {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+@keyframes headerMarqueeBounce {
+  0%, 14% { transform: translateX(0); }
+  46%, 60% { transform: translateX(var(--marquee-shift, 0px)); }
+  92%, 100% { transform: translateX(0); }
+}
+.is-marquee > .marquee-track {
+  animation: headerMarqueeBounce var(--marquee-dur, 9s) ease-in-out infinite;
+}
+
 /* Accessibility: prefers-reduced-motion guard */
 @media (prefers-reduced-motion: reduce) {
   .tab-enter,
@@ -411,7 +432,8 @@ select { max-width: 100%; }
   #toast-progress.is-draining,
   .cp-step-active-dot,
   .tab-btn.is-active-tab svg,
-  .tab-btn[data-tab="chargers"].is-active-tab svg {
+  .tab-btn[data-tab="chargers"].is-active-tab svg,
+  .is-marquee > .marquee-track {
     animation: none !important;
   }
   .cp-rain-lane { opacity: 0 !important; }
@@ -430,4 +452,224 @@ select { max-width: 100%; }
     transition: none !important;
     transform: none !important;
   }
+}
+
+/* ==========================================================================
+   Night Driving / Dark Mode ([data-theme="dark"])
+   Warm charcoal surfaces tuned for low-glare car & evening mobile use
+   ========================================================================== */
+[data-theme="dark"],
+[data-theme="dark"] body,
+[data-theme="dark"] header {
+  background-color: #141311 !important;
+  color: #f3f0ea !important;
+}
+[data-theme="dark"] .bento-card,
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-white\/95,
+[data-theme="dark"] .bg-white\/90,
+[data-theme="dark"] .bg-white\/80,
+[data-theme="dark"] .bg-white\/75 {
+  background-color: #1e1c1a !important;
+}
+[data-theme="dark"] .bg-\[\#f6f4ef\],
+[data-theme="dark"] .bg-\[\#f6f4ef\]\/90,
+[data-theme="dark"] .bg-\[\#f7f5f0\],
+[data-theme="dark"] .bg-\[\#f7f5f0\]\/90,
+[data-theme="dark"] .bg-\[\#f4f3ef\],
+[data-theme="dark"] .bg-\[\#f9f8f5\],
+[data-theme="dark"] .bg-\[\#faf9f6\],
+[data-theme="dark"] .bg-\[\#faf8f4\],
+[data-theme="dark"] .bg-stone-50,
+[data-theme="dark"] .bg-stone-50\/70,
+[data-theme="dark"] .bg-stone-100 {
+  background-color: #262421 !important;
+}
+
+/* Pastel Bento surfaces adapted to deep low-glare night tints */
+[data-theme="dark"] .bg-\[\#ddf0e0\],
+[data-theme="dark"] .bg-\[\#edf7ef\],
+[data-theme="dark"] .bg-\[\#edf7ef\]\/70,
+[data-theme="dark"] .bg-\[\#edf7ef\]\/80,
+[data-theme="dark"] .bg-\[\#f4faf5\],
+[data-theme="dark"] .bg-\[\#f4faf5\]\/90,
+[data-theme="dark"] .bg-\[\#f5faf6\],
+[data-theme="dark"] .bg-emerald-50,
+[data-theme="dark"] .bg-emerald-50\/70,
+[data-theme="dark"] .bg-emerald-50\/80 {
+  background-color: #152920 !important;
+}
+[data-theme="dark"] .bg-\[\#fde6c4\],
+[data-theme="dark"] .bg-\[\#fde6c4\]\/85,
+[data-theme="dark"] .bg-\[\#fef4e4\],
+[data-theme="dark"] .bg-\[\#fef6e7\],
+[data-theme="dark"] .bg-\[\#fefaf2\],
+[data-theme="dark"] .bg-\[\#fffaf2\],
+[data-theme="dark"] .bg-amber-50,
+[data-theme="dark"] .bg-amber-100\/70,
+[data-theme="dark"] .bg-orange-50 {
+  background-color: #2b2114 !important;
+}
+[data-theme="dark"] .bg-\[\#e4eef9\],
+[data-theme="dark"] .bg-\[\#e4eef9\]\/65,
+[data-theme="dark"] .bg-\[\#dcebfa\],
+[data-theme="dark"] .bg-\[\#f4f9fe\],
+[data-theme="dark"] .bg-sky-50 {
+  background-color: #152333 !important;
+}
+[data-theme="dark"] .bg-\[\#fdefef\],
+[data-theme="dark"] .bg-\[\#fce4e8\],
+[data-theme="dark"] .bg-\[\#fdf2f4\],
+[data-theme="dark"] .bg-\[\#fdf2f4\]\/80,
+[data-theme="dark"] .bg-\[\#fff7f8\],
+[data-theme="dark"] .bg-\[\#fff9fa\],
+[data-theme="dark"] .bg-rose-50,
+[data-theme="dark"] .bg-red-50 {
+  background-color: #2b181e !important;
+}
+[data-theme="dark"] .from-\[\#fff9fa\] {
+  --tw-gradient-from: #2b181e !important;
+  --tw-gradient-to: #1e1c1a !important;
+}
+
+/* Text colors for high readability in Dark Mode */
+[data-theme="dark"] .text-stone-900,
+[data-theme="dark"] .text-stone-800 {
+  color: #f3f0ea !important;
+}
+[data-theme="dark"] .text-stone-700,
+[data-theme="dark"] .text-stone-600 {
+  color: #d6d3ce !important;
+}
+[data-theme="dark"] .text-stone-500,
+[data-theme="dark"] .text-stone-400 {
+  color: #a8a29e !important;
+}
+[data-theme="dark"] .text-emerald-950,
+[data-theme="dark"] .text-emerald-900,
+[data-theme="dark"] .text-emerald-800,
+[data-theme="dark"] .text-emerald-700,
+[data-theme="dark"] .text-emerald-900\/75,
+[data-theme="dark"] .text-emerald-900\/70,
+[data-theme="dark"] .text-emerald-900\/65,
+[data-theme="dark"] .text-emerald-900\/80 {
+  color: #6ee7b7 !important;
+}
+[data-theme="dark"] .text-amber-950,
+[data-theme="dark"] .text-amber-900,
+[data-theme="dark"] .text-amber-800,
+[data-theme="dark"] .text-amber-950\/75,
+[data-theme="dark"] .text-amber-950\/85,
+[data-theme="dark"] .text-amber-900\/80,
+[data-theme="dark"] .text-amber-900\/75,
+[data-theme="dark"] .text-amber-900\/70,
+[data-theme="dark"] .text-amber-900\/65,
+[data-theme="dark"] .text-orange-800 {
+  color: #fcd34d !important;
+}
+[data-theme="dark"] .text-sky-950,
+[data-theme="dark"] .text-sky-900,
+[data-theme="dark"] .text-sky-800,
+[data-theme="dark"] .text-sky-700,
+[data-theme="dark"] .text-sky-950\/75,
+[data-theme="dark"] .text-sky-900\/80,
+[data-theme="dark"] .text-sky-900\/75,
+[data-theme="dark"] .text-sky-900\/70 {
+  color: #7dd3fc !important;
+}
+[data-theme="dark"] .text-rose-950,
+[data-theme="dark"] .text-rose-900,
+[data-theme="dark"] .text-rose-800,
+[data-theme="dark"] .text-rose-700,
+[data-theme="dark"] .text-rose-900\/70,
+[data-theme="dark"] .text-rose-900\/65,
+[data-theme="dark"] .text-red-900,
+[data-theme="dark"] .text-red-700 {
+  color: #fda4af !important;
+}
+
+/* Borders & Inputs */
+[data-theme="dark"] .border-stone-200,
+[data-theme="dark"] .border-stone-200\/90,
+[data-theme="dark"] .border-stone-200\/85,
+[data-theme="dark"] .border-stone-200\/80,
+[data-theme="dark"] .border-stone-200\/70,
+[data-theme="dark"] .border-stone-300,
+[data-theme="dark"] .border-stone-100,
+[data-theme="dark"] .divide-stone-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #322f2b !important;
+}
+[data-theme="dark"] .border-\[\#c4e4c9\],
+[data-theme="dark"] .border-\[\#cbe7d0\],
+[data-theme="dark"] .border-\[\#d5ebd9\],
+[data-theme="dark"] .border-\[\#d6ecd9\],
+[data-theme="dark"] .border-emerald-200,
+[data-theme="dark"] .border-emerald-200\/80 {
+  border-color: #214a39 !important;
+}
+[data-theme="dark"] .border-\[\#f5d29c\],
+[data-theme="dark"] .border-\[\#f4dfb6\],
+[data-theme="dark"] .border-\[\#f5dfc0\],
+[data-theme="dark"] .border-amber-200,
+[data-theme="dark"] .border-orange-200 {
+  border-color: #543e1f !important;
+}
+[data-theme="dark"] .border-\[\#c8dcf3\],
+[data-theme="dark"] .border-\[\#c4dbf3\],
+[data-theme="dark"] .border-sky-200 {
+  border-color: #223f5c !important;
+}
+[data-theme="dark"] .border-\[\#f5cdd6\],
+[data-theme="dark"] .border-\[\#f5c2cd\],
+[data-theme="dark"] .border-\[\#f5d5dd\],
+[data-theme="dark"] .border-\[\#f7d5dc\],
+[data-theme="dark"] .border-\[\#f7d8d8\],
+[data-theme="dark"] .border-rose-200 {
+  border-color: #542834 !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: #262421 !important;
+  color: #f3f0ea !important;
+  border-color: #3d3934 !important;
+}
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #78716c !important;
+}
+
+/* Bottom Nav & Sliding Pill in Dark Mode */
+[data-theme="dark"] nav {
+  background-color: rgba(24, 22, 20, 0.94) !important;
+  border-color: #2f2c28 !important;
+}
+[data-theme="dark"] #nav-sliding-pill {
+  background: #153026 !important;
+  border-color: #255a45 !important;
+  box-shadow: 0 2px 10px -3px rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Battery SVG Chart Dark Mode readability */
+[data-theme="dark"] svg[aria-label*="Biểu đồ phần trăm pin"] rect[fill="#fef2f2"] {
+  fill: #3b1720 !important;
+  opacity: 0.72 !important;
+}
+[data-theme="dark"] svg[aria-label*="Biểu đồ phần trăm pin"] line[stroke="#f5f5f4"],
+[data-theme="dark"] svg[aria-label*="Biểu đồ phần trăm pin"] line[stroke="#e7e5e4"] {
+  stroke: #322f2b !important;
+}
+[data-theme="dark"] svg[aria-label*="Biểu đồ phần trăm pin"] text[fill="#57534e"],
+[data-theme="dark"] svg[aria-label*="Biểu đồ phần trăm pin"] text[fill="#78716c"] {
+  fill: #c7c2ba !important;
+}
+[data-theme="dark"] svg[aria-label*="Biểu đồ phần trăm pin"] circle[fill="#ffffff"] {
+  fill: #1e1c1a !important;
+}
+[data-theme="dark"] .kpi-feature-tile::after {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 55%);
+}
+[data-theme="dark"] .modal-backdrop {
+  background: rgba(8, 7, 6, 0.72);
 }
