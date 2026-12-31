@@ -1,4 +1,4 @@
-const APP_VERSION = '1.3.4';
+const APP_VERSION = '1.4.1';
 const CACHE_NAME = `tet-roadtrip-v${APP_VERSION}`;
 const CDN_CACHE_NAME = 'tet-roadtrip-cdn-v1';
 const ALLOWED_CDN_HOSTS = [
@@ -13,6 +13,16 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.json',
   './version.json',
+  './css/styles.css',
+  './js/config.js',
+  './js/utils.js',
+  './js/vetc-tolls.js',
+  './js/battery-chart.js',
+  './js/maps-parser.js',
+  './js/itinerary.js',
+  './js/modules.js',
+  './js/app.js',
+  './js/pwa-updater.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

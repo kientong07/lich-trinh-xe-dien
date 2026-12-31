@@ -1,0 +1,428 @@
+/* transitions.dev — Universal Motion Tokens */
+:root {
+  --t-duration-fast: 140ms;
+  --t-duration-base: 220ms;
+  --t-duration-slow: 340ms;
+  --t-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-distance-sm: 6px;
+  --t-distance-md: 14px;
+  --t-blur-sm: 3px;
+  --t-blur-md: 6px;
+  --t-scale-sm: 0.96;
+  --t-scale-press: 0.97;
+
+  /* Component semantic tokens */
+  --tab-duration: 240ms;
+  --modal-duration: 230ms;
+  --sheet-duration: 280ms;
+  --panel-duration: 220ms;
+  --toast-duration: 260ms;
+  --num-duration: 260ms;
+}
+
+html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f6f4ef; color: #1c1917; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+button, a, select, input { touch-action: manipulation; }
+select { max-width: 100%; }
+@media (max-width: 640px) {
+  input[type="text"], input[type="number"], input[type="url"], input[type="time"], input[type="date"], select, textarea { font-size: 16px !important; }
+}
+
+.bento-card {
+  background: #ffffff;
+  border-radius: 1.5rem;
+  box-shadow: 0 2px 14px -4px rgba(28, 25, 23, 0.06);
+  transition: transform var(--t-duration-base) var(--t-ease-out), box-shadow var(--t-duration-base) var(--t-ease-out);
+}
+.tab-btn {
+  transition: transform var(--t-duration-fast) var(--t-ease-out), background-color var(--t-duration-fast) ease, color var(--t-duration-fast) ease, box-shadow var(--t-duration-base) var(--t-ease-out);
+}
+.tab-btn:active, button:not(:disabled):active {
+  transform: scale(var(--t-scale-press));
+}
+.card-hover {
+  transition: transform var(--t-duration-base) var(--t-ease-out), box-shadow var(--t-duration-base) var(--t-ease-out), border-color var(--t-duration-fast) ease;
+  will-change: transform;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(28, 25, 23, 0.14);
+}
+.progress-bar {
+  transition: width var(--t-duration-slow) var(--t-ease-snappy);
+}
+.modal-backdrop {
+  background: rgba(28, 25, 23, 0.42);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* transitions.dev — Crafted Keyframes (GPU-only: transform, opacity, filter) */
+@keyframes tPageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--t-distance-sm)) scale(0.992);
+    filter: blur(var(--t-blur-sm));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes tBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tModalPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(var(--t-scale-sm));
+    filter: blur(var(--t-blur-sm));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes tSheetReveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes tPanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes tNumberPop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes tToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.94);
+    filter: blur(var(--t-blur-sm));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes tStatusPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.48); opacity: 0.42; }
+}
+@keyframes tErrorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+/* Applied transitions.dev hooks */
+.tab-enter {
+  animation: tPageReveal var(--tab-duration) var(--t-ease-snappy) both;
+  will-change: transform, opacity, filter;
+}
+.modal-backdrop:not(.hidden) {
+  animation: tBackdropFade var(--t-duration-fast) ease-out both;
+}
+.modal-backdrop:not(.hidden) > div {
+  animation: tModalPop var(--modal-duration) var(--t-ease-snappy) both;
+  will-change: transform, opacity, filter;
+}
+.nm-panel-enter {
+  animation: tPanelReveal var(--panel-duration) var(--t-ease-snappy) both;
+  will-change: transform, opacity, filter;
+}
+.nm-pulse-dot {
+  animation: tStatusPulse 1.8s ease-in-out infinite;
+}
+.picker-sheet-card {
+  animation: tSheetReveal var(--sheet-duration) var(--t-ease-snappy) both;
+  will-change: transform, opacity;
+}
+.t-num-pop {
+  animation: tNumberPop var(--num-duration) var(--t-ease-snappy) both;
+}
+.t-toast-enter {
+  animation: tToastIn var(--toast-duration) var(--t-ease-spring) backwards;
+}
+
+/* Raindrop flow between departed checkpoint and next checkpoint */
+@keyframes cpRainFall {
+  0% { transform: translateY(-20%); opacity: 0; }
+  14% { opacity: 0.95; }
+  82% { opacity: 0.9; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+.cp-rain-lane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: cpRainFall 1.35s linear infinite;
+}
+.cp-rain-lane.d2 { animation-delay: 0.45s; animation-duration: 1.45s; }
+.cp-rain-lane.d3 { animation-delay: 0.9s; animation-duration: 1.25s; }
+.cp-rain-drop {
+  display: block;
+  width: 3px;
+  height: 13px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0) 0%, #34d399 45%, #059669 100%);
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45);
+}
+.cp-rain-lane.d2 .cp-rain-drop { width: 2.5px; height: 10px; transform: translateX(-1.5px); opacity: 0.85; }
+.cp-rain-lane.d3 .cp-rain-drop { width: 2.5px; height: 11px; transform: translateX(1.5px); opacity: 0.9; }
+.t-shake {
+  animation: tErrorShake 320ms var(--t-ease-out) both;
+}
+
+/* Smooth chip & pill hover (avatar/chip group hover feel) */
+#exp-category-chips button,
+#exp-filter-chips button,
+#new-check-group-chips button,
+#f-status-pills button {
+  transition: transform var(--t-duration-fast) var(--t-ease-spring), background-color var(--t-duration-fast) ease, color var(--t-duration-fast) ease, border-color var(--t-duration-fast) ease, box-shadow var(--t-duration-fast) ease;
+}
+#exp-category-chips button:hover,
+#exp-filter-chips button:hover,
+#new-check-group-chips button:hover,
+#f-status-pills button:hover {
+  transform: translateY(-1px);
+}
+
+/* Checkpoint horizontal swipe (GPU-only transform) */
+.cp-swipe-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  touch-action: pan-y;
+}
+.cp-swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 1rem;
+  gap: 0.4rem;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-duration-fast) ease;
+}
+.cp-swipe-wrap.is-swiping .cp-swipe-bg {
+  opacity: 1;
+}
+.cp-swipe-card {
+  position: relative;
+  z-index: 1;
+  transition: transform 220ms var(--t-ease-snappy), border-color var(--t-duration-fast) ease;
+  will-change: transform;
+}
+.cp-swipe-wrap.is-swiping .cp-swipe-card {
+  transition: none;
+}
+
+/* Accessibility: prefers-reduced-motion guard */
+@media (prefers-reduced-motion: reduce) {
+  .tab-enter,
+  .modal-backdrop:not(.hidden),
+  .modal-backdrop:not(.hidden) > div,
+  .nm-panel-enter,
+  .nm-pulse-dot,
+  .picker-sheet-card,
+  .t-num-pop,
+  .t-toast-enter,
+  .t-shake,
+  .cp-rain-lane {
+    animation: none !important;
+  }
+  .cp-rain-lane { opacity: 0 !important; }
+  .bento-card,
+  .tab-btn,
+  .card-hover,
+  .progress-bar,
+  #exp-category-chips button,
+  #exp-filter-chips button,
+  #new-check-group-chips button,
+  #f-status-pills button {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Lucian UX/UI Upgrades (v1.4.1): #420 Tiles, #435 Toast, #454 Steps,
+   Sliding Pill Bottom Nav, Checklist Micro-Interaction & Animated Icons
+   ========================================================================== */
+
+/* 1. Sliding Pill Bottom Nav */
+#nav-tabs-track {
+  position: relative;
+}
+#nav-sliding-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 0.75rem;
+  background: #ecfdf5;
+  border: 1px solid rgba(167, 243, 208, 0.95);
+  box-shadow: 0 2px 10px -3px rgba(5, 150, 105, 0.18);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 280ms var(--t-ease-snappy), width 280ms var(--t-ease-snappy), opacity 180ms ease;
+  will-change: transform, width;
+}
+@media (min-width: 640px) {
+  #nav-sliding-pill {
+    top: 4px;
+    height: calc(100% - 8px);
+  }
+}
+#nav-tabs-track .tab-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 2. #420 Feature Tiles (KPI Bento Cards) */
+.kpi-feature-tile {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--t-duration-base) var(--t-ease-out), box-shadow var(--t-duration-base) var(--t-ease-out), border-color var(--t-duration-fast) ease;
+}
+.kpi-feature-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 55%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-duration-base) ease;
+}
+.kpi-feature-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -12px rgba(28, 25, 23, 0.14);
+}
+.kpi-feature-tile:hover::after {
+  opacity: 1;
+}
+.kpi-feature-tile:hover .kpi-tile-icon {
+  transform: scale(1.1) rotate(-4deg);
+}
+.kpi-tile-icon {
+  transition: transform 240ms var(--t-ease-spring);
+}
+
+/* 3. #435 Toast Notification with Countdown Progress Bar */
+#toast {
+  overflow: hidden;
+}
+#toast-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 100%;
+  background: linear-gradient(90deg, #34d399, #10b981);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0.9;
+  pointer-events: none;
+}
+@keyframes toastProgressDrain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+#toast-progress.is-draining {
+  animation: toastProgressDrain var(--toast-life, 2400ms) linear forwards;
+}
+
+/* 4. #454 Agent Task Steps (Checkpoint active pulse halo) */
+@keyframes cpStepHalo {
+  0%, 100% { box-shadow: 0 0 0 4px #fde6c4, 0 0 0 6px rgba(245, 158, 11, 0.28); }
+  50% { box-shadow: 0 0 0 5px #fde6c4, 0 0 0 10px rgba(245, 158, 11, 0); }
+}
+.cp-step-active-dot {
+  animation: cpStepHalo 1.9s ease-in-out infinite;
+}
+
+/* 5. Checklist Smooth Pop & Strikethrough */
+@keyframes checkPop {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+#checklist-groups input[type="checkbox"]:checked,
+#checklist-groups button[data-check-toggle] {
+  transition: transform 180ms var(--t-ease-spring), background-color 160ms ease, border-color 160ms ease;
+}
+#checklist-groups input[type="checkbox"]:checked {
+  animation: checkPop 240ms var(--t-ease-spring);
+}
+
+/* 6. Lucian-style Micro-Animated Tab & Header Icons */
+@keyframes iconTabPop {
+  0% { transform: scale(0.86) translateY(1px); }
+  55% { transform: scale(1.15) translateY(-1.5px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes iconZapPulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.16) rotate(-6deg); }
+  70% { transform: scale(0.96) rotate(3deg); }
+}
+.tab-btn.is-active-tab svg {
+  animation: iconTabPop 300ms var(--t-ease-spring);
+}
+.tab-btn[data-tab="chargers"].is-active-tab svg {
+  animation: iconZapPulse 420ms var(--t-ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #nav-sliding-pill,
+  .kpi-feature-tile,
+  .kpi-tile-icon,
+  #toast-progress.is-draining,
+  .cp-step-active-dot,
+  .tab-btn.is-active-tab svg,
+  .tab-btn[data-tab="chargers"].is-active-tab svg {
+    animation: none !important;
+    transition: none !important;
+  }
+}

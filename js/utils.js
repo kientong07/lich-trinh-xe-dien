@@ -1,0 +1,153 @@
+// Formatting, Date/Time, Toast Notifications & Icon Helpers
+
+let toastTimer = null;
+let toastUndoHandler = null;
+function showToast(msg, options = {}) {
+  const el = document.getElementById('toast');
+  const txt = document.getElementById('toast-text');
+  const undoBtn = document.getElementById('toast-undo-btn');
+  txt.textContent = msg;
+  el.classList.remove('t-toast-enter');
+  void el.offsetWidth;
+  el.classList.add('t-toast-enter');
+  if (undoBtn) {
+    if (typeof options.onUndo === 'function') {
+      toastUndoHandler = options.onUndo;
+      undoBtn.textContent = options.undoLabel || 'Hoàn tác';
+      undoBtn.classList.remove('hidden');
+      el.classList.add('pointer-events-auto');
+    } else {
+      toastUndoHandler = null;
+      undoBtn.classList.add('hidden');
+      el.classList.remove('pointer-events-auto');
+    }
+  }
+  el.classList.remove('opacity-0', 'pointer-events-none');
+  el.classList.add('opacity-100');
+  if (toastTimer) clearTimeout(toastTimer);
+  const duration = options.duration || (typeof options.onUndo === 'function' ? 4500 : 2400);
+  const prog = document.getElementById('toast-progress');
+  if (prog) {
+    prog.style.setProperty('--toast-life', `${duration}ms`);
+    prog.classList.remove('is-draining');
+    void prog.offsetWidth;
+    prog.classList.add('is-draining');
+  }
+  toastTimer = setTimeout(() => {
+    el.classList.remove('opacity-100', 'pointer-events-auto', 't-toast-enter');
+    el.classList.add('opacity-0', 'pointer-events-none');
+    toastUndoHandler = null;
+    if (undoBtn) undoBtn.classList.add('hidden');
+  }, duration);
+}
+
+document.getElementById('toast-undo-btn')?.addEventListener('click', () => {
+  if (typeof toastUndoHandler === 'function') {
+    const fn = toastUndoHandler;
+    toastUndoHandler = null;
+    fn();
+    const el = document.getElementById('toast');
+    el?.classList.remove('opacity-100', 'pointer-events-auto', 't-toast-enter');
+    el?.classList.add('opacity-0', 'pointer-events-none');
+    document.getElementById('toast-undo-btn')?.classList.add('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+  }
+});
+
+function formatNumber(n) {
+  const num = Number(n) || 0;
+  return num.toLocaleString('vi-VN');
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function statusClasses(status) {
+  if (status === 'Hoàn thành') return 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+  if (status === 'Đang đi') return 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
+  return 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200/70';
+}
+
+function phaseBadgeClasses(phase) {
+  if (phase === 'Lượt đi') return 'bg-orange-50 text-orange-800 border-orange-200';
+  if (phase === 'Ở quê') return 'bg-red-50 text-red-800 border-red-200';
+  return 'bg-sky-50 text-sky-800 border-sky-200';
+}
+
+function parseHHMM(str) {
+  if (!str || typeof str !== 'string') return null;
+  const m = str.match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const h = parseInt(m[1], 10);
+  const min = parseInt(m[2], 10);
+  if (isNaN(h) || isNaN(min) || h > 23 || min > 59) return null;
+  return h * 60 + min;
+}
+
+function formatHHMM(totalMins) {
+  if (totalMins === null || totalMins === undefined || isNaN(totalMins)) return '—';
+  const normalized = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+  const h = Math.floor(normalized / 60);
+  const m = normalized % 60;
+  const dayShift = totalMins >= 1440 ? ' (+1 ngày)' : '';
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}${dayShift}`;
+}
+
+function formatDuration(mins) {
+  const m = Math.max(0, Math.round(mins || 0));
+  if (m === 0) return '0p';
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  if (h === 0) return `${rem}p`;
+  if (rem === 0) return `${h}h`;
+  return `${h}h${String(rem).padStart(2, '0')}p`;
+}
+
+function getCurrentHHMM() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function refreshIcons(root) {
+  if (!window.lucide) return;
+  try {
+    if (root && root instanceof Element) {
+      lucide.createIcons({ root });
+      return;
+    }
+  } catch (e) {
+    // Fallback to global scan if lucide version ignores root
+  }
+  lucide.createIcons();
+}
+
+const _kpiCounterState = {};
+function animateCounterText(elId, targetNum, formatter) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const endVal = Math.round(Number(targetNum) || 0);
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prevVal = _kpiCounterState[elId];
+  _kpiCounterState[elId] = endVal;
+  if (reduceMotion || prevVal === undefined || prevVal === endVal) {
+    el.textContent = formatter(endVal);
+    return;
+  }
+  const startVal = prevVal;
+  const startTs = performance.now();
+  const dur = 360;
+  function tick(now) {
+    const t = Math.min(1, (now - startTs) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const cur = Math.round(startVal + (endVal - startVal) * eased);
+    el.textContent = formatter(cur);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}

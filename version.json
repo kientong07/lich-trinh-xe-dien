@@ -1,5 +1,5 @@
 {
-  "version": "1.3.4",
-  "updated": "2026-12-30",
-  "notes": "v1.3.4: Nâng cấp biểu đồ % pin dọc chặng phân tách rõ đoạn Đã đi (Thực tế - nét liền, vùng xanh đặc, chấm đặc) và Sắp đi (Dự kiến - nét đứt, vùng sọc chéo, chấm rỗng) kèm mốc đánh dấu Hiện tại tự cập nhật theo trạng thái checkpoint."
+  "version": "1.4.1",
+  "updated": "2026-12-31",
+  "notes": "v1.4.1: Nâng cấp UI/UX theo lucianlabs.dev gồm Bottom Nav viên thuốc trượt mượt, 4 ô KPI (#420) kèm số nhảy mượt, Toast có thanh đếm ngược (#435), tiến trình Checkpoint có vòng sáng trạng thái (#454), Checklist tích chọn mượt và icon tab động."
 }
