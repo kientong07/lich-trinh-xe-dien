@@ -89,7 +89,7 @@ function switchTab(tabName) {
     tabScrollMemory[prevTab] = window.scrollY || document.documentElement.scrollTop || 0;
   }
   state.activeTab = tabName;
-  ['itinerary', 'chargers', 'expenses', 'checklist'].forEach(t => {
+  ['itinerary', 'chargers', 'stays', 'expenses', 'checklist'].forEach(t => {
     const sec = document.getElementById(`tab-${t}`);
     if (!sec) return;
     if (t === tabName) {
@@ -114,6 +114,7 @@ function switchTab(tabName) {
   const PAGE_META = {
     itinerary: { label: 'Lộ trình chi tiết', icon: 'map' },
     chargers: { label: 'Trạm sạc & Dự toán pin', icon: 'battery-charging' },
+    stays: { label: 'Chỗ nghỉ & Khách sạn', icon: 'bed-double' },
     expenses: { label: 'Chi tiêu & Biểu phí VETC', icon: 'wallet' },
     checklist: { label: 'Danh mục chuẩn bị', icon: 'clipboard-check' }
   };
@@ -132,6 +133,7 @@ function switchTab(tabName) {
       refreshIcons(divWrap);
     }
   }
+  if (tabName === 'chargers' && typeof renderChargers === 'function') renderChargers();
   refreshIcons(document.getElementById(`tab-${tabName}`));
 
   const isFirstVisit = !visitedTabs.has(tabName);
@@ -175,7 +177,7 @@ function openLegModal(leg = null) {
   if (isEdit) delBtn.classList.remove('hidden');
   else delBtn.classList.add('hidden');
 
-  modal.classList.remove('hidden');
+  openModalAnimated(modal);
   refreshIcons(modal);
 }
 
@@ -296,7 +298,20 @@ function updateCpStatusButtons(val, isUserSwitch = false) {
   }
 }
 
+let _cpGmapsParseSeq = 0;
+
+function resetCpParseBtnState() {
+  const btn = document.getElementById('btn-parse-gmaps');
+  if (!btn) return;
+  btn.disabled = false;
+  const sp = btn.querySelector('span');
+  if (sp) sp.textContent = 'Phân tích & Tính km';
+  else btn.textContent = 'Phân tích & Tính km';
+}
+
 function openCheckpointModal(legId, cpId) {
+  _cpGmapsParseSeq++;
+  resetCpParseBtnState();
   const leg = state.legs.find(l => l.id === legId);
   if (!leg) return;
   ensureLegCheckpoints(leg);
@@ -305,6 +320,8 @@ function openCheckpointModal(legId, cpId) {
 
   document.getElementById('cp-leg-id').value = legId;
   document.getElementById('cp-id').value = cp ? cp.id : '';
+  const cpFormEl = document.getElementById('cp-form');
+  if (cpFormEl) cpFormEl.dataset.chargerId = (cp && cp.chargerId) ? cp.chargerId : '';
   document.getElementById('cp-lat').value = (cp && cp.lat !== undefined && cp.lat !== null) ? cp.lat : '';
   document.getElementById('cp-lng').value = (cp && cp.lng !== undefined && cp.lng !== null) ? cp.lng : '';
   document.getElementById('cp-mapurl').value = cp ? (cp.mapUrl || '') : '';
@@ -355,15 +372,17 @@ function openCheckpointModal(legId, cpId) {
   document.getElementById('cp-charger-picker-panel')?.classList.add('hidden');
   const cpPickTxt = document.getElementById('cp-charger-picker-btn-text');
   if (cpPickTxt) cpPickTxt.textContent = `Mở kho trạm (${chargersList.length})`;
-  document.getElementById('checkpoint-modal').classList.remove('hidden');
+  openModalAnimated('checkpoint-modal');
 }
 
 function closeCheckpointModal() {
-  document.getElementById('checkpoint-modal').classList.add('hidden');
+  _cpGmapsParseSeq++;
+  resetCpParseBtnState();
+  closeModalAnimated('checkpoint-modal');
 }
 
 function closeLegModal() {
-  document.getElementById('leg-modal').classList.add('hidden');
+  closeModalAnimated('leg-modal');
 }
 
 function bindEvents() {
@@ -537,6 +556,7 @@ function bindEvents() {
       });
 
       document.getElementById('btn-parse-gmaps').addEventListener('click', async () => {
+        const parseSeq = ++_cpGmapsParseSeq;
         const legId = document.getElementById('cp-leg-id').value;
         const leg = state.legs.find(l => l.id === legId);
         const inputVal = document.getElementById('cp-gmaps-input').value;
@@ -544,6 +564,7 @@ function bindEvents() {
         const btn = document.getElementById('btn-parse-gmaps');
 
         const setBtnState = (busy, label = 'Phân tích & Tính km') => {
+          if (parseSeq !== _cpGmapsParseSeq) return;
           btn.disabled = busy;
           const sp = btn.querySelector('span');
           if (sp) sp.textContent = label;
@@ -553,9 +574,11 @@ function bindEvents() {
         setBtnState(true, 'Đang phân tích...');
         const currentCpName = document.getElementById('cp-name')?.value || '';
         const parsed = await parseGoogleMapsForCheckpoint(inputVal, (msg) => {
+          if (parseSeq !== _cpGmapsParseSeq) return;
           fb.className = 'text-[11px] text-amber-800 font-medium leading-relaxed';
           fb.textContent = msg;
         }, currentCpName);
+        if (parseSeq !== _cpGmapsParseSeq) return;
 
         if (parsed.error) {
           setBtnState(false);
@@ -612,6 +635,7 @@ function bindEvents() {
             startCoords.lat, startCoords.lng,
             parsed.lat, parsed.lng
           );
+          if (parseSeq !== _cpGmapsParseSeq) return;
           const kmInp = document.getElementById('cp-km');
           kmInp.value = routeInfo.km;
           kmInp.dataset.parsedDriveMins = String(routeInfo.mins || '');
@@ -680,6 +704,7 @@ function bindEvents() {
             }
             const nextLat = latRaw !== '' ? parseFloat(latRaw) : curCp.lat;
             const nextLng = lngRaw !== '' ? parseFloat(lngRaw) : curCp.lng;
+            const linkedChargerId = document.getElementById('cp-form')?.dataset?.chargerId || '';
             Object.assign(curCp, {
               name,
               kmFromStart: kmVal,
@@ -697,6 +722,7 @@ function bindEvents() {
               lat: nextLat,
               lng: nextLng
             });
+            if (linkedChargerId) curCp.chargerId = linkedChargerId;
             if (tType === 'start' && typeof nextLat === 'number' && typeof nextLng === 'number' && !Number.isNaN(nextLat) && !Number.isNaN(nextLng)) {
               leg.startCoords = { lat: nextLat, lng: nextLng };
             }
@@ -705,6 +731,7 @@ function bindEvents() {
           const mapUrlVal = document.getElementById('cp-mapurl').value.trim();
           const latRaw = document.getElementById('cp-lat').value.trim();
           const lngRaw = document.getElementById('cp-lng').value.trim();
+          const linkedChargerId = document.getElementById('cp-form')?.dataset?.chargerId || '';
           const newCp = {
             id: `cp-${Date.now()}`,
             name,
@@ -725,6 +752,7 @@ function bindEvents() {
             lat: latRaw !== '' ? parseFloat(latRaw) : null,
             lng: lngRaw !== '' ? parseFloat(lngRaw) : null
           };
+          if (linkedChargerId) newCp.chargerId = linkedChargerId;
           leg.checkpoints.push(newCp);
           sortAndRebalanceCheckpoints(leg, newCp.id, parsedDriveMins);
           targetIdx = leg.checkpoints.findIndex(c => c.id === newCp.id);
@@ -753,9 +781,14 @@ function bindEvents() {
         renderKPIs();
         renderItinerary();
         renderExpenses();
+        renderChargers();
         const m = computeLegMetrics(leg);
         const etaText = m.finalETA !== null ? ` · Dự kiến đến ${formatHHMM(m.finalETA)}` : '';
-        showToast(`Đã cập nhật "${name}"${etaText}`);
+        const savedChargerId = document.getElementById('cp-form')?.dataset?.chargerId || '';
+        const actionMsg = (!cpId && savedChargerId)
+          ? `Đã thêm "${name}" vào chặng ${leg.route}${etaText}`
+          : `Đã cập nhật "${name}"${etaText}`;
+        showToast(actionMsg);
       });
 
       document.getElementById('btn-delete-cp').addEventListener('click', () => {
@@ -774,6 +807,7 @@ function bindEvents() {
         renderKPIs();
         renderItinerary();
         renderExpenses();
+        renderChargers();
         showToast(`Đã xóa mốc "${removed.name}"`, {
           duration: 4500,
           undoLabel: 'Hoàn tác',
@@ -788,6 +822,7 @@ function bindEvents() {
             renderKPIs();
             renderItinerary();
             renderExpenses();
+            renderChargers();
             showToast('Đã khôi phục điểm dừng');
           }
         });
@@ -861,6 +896,7 @@ function bindEvents() {
         closeLegModal();
         renderKPIs();
         renderItinerary();
+        if (typeof renderStays === 'function') renderStays();
         renderExpenses();
       });
 
@@ -875,6 +911,7 @@ function bindEvents() {
         closeLegModal();
         renderKPIs();
         renderItinerary();
+        if (typeof renderStays === 'function') renderStays();
         renderExpenses();
         showToast(`Đã xóa "${removed.route}"`, {
           duration: 4500,
@@ -885,6 +922,7 @@ function bindEvents() {
             saveState();
             renderKPIs();
             renderItinerary();
+            if (typeof renderStays === 'function') renderStays();
             renderExpenses();
             showToast('Đã khôi phục chặng');
           }
@@ -969,6 +1007,19 @@ function bindEvents() {
       });
 
       document.getElementById('chargers-grid')?.addEventListener('click', e => {
+        const addLegBtn = e.target.closest('[data-action="add-charger-to-leg"]');
+        if (addLegBtn) {
+          openAddChargerToLegPicker(addLegBtn.getAttribute('data-id'));
+          return;
+        }
+        const goLegBtn = e.target.closest('[data-action="go-charger-leg"]');
+        if (goLegBtn) {
+          const lid = goLegBtn.getAttribute('data-leg-id');
+          if (lid) state.expandedLegs[lid] = true;
+          renderItinerary();
+          switchTab('itinerary');
+          return;
+        }
         const editBtn = e.target.closest('[data-action="edit-charger"]');
         if (editBtn) {
           const target = chargersList.find(c => c.id === editBtn.getAttribute('data-id'));
@@ -1076,6 +1127,15 @@ function bindEvents() {
         if (rawBox) rawBox.value = p.combined;
         parseAndFillChargerFromMaps(p.combined, p.titleHint);
       });
+      document.getElementById('btn-share-to-stay')?.addEventListener('click', () => {
+        const p = pendingSharePayload || { combined: '', titleHint: '' };
+        closeShareTargetModal();
+        switchTab('stays');
+        if (typeof openStayModal === 'function') openStayModal(null);
+        const rawBox = document.getElementById('stay-gmaps-raw');
+        if (rawBox) rawBox.value = p.combined;
+        if (typeof parseAndFillStayFromMaps === 'function') parseAndFillStayFromMaps(p.combined, p.titleHint);
+      });
       document.getElementById('btn-share-to-checkpoint')?.addEventListener('click', () => {
         const p = pendingSharePayload || { combined: '', titleHint: '' };
         const legId = document.getElementById('share-target-leg-select')?.value;
@@ -1113,6 +1173,8 @@ function bindEvents() {
         if (!btn) return;
         const chg = chargersList.find(c => c.id === btn.getAttribute('data-id'));
         if (!chg) return;
+        const cpForm = document.getElementById('cp-form');
+        if (cpForm) cpForm.dataset.chargerId = chg.id || '';
         const nameEl = document.getElementById('cp-name');
         const mapEl = document.getElementById('cp-mapurl');
         const gmapsEl = document.getElementById('cp-gmaps-input');
@@ -1186,13 +1248,15 @@ ${chg.mapUrl}`;
           closePickerSheet();
           closeRangeModal();
           closeChargerModal();
+          if (typeof closeStayModal === 'function') closeStayModal();
+          if (typeof closeStayDetailModal === 'function') closeStayDetailModal();
           closeCheckpointModal();
           closeLegModal();
           closeTripMetaModal();
           closeShareTargetModal();
           closeZaloSummaryModal();
           closeVetcLegPicker();
-          document.getElementById('reset-modal')?.classList.add('hidden');
+          closeModalAnimated('reset-modal');
         }
       });
 
@@ -1384,17 +1448,19 @@ ${chg.mapUrl}`;
       });
 
       document.getElementById('btn-open-reset').addEventListener('click', () => {
-        document.getElementById('reset-modal').classList.remove('hidden');
+        openModalAnimated('reset-modal');
       });
       document.getElementById('btn-cancel-reset').addEventListener('click', () => {
-        document.getElementById('reset-modal').classList.add('hidden');
+        closeModalAnimated('reset-modal');
       });
       document.getElementById('reset-modal').addEventListener('click', e => {
-        if (e.target.id === 'reset-modal') document.getElementById('reset-modal').classList.add('hidden');
+        if (e.target.id === 'reset-modal') closeModalAnimated('reset-modal');
       });
       document.getElementById('btn-confirm-reset').addEventListener('click', () => {
         state.tripMeta = { ...DEFAULT_TRIP_META };
         state.legs = [];
+        state.stays = [];
+        state.stayQuery = '';
         state.checklist = [];
         state.expenses = [];
         state.expenseFilter = 'all';
@@ -1411,12 +1477,13 @@ ${chg.mapUrl}`;
         chargersList = [];
         saveChargers();
         saveState();
-        document.getElementById('reset-modal').classList.add('hidden');
+        closeModalAnimated('reset-modal');
         renderTripMeta();
         renderKPIs();
         renderItinerary();
         renderEstimator();
         renderChargers();
+        if (typeof renderStays === 'function') renderStays();
         renderExpenses();
         renderChecklist();
         showToast('Đã xóa trắng dữ liệu hiện tại');
@@ -1443,12 +1510,12 @@ ${chg.mapUrl}`;
       });
       updateRangePreviewLabels();
       const rm = document.getElementById('range-modes-modal');
-      rm?.classList.remove('hidden');
+      openModalAnimated(rm);
       refreshIcons(rm);
     }
 
     function closeRangeModal() {
-      document.getElementById('range-modes-modal')?.classList.add('hidden');
+      closeModalAnimated('range-modes-modal');
     }
 
     document.getElementById('open-range-modal-btn')?.addEventListener('click', openRangeModal);
@@ -1518,11 +1585,14 @@ ${chg.mapUrl}`;
     loadChargers();
     bindEvents();
     bindEnhancementEvents();
+    if (typeof bindStayEvents === 'function') bindStayEvents();
+    if (typeof initModalMotionObserver === 'function') initModalMotionObserver();
     renderTripMeta();
     renderKPIs();
     renderItinerary();
     renderEstimator();
     renderChargers();
+    if (typeof renderStays === 'function') renderStays();
     // Bind custom picker controls (v1.2.4)
     document.getElementById('btn-close-picker-sheet')?.addEventListener('click', closePickerSheet);
     document.getElementById('custom-picker-sheet')?.addEventListener('click', (e) => {

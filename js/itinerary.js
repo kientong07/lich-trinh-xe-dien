@@ -355,12 +355,12 @@ function openTripMetaModal() {
   document.getElementById('input-trip-badge').value = meta.badge || '';
   document.getElementById('input-trip-vehicle').value = meta.vehicle || '';
   document.getElementById('input-trip-travelers').value = meta.travelers || '';
-  document.getElementById('trip-meta-modal').classList.remove('hidden');
+  openModalAnimated('trip-meta-modal');
   setTimeout(() => document.getElementById('input-trip-title').focus(), 40);
 }
 
 function closeTripMetaModal() {
-  document.getElementById('trip-meta-modal').classList.add('hidden');
+  closeModalAnimated('trip-meta-modal');
 }
 
 function renderKPIs() {
@@ -1127,6 +1127,7 @@ function renderItinerary() {
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-[12.5px] font-bold leading-snug break-words ${isCpDone ? 'text-stone-600' : 'text-stone-900'}">${escapeHtml(cp.name)}</span>
+                  ${cp.stayId ? '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#e4eef9] text-sky-900 border border-[#c8dcf3]"><i data-lucide="bed-double" class="w-2.5 h-2.5"></i>Chỗ nghỉ</span>' : ''}
                   ${isCpActive ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#fde6c4] text-amber-950 border border-[#f5d29d]">Đang dừng</span>' : ''}
                 </div>
                 ${metaParts.length ? `<div class="mt-0.5 text-[11px] text-stone-500 tabular-nums">${metaParts.join(' · ')}</div>` : ''}

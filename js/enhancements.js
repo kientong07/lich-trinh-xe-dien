@@ -89,6 +89,12 @@ function applyVehicleType(type, persist = true) {
   if (cpActInp) {
     cpActInp.placeholder = mode === 'gas' ? 'VD: Đổ xăng, ăn trưa, nghỉ ngơi...' : 'VD: Đang sạc 250kW, bé ngủ...';
   }
+  const stayNoteInp = document.getElementById('stay-note');
+  if (stayNoteInp) {
+    stayNoteInp.placeholder = mode === 'gas'
+      ? 'VD: Phòng gia đình có nôi bé, bãi đậu xe rộng, gần quán ăn...'
+      : 'VD: Phòng gia đình có nôi bé, gần trạm sạc nhanh...';
+  }
   const zaloItinLbl = document.getElementById('zalo-opt-itinerary-label');
   if (zaloItinLbl) {
     zaloItinLbl.textContent = mode === 'gas' ? 'Kèm tiến độ lộ trình' : 'Kèm lộ trình & hiệu suất pin';
@@ -205,6 +211,7 @@ function captureCurrentTripSnapshot(id) {
     updatedAt: Date.now(),
     tripMeta: JSON.parse(JSON.stringify(state.tripMeta || DEFAULT_TRIP_META)),
     legs: JSON.parse(JSON.stringify(state.legs || [])),
+    stays: JSON.parse(JSON.stringify(state.stays || [])),
     checklist: JSON.parse(JSON.stringify(state.checklist || [])),
     expenses: JSON.parse(JSON.stringify(state.expenses || [])),
     batteryPct: state.batteryPct,
@@ -281,6 +288,7 @@ function applyTripSnapshotToState(trip) {
   state.activeTripId = trip.id;
   state.tripMeta = { ...DEFAULT_TRIP_META, ...(trip.tripMeta || {}) };
   state.legs = Array.isArray(trip.legs) ? JSON.parse(JSON.stringify(trip.legs)).map(ensureLegCheckpoints) : [];
+  state.stays = Array.isArray(trip.stays) ? JSON.parse(JSON.stringify(trip.stays)) : [];
   state.checklist = Array.isArray(trip.checklist) ? JSON.parse(JSON.stringify(trip.checklist)) : [];
   state.expenses = Array.isArray(trip.expenses) ? JSON.parse(JSON.stringify(trip.expenses)) : [];
   state.batteryPct = typeof trip.batteryPct === 'number' ? trip.batteryPct : 85;
@@ -291,10 +299,12 @@ function applyTripSnapshotToState(trip) {
   state.loadedFileName = trip.loadedFileName || '';
   state.activePhase = 'all';
   state.expenseFilter = 'all';
+  state.stayQuery = '';
   state.expandedLegs = {};
   state.expandedNotes = {};
   nextMilestoneInlineMode = null;
   loadedFileHandle = null;
+  if (typeof closeStayDetailModal === 'function') closeStayDetailModal();
   _suppressTripSync = false;
 
   tripsStore.activeTripId = trip.id;
@@ -304,6 +314,8 @@ function applyTripSnapshotToState(trip) {
   renderKPIs();
   renderItinerary();
   renderEstimator();
+  if (typeof renderChargers === 'function') renderChargers();
+  if (typeof renderStays === 'function') renderStays();
   renderExpenses();
   renderChecklist();
 }
@@ -356,12 +368,12 @@ function openTripSwitcherModal() {
   closeHeaderMoreMenu();
   renderTripSwitcherList();
   const m = document.getElementById('trip-switcher-modal');
-  m?.classList.remove('hidden');
+  openModalAnimated(m);
   refreshIcons(m);
 }
 
 function closeTripSwitcherModal() {
-  document.getElementById('trip-switcher-modal')?.classList.add('hidden');
+  closeModalAnimated('trip-switcher-modal');
 }
 
 function switchToTrip(tripId) {
@@ -384,6 +396,7 @@ function createNewTrip() {
     updatedAt: Date.now(),
     tripMeta: { ...DEFAULT_TRIP_META },
     legs: [],
+    stays: [],
     checklist: [],
     expenses: [],
     batteryPct: 85,
@@ -460,6 +473,7 @@ function handleImportJSONAsNewTripFile(file) {
         updatedAt: Date.now(),
         tripMeta: { ...DEFAULT_TRIP_META, ...(parsed.tripMeta || {}) },
         legs: Array.isArray(parsed.legs) ? parsed.legs.map(ensureLegCheckpoints) : [],
+        stays: Array.isArray(parsed.stays) ? parsed.stays.map((s, idx) => (typeof normalizeStay === 'function' ? normalizeStay(s, `stay-imp-${Date.now()}-${idx}`) : s)) : [],
         checklist: Array.isArray(parsed.checklist) ? parsed.checklist : [],
         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
         batteryPct: typeof parsed.batteryPct === 'number' ? parsed.batteryPct : 85,
@@ -720,7 +734,7 @@ function bindEnhancementEvents() {
     }
     else if (act === 'export') exportJSON();
     else if (act === 'import') triggerImportJSON();
-    else if (act === 'reset') document.getElementById('reset-modal')?.classList.remove('hidden');
+    else if (act === 'reset') openModalAnimated('reset-modal');
   });
 
   // Desktop quick buttons

@@ -56,12 +56,12 @@ function openChargerModal(charger = null) {
   document.getElementById('chg-gmaps-raw').value = '';
   const statusEl = document.getElementById('chg-gmaps-status');
   if (statusEl) statusEl.classList.add('hidden');
-  modal?.classList.remove('hidden');
+  openModalAnimated(modal);
   refreshIcons(modal);
 }
 
 function closeChargerModal() {
-  document.getElementById('charger-modal')?.classList.add('hidden');
+  closeModalAnimated('charger-modal');
 }
 
 function deleteChargerById(id) {
@@ -110,12 +110,12 @@ function openShareTargetModal(combined, titleHint) {
     }
   }
   const sm = document.getElementById('share-target-modal');
-  sm?.classList.remove('hidden');
+  openModalAnimated(sm);
   refreshIcons(sm);
 }
 
 function closeShareTargetModal() {
-  document.getElementById('share-target-modal')?.classList.add('hidden');
+  closeModalAnimated('share-target-modal');
 }
 
 function handleIncomingShareTarget() {
@@ -141,6 +141,108 @@ function handleIncomingShareTarget() {
   }
 }
 
+function findChargerLinkedCheckpoints(charger) {
+  if (!charger || !Array.isArray(state.legs)) return [];
+  const matches = [];
+  const chgMap = (charger.mapUrl || '').trim();
+  const chgNameNorm = (charger.primary || '').trim().toLowerCase();
+  const chgFullLabelNorm = charger.area
+    ? `${charger.primary || ''} (${charger.area})`.trim().toLowerCase()
+    : chgNameNorm;
+  state.legs.forEach(leg => {
+    const cps = Array.isArray(leg.checkpoints) ? leg.checkpoints : [];
+    const found = cps.find(cp => {
+      if (cp.chargerId && cp.chargerId === charger.id) return true;
+      if (chgMap.length >= 12 && cp.mapUrl && cp.mapUrl.trim() === chgMap) return true;
+      if (chgNameNorm.length >= 6 && cp.name) {
+        const cpNameNorm = cp.name.trim().toLowerCase();
+        if (cpNameNorm === chgNameNorm || cpNameNorm === chgFullLabelNorm) return true;
+      }
+      return false;
+    });
+    if (found) matches.push({ leg, cp: found });
+  });
+  return matches;
+}
+
+function openCheckpointModalWithCharger(legId, chg) {
+  if (!legId || !chg || typeof openCheckpointModal !== 'function') return;
+  openCheckpointModal(legId, null);
+  const cpForm = document.getElementById('cp-form');
+  if (cpForm) cpForm.dataset.chargerId = chg.id || '';
+
+  const modalTitle = document.getElementById('cp-modal-title');
+  if (modalTitle) modalTitle.textContent = 'Thêm trạm sạc vào lộ trình';
+
+  const nameEl = document.getElementById('cp-name');
+  const mapEl = document.getElementById('cp-mapurl');
+  const gmapsEl = document.getElementById('cp-gmaps-input');
+  const actEl = document.getElementById('cp-activity');
+  const stopEl = document.getElementById('cp-stop-mins');
+  const adv = document.getElementById('cp-advanced-details');
+  if (adv) adv.open = true;
+
+  if (nameEl) nameEl.value = chg.area ? `${chg.primary} (${chg.area})` : chg.primary;
+  if (stopEl) stopEl.value = 30;
+  if (actEl) {
+    const actParts = [chg.detail || 'Sạc điện'];
+    if (chg.backup) actParts.push(`Dự phòng: ${chg.backup}`);
+    actEl.value = actParts.join(' · ');
+  }
+  if (mapEl && chg.mapUrl) mapEl.value = chg.mapUrl;
+
+  if (gmapsEl && chg.mapUrl) {
+    gmapsEl.value = `${chg.primary}\n${chg.mapUrl}`;
+    document.getElementById('btn-parse-gmaps')?.click();
+  } else {
+    showToast(`Đã điền sẵn "${chg.primary}" — kiểm tra Km rồi bấm Lưu`);
+    setTimeout(() => document.getElementById('cp-km')?.focus(), 220);
+  }
+}
+
+function openAddChargerToLegPicker(chargerId) {
+  const chg = chargersList.find(c => c.id === chargerId);
+  if (!chg) return;
+  if (!Array.isArray(state.legs) || state.legs.length === 0) {
+    showToast('Chưa có chặng nào trong lộ trình. Hãy tạo chặng trước nhé.');
+    return;
+  }
+
+  const linkedMap = new Map(findChargerLinkedCheckpoints(chg).map(m => [m.leg.id, m.cp]));
+  const preferredLeg = state.legs.find(l => l.status === 'Đang đi')
+    || state.legs.find(l => l.status !== 'Hoàn thành')
+    || state.legs[0];
+
+  const options = state.legs.map(l => {
+    const existingCp = linkedMap.get(l.id);
+    const subParts = [
+      l.date,
+      l.phase,
+      existingCp ? `Đã có tại Km ${existingCp.kmFromStart ?? 0} (bấm để cập nhật)` : ''
+    ].filter(Boolean);
+    return {
+      value: l.id,
+      label: l.route,
+      sublabel: subParts.join(' · ')
+    };
+  });
+
+  openPickerSheet({
+    title: `Thêm "${chg.primary}" vào chặng`,
+    options,
+    selectedValue: preferredLeg ? preferredLeg.id : '',
+    onSelect: (legId) => {
+      const existingCp = linkedMap.get(legId);
+      if (existingCp) {
+        openCheckpointModal(legId, existingCp.id);
+        showToast('Đang mở mốc trạm sạc đã có trên chặng này');
+        return;
+      }
+      openCheckpointModalWithCharger(legId, chg);
+    }
+  });
+}
+
 function renderChargers() {
   const badge = document.getElementById('chargers-count-badge');
   if (badge) badge.textContent = `${chargersList.length} trạm`;
@@ -158,6 +260,7 @@ function renderChargers() {
       );
 
   const grid = document.getElementById('chargers-grid');
+  if (!grid) return;
   if (list.length === 0) {
     const emptyMsg = q
       ? `Không tìm thấy trạm sạc khớp với "${escapeHtml(state.chargerQuery)}".`
@@ -166,7 +269,9 @@ function renderChargers() {
     return;
   }
 
-  grid.innerHTML = list.map(c => `
+  grid.innerHTML = list.map(c => {
+    const linkedList = findChargerLinkedCheckpoints(c);
+    return `
     <div class="card-hover bento-card border border-stone-200/80 p-4 flex flex-col justify-between gap-3">
       <div class="space-y-2">
         <div class="flex items-start justify-between gap-2">
@@ -174,6 +279,16 @@ function renderChargers() {
           <span class="text-[11px] text-stone-400 text-right">${escapeHtml(c.when || '')}</span>
         </div>
         <h3 class="text-sm font-bold text-stone-900 leading-snug">${escapeHtml(c.primary)}</h3>
+        ${linkedList.length > 0 ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${linkedList.map(({ leg, cp }) => `
+              <button type="button" data-action="go-charger-leg" data-leg-id="${escapeHtml(leg.id)}" title="Xem mốc này trong Lộ trình" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#edf7ef] hover:bg-[#ddf0e0] border border-[#cbe7d0] text-[11px] font-semibold text-emerald-800 max-w-full transition cursor-pointer">
+                <i data-lucide="route" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+                <span class="truncate">Mốc: ${escapeHtml(leg.route)} (Km ${cp.kmFromStart ?? 0})</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
         ${c.detail ? `<p class="text-xs text-stone-600 flex items-start gap-1.5">
           <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
           <span>${escapeHtml(c.detail)}</span>
@@ -181,22 +296,29 @@ function renderChargers() {
         ${c.backup ? `<p class="text-xs text-stone-500"><strong class="text-stone-700">Dự phòng:</strong> ${escapeHtml(c.backup)}</p>` : ''}
         ${c.note ? `<p class="text-xs text-stone-500 leading-relaxed bg-[#f6f4ef] rounded-2xl p-2.5 border border-stone-200/60">${escapeHtml(c.note)}</p>` : ''}
       </div>
-      <div class="flex items-center gap-1.5 pt-1">
-        ${c.mapUrl ? `<a href="${escapeHtml(c.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-          Mở Google Maps
-        </a>` : `<span class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-stone-100 text-stone-400 text-xs font-medium">Chưa có đường dẫn bản đồ</span>`}
-        <button type="button" data-action="edit-charger" data-id="${escapeHtml(c.id)}" title="Chỉnh sửa trạm sạc" class="p-2.5 rounded-2xl bg-[#f4f3ef] hover:bg-amber-100 hover:text-amber-900 text-stone-600 transition cursor-pointer shrink-0">
-          <i data-lucide="pencil" class="w-4 h-4"></i>
+      <div class="space-y-2 pt-1">
+        <button type="button" data-action="add-charger-to-leg" data-id="${escapeHtml(c.id)}" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-[#edf7ef] hover:bg-[#ddf0e0] border border-[#cbe7d0] text-emerald-800 text-xs font-bold transition cursor-pointer">
+          <i data-lucide="route" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
+          <span>${linkedList.length > 0 ? 'Thêm vào mốc chặng khác' : 'Thêm vào mốc lịch trình'}</span>
         </button>
-        <button type="button" data-action="delete-charger" data-id="${escapeHtml(c.id)}" title="Xóa trạm sạc" class="p-2.5 rounded-2xl bg-[#f4f3ef] hover:bg-rose-100 hover:text-rose-700 text-stone-500 transition cursor-pointer shrink-0">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-1.5">
+          ${c.mapUrl ? `<a href="${escapeHtml(c.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            Mở Google Maps
+          </a>` : `<span class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-stone-100 text-stone-400 text-xs font-medium">Chưa có đường dẫn bản đồ</span>`}
+          <button type="button" data-action="edit-charger" data-id="${escapeHtml(c.id)}" title="Chỉnh sửa trạm sạc" class="p-2 rounded-2xl bg-[#f4f3ef] hover:bg-amber-100 hover:text-amber-900 text-stone-600 transition cursor-pointer shrink-0">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-action="delete-charger" data-id="${escapeHtml(c.id)}" title="Xóa trạm sạc" class="p-2 rounded-2xl bg-[#f4f3ef] hover:bg-rose-100 hover:text-rose-700 text-stone-500 transition cursor-pointer shrink-0">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
-  refreshIcons(document.getElementById('chargers-grid'));
+  refreshIcons(grid);
 }
 
 function renderChecklist() {
@@ -286,8 +408,7 @@ function getExpenseCatMeta(catId) {
 let activePickerOnSelect = null;
 
 function closePickerSheet() {
-  const sheet = document.getElementById('custom-picker-sheet');
-  if (sheet) sheet.classList.add('hidden');
+  closeModalAnimated('custom-picker-sheet');
   activePickerOnSelect = null;
 }
 
@@ -331,7 +452,7 @@ function openPickerSheet({ title, options, selectedValue, onSelect }) {
     });
   });
 
-  sheet.classList.remove('hidden');
+  openModalAnimated(sheet);
   refreshIcons(sheet);
 }
 
@@ -460,6 +581,7 @@ function deleteExpense(id) {
   saveState();
   renderKPIs();
   renderExpenses();
+  if (typeof renderStays === 'function') renderStays();
   showToast(`Đã xóa khoản chi ${formatNumber(removed.amount)} đ`, {
     duration: 4500,
     undoLabel: 'Hoàn tác',
@@ -468,6 +590,7 @@ function deleteExpense(id) {
       saveState();
       renderKPIs();
       renderExpenses();
+      if (typeof renderStays === 'function') renderStays();
       showToast('Đã khôi phục khoản chi');
     }
   });
@@ -607,6 +730,7 @@ function buildExportPayload() {
     vehicleType: state.vehicleType === 'gas' ? 'gas' : 'ev',
     legs: state.legs,
     chargers: chargersList,
+    stays: state.stays || [],
     checklist: state.checklist,
     expenses: state.expenses
   };
@@ -658,6 +782,11 @@ function applyImportedJSON(parsed, fileName = '') {
     chargersList = parsed.chargers.map((c, idx) => normalizeCharger(c, `chg-imp-${Date.now()}-${idx}`));
     saveChargers();
   }
+  if (Array.isArray(parsed.stays)) {
+    state.stays = parsed.stays.map((s, idx) => (typeof normalizeStay === 'function' ? normalizeStay(s, `stay-imp-${Date.now()}-${idx}`) : s));
+  } else {
+    state.stays = [];
+  }
   if (Array.isArray(parsed.checklist)) state.checklist = parsed.checklist;
   if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
   if (typeof parsed.batteryPct === 'number') state.batteryPct = parsed.batteryPct;
@@ -681,10 +810,12 @@ function applyImportedJSON(parsed, fileName = '') {
   renderItinerary();
   renderEstimator();
   renderChargers();
+  if (typeof renderStays === 'function') renderStays();
   renderExpenses();
   renderChecklist();
   const chgNote = Array.isArray(parsed.chargers) ? ` · ${chargersList.length} trạm sạc` : '';
-  showToast(`Đã nạp "${fileName || 'tệp dữ liệu'}" (${state.legs.length} chặng${chgNote})`);
+  const stayNote = state.stays.length > 0 ? ` · ${state.stays.length} chỗ nghỉ` : '';
+  showToast(`Đã nạp "${fileName || 'tệp dữ liệu'}" (${state.legs.length} chặng${chgNote}${stayNote})`);
 }
 
 async function triggerImportJSON() {
@@ -825,12 +956,12 @@ function openZaloSummaryModal() {
   const out = document.getElementById('zalo-summary-output');
   if (out) out.value = generateZaloSummaryText();
   const zm = document.getElementById('zalo-summary-modal');
-  zm?.classList.remove('hidden');
+  openModalAnimated(zm);
   refreshIcons(zm);
 }
 
 function closeZaloSummaryModal() {
-  document.getElementById('zalo-summary-modal')?.classList.add('hidden');
+  closeModalAnimated('zalo-summary-modal');
 }
 
 function sortAndRebalanceCheckpoints(leg, changedCpId = '', parsedTotalMins = null) {

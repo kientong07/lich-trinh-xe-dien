@@ -190,13 +190,13 @@ function openVetcLegPicker(legId) {
     };
   }
 
-  modal.classList.remove('hidden');
+  openModalAnimated(modal);
   refreshIcons(modal);
 }
 
 function closeVetcLegPicker() {
   activeVetcPickerLegId = null;
-  document.getElementById('vetc-leg-modal')?.classList.add('hidden');
+  closeModalAnimated('vetc-leg-modal');
 }
 
 function renderVetcEstimator() {

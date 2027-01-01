@@ -258,3 +258,111 @@ function animateCounterText(elId, targetNum, formatter) {
   }
   requestAnimationFrame(tick);
 }
+
+// =========================================================
+// Modal Motion Helpers (lucianlabs.dev inspired: spring open,
+// smooth closing exit, zero-jank body.has-modal state sync)
+// =========================================================
+const _modalCloseTimers = new WeakMap();
+const MODAL_EXIT_MS = 195;
+
+function resolveModalElement(elOrId) {
+  if (!elOrId) return null;
+  if (typeof elOrId === 'string') return document.getElementById(elOrId);
+  return elOrId;
+}
+
+function isReducedMotionPreferred() {
+  try {
+    return Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (e) {
+    return false;
+  }
+}
+
+function syncBodyModalState() {
+  if (typeof document === 'undefined' || !document.body || typeof document.querySelectorAll !== 'function') return;
+  const modals = document.querySelectorAll('.modal-backdrop');
+  let hasActive = false;
+  modals.forEach(m => {
+    if (!m.classList.contains('hidden') && !m.classList.contains('is-closing')) {
+      hasActive = true;
+    }
+  });
+  document.body.classList.toggle('has-modal', hasActive);
+}
+
+function cancelModalClose(elOrId) {
+  const el = resolveModalElement(elOrId);
+  if (!el) return;
+  const timer = _modalCloseTimers.get(el);
+  if (timer) {
+    clearTimeout(timer);
+    _modalCloseTimers.delete(el);
+  }
+  el.classList.remove('is-closing');
+}
+
+function openModalAnimated(elOrId) {
+  const el = resolveModalElement(elOrId);
+  if (!el) return;
+  const wasClosing = el.classList.contains('is-closing');
+  cancelModalClose(el);
+  if (wasClosing) {
+    el.classList.add('hidden');
+    void el.offsetWidth;
+  }
+  el.classList.remove('hidden');
+  syncBodyModalState();
+}
+
+function closeModalAnimated(elOrId) {
+  const el = resolveModalElement(elOrId);
+  if (!el) return;
+  if (el.classList.contains('hidden')) {
+    cancelModalClose(el);
+    syncBodyModalState();
+    return;
+  }
+  cancelModalClose(el);
+  if (isReducedMotionPreferred() || typeof setTimeout !== 'function') {
+    el.classList.add('hidden');
+    syncBodyModalState();
+    return;
+  }
+  el.classList.add('is-closing');
+  syncBodyModalState();
+  const timer = setTimeout(() => {
+    _modalCloseTimers.delete(el);
+    el.classList.remove('is-closing');
+    el.classList.add('hidden');
+    syncBodyModalState();
+  }, MODAL_EXIT_MS);
+  _modalCloseTimers.set(el, timer);
+}
+
+function initModalMotionObserver() {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+  const observer = new MutationObserver((mutations) => {
+    let shouldSync = false;
+    for (const m of mutations) {
+      if (m.type === 'attributes' && m.attributeName === 'class') {
+        const el = m.target;
+        if (!el.classList.contains('hidden') && !el.classList.contains('is-closing')) {
+          const timer = _modalCloseTimers.get(el);
+          if (timer) {
+            clearTimeout(timer);
+            _modalCloseTimers.delete(el);
+          }
+        }
+        shouldSync = true;
+      }
+    }
+    if (shouldSync) syncBodyModalState();
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(el => {
+    observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  syncBodyModalState();
+}
+

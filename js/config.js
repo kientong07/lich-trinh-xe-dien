@@ -1,5 +1,5 @@
-// App Configuration, Constants & Persistent State (v1.7.2)
-const APP_VERSION = '1.7.2';
+// App Configuration, Constants & Persistent State (v1.8.0)
+const APP_VERSION = '1.8.0';
 
 const STORAGE_KEY = 'tet2027_vf6_tracker_v1';
 
@@ -41,6 +41,8 @@ let state = {
   driveModeRanges: { ...DEFAULT_DRIVE_MODE_RANGES },
   vetcRatePerKm: 1200,
   chargerQuery: '',
+  stays: [],
+  stayQuery: '',
   expandedLegs: {},
   expandedNotes: {},
   expenses: [],
@@ -102,6 +104,7 @@ function loadState() {
     }
     if (Array.isArray(parsed.checklist)) state.checklist = parsed.checklist;
     if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
+    if (Array.isArray(parsed.stays)) state.stays = parsed.stays;
     if (parsed.tripMeta && typeof parsed.tripMeta === 'object') {
       state.tripMeta = { ...state.tripMeta, ...parsed.tripMeta };
     }
@@ -129,6 +132,7 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       tripMeta: state.tripMeta,
       legs: state.legs,
+      stays: state.stays,
       checklist: state.checklist,
       expenses: state.expenses,
       batteryPct: state.batteryPct,

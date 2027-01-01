@@ -13,10 +13,17 @@
   --t-scale-sm: 0.96;
   --t-scale-press: 0.97;
 
+  /* Motion tokens — inspired by lucianlabs.dev (MIT) */
+  --lucian-spring: cubic-bezier(0.3, 1.42, 0.5, 1);
+  --lucian-sheet-spring: cubic-bezier(0.28, 1.24, 0.44, 1);
+  --lucian-exit: cubic-bezier(0.5, 0, 0.75, 0);
+  --lucian-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Component semantic tokens */
   --tab-duration: 240ms;
-  --modal-duration: 230ms;
-  --sheet-duration: 280ms;
+  --modal-duration: 420ms;
+  --modal-exit-duration: 190ms;
+  --sheet-duration: 380ms;
   --panel-duration: 220ms;
   --toast-duration: 260ms;
   --num-duration: 260ms;
@@ -26,7 +33,7 @@ html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; backgro
 button, a, select, input { touch-action: manipulation; }
 select { max-width: 100%; }
 @media (max-width: 640px) {
-  input[type="text"], input[type="number"], input[type="url"], input[type="time"], input[type="date"], select, textarea { font-size: 16px !important; }
+  input[type="text"], input[type="number"], input[type="url"], input[type="tel"], input[type="time"], input[type="date"], select, textarea { font-size: 16px !important; }
 }
 
 .bento-card {
@@ -52,15 +59,28 @@ select { max-width: 100%; }
 .progress-bar {
   transition: width var(--t-duration-slow) var(--t-ease-snappy);
 }
+/* Zero-jank translucent scrim (avoids costly backdrop-filter compositing over animated cards, per lucianlabs.dev) */
 .modal-backdrop {
-  background: rgba(28, 25, 23, 0.42);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background: rgba(20, 18, 16, 0.52);
+  overscroll-behavior: contain;
+}
+main {
+  transition: transform 280ms var(--lucian-ease);
+  transform-origin: center top;
+}
+body.has-modal main {
+  transform: scale(0.986);
+}
+body.has-modal .nm-pulse-dot,
+body.has-modal .cp-rain-lane,
+body.has-modal .is-marquee > .marquee-track,
+body.has-modal .cp-step-active-dot {
+  animation-play-state: paused !important;
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* transitions.dev — Crafted Keyframes (GPU-only: transform, opacity, filter) */
+/* Crafted Keyframes (GPU-only: transform & opacity for 60fps mobile) */
 @keyframes tPageReveal {
   from {
     opacity: 0;
@@ -77,26 +97,58 @@ select { max-width: 100%; }
   from { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes tBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
 @keyframes tModalPop {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(var(--t-scale-sm));
-    filter: blur(var(--t-blur-sm));
+    transform: translateY(22px) scale(0.92);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
+  }
+}
+@keyframes tModalOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
   }
 }
 @keyframes tSheetReveal {
   from {
-    opacity: 0;
-    transform: translateY(28px) scale(0.985);
+    opacity: 0.4;
+    transform: translateY(100%);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
+  }
+}
+@keyframes tSheetOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0.25;
+    transform: translateY(100%);
+  }
+}
+@keyframes tStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 @keyframes tPanelReveal {
@@ -147,18 +199,43 @@ select { max-width: 100%; }
   80% { transform: translateX(3px); }
 }
 
-/* Applied transitions.dev hooks */
+/* Applied motion hooks */
 .tab-enter {
   animation: tPageReveal var(--tab-duration) var(--t-ease-snappy) both;
   will-change: transform, opacity, filter;
 }
 .modal-backdrop:not(.hidden) {
-  animation: tBackdropFade var(--t-duration-fast) ease-out both;
+  animation: tBackdropFade 190ms ease-out both;
 }
 .modal-backdrop:not(.hidden) > div {
-  animation: tModalPop var(--modal-duration) var(--t-ease-snappy) both;
-  will-change: transform, opacity, filter;
+  animation: tModalPop var(--modal-duration) var(--lucian-spring) both;
+  will-change: transform, opacity;
 }
+.modal-backdrop.is-closing {
+  pointer-events: none;
+  animation: tBackdropOut var(--modal-exit-duration) ease-in forwards;
+}
+.modal-backdrop.is-closing > div {
+  animation: tModalOut var(--modal-exit-duration) var(--lucian-exit) forwards;
+}
+@media (max-width: 639px) {
+  .modal-backdrop:not(.hidden) > .picker-sheet-card,
+  #vetc-leg-modal.modal-backdrop:not(.hidden) > div {
+    animation: tSheetReveal var(--sheet-duration) var(--lucian-sheet-spring) both;
+  }
+  .modal-backdrop.is-closing > .picker-sheet-card,
+  #vetc-leg-modal.modal-backdrop.is-closing > div {
+    animation: tSheetOut var(--modal-exit-duration) var(--lucian-exit) forwards;
+  }
+}
+#stay-detail-modal.is-stagger-enter:not(.hidden):not(.is-closing) #stay-detail-body > * {
+  animation: tStaggerIn 320ms var(--lucian-spring) both;
+}
+#stay-detail-modal.is-stagger-enter:not(.hidden):not(.is-closing) #stay-detail-body > *:nth-child(1) { animation-delay: 25ms; }
+#stay-detail-modal.is-stagger-enter:not(.hidden):not(.is-closing) #stay-detail-body > *:nth-child(2) { animation-delay: 55ms; }
+#stay-detail-modal.is-stagger-enter:not(.hidden):not(.is-closing) #stay-detail-body > *:nth-child(3) { animation-delay: 85ms; }
+#stay-detail-modal.is-stagger-enter:not(.hidden):not(.is-closing) #stay-detail-body > *:nth-child(4) { animation-delay: 115ms; }
+#stay-detail-modal.is-stagger-enter:not(.hidden):not(.is-closing) #stay-detail-body > *:nth-child(5) { animation-delay: 145ms; }
 .nm-panel-enter {
   animation: tPanelReveal var(--panel-duration) var(--t-ease-snappy) both;
   will-change: transform, opacity, filter;
@@ -167,7 +244,6 @@ select { max-width: 100%; }
   animation: tStatusPulse 1.8s ease-in-out infinite;
 }
 .picker-sheet-card {
-  animation: tSheetReveal var(--sheet-duration) var(--t-ease-snappy) both;
   will-change: transform, opacity;
 }
 .t-num-pop {
@@ -213,13 +289,15 @@ select { max-width: 100%; }
 #exp-category-chips button,
 #exp-filter-chips button,
 #new-check-group-chips button,
-#f-status-pills button {
+#f-status-pills button,
+#stay-status-pills button {
   transition: transform var(--t-duration-fast) var(--t-ease-spring), background-color var(--t-duration-fast) ease, color var(--t-duration-fast) ease, border-color var(--t-duration-fast) ease, box-shadow var(--t-duration-fast) ease;
 }
 #exp-category-chips button:hover,
 #exp-filter-chips button:hover,
 #new-check-group-chips button:hover,
-#f-status-pills button:hover {
+#f-status-pills button:hover,
+#stay-status-pills button:hover {
   transform: translateY(-1px);
 }
 
@@ -473,7 +551,7 @@ select { max-width: 100%; }
   display: none !important;
 }
 [data-vehicle="gas"] #nav-tabs-track {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 @media (max-width: 639px) {
   [data-vehicle="gas"] #trip-actual-summary > div:first-child {
@@ -512,6 +590,9 @@ select { max-width: 100%; }
   .tab-enter,
   .modal-backdrop:not(.hidden),
   .modal-backdrop:not(.hidden) > div,
+  .modal-backdrop.is-closing,
+  .modal-backdrop.is-closing > div,
+  #stay-detail-modal.is-stagger-enter #stay-detail-body > *,
   .nm-panel-enter,
   .nm-pulse-dot,
   .picker-sheet-card,
@@ -530,6 +611,8 @@ select { max-width: 100%; }
     animation: none !important;
   }
   .cp-rain-lane { opacity: 0 !important; }
+  main,
+  body.has-modal main,
   .bento-card,
   .tab-btn,
   .card-hover,
@@ -538,6 +621,7 @@ select { max-width: 100%; }
   #exp-filter-chips button,
   #new-check-group-chips button,
   #f-status-pills button,
+  #stay-status-pills button,
   #nav-sliding-pill,
   .kpi-feature-tile,
   .kpi-tile-icon,
@@ -609,6 +693,7 @@ select { max-width: 100%; }
 }
 [data-theme="dark"] .bg-\[\#e4eef9\],
 [data-theme="dark"] .bg-\[\#e4eef9\]\/65,
+[data-theme="dark"] .bg-\[\#e4eef9\]\/85,
 [data-theme="dark"] .bg-\[\#dcebfa\],
 [data-theme="dark"] .bg-\[\#f4f9fe\],
 [data-theme="dark"] .bg-sky-50 {
@@ -691,6 +776,7 @@ select { max-width: 100%; }
 [data-theme="dark"] .border-stone-200\/85,
 [data-theme="dark"] .border-stone-200\/80,
 [data-theme="dark"] .border-stone-200\/70,
+[data-theme="dark"] .border-stone-200\/60,
 [data-theme="dark"] .border-stone-300,
 [data-theme="dark"] .border-stone-100,
 [data-theme="dark"] .divide-stone-100 > :not([hidden]) ~ :not([hidden]) {
@@ -768,7 +854,7 @@ select { max-width: 100%; }
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 55%);
 }
 [data-theme="dark"] .modal-backdrop {
-  background: rgba(8, 7, 6, 0.72);
+  background: rgba(8, 7, 6, 0.78);
 }
 [data-theme="dark"] .vehicle-switch {
   background: #152b21 !important;
@@ -788,3 +874,23 @@ select { max-width: 100%; }
 [data-theme="dark"] .vehicle-switch[data-mode="gas"] .vehicle-switch-opt.is-gas {
   color: #fbbf24 !important;
 }
+[data-theme="dark"] .hover\:bg-\[\#ddf0e0\]:hover,
+[data-theme="dark"] .hover\:bg-emerald-50:hover {
+  background-color: #1c3a2c !important;
+}
+[data-theme="dark"] .hover\:bg-\[\#d4e5f7\]:hover {
+  background-color: #1e334a !important;
+}
+[data-theme="dark"] .hover\:bg-amber-100:hover,
+[data-theme="dark"] .hover\:bg-amber-50:hover {
+  background-color: #3a2b17 !important;
+}
+[data-theme="dark"] .hover\:bg-rose-100:hover,
+[data-theme="dark"] .hover\:bg-rose-50:hover {
+  background-color: #3d1f28 !important;
+}
+[data-theme="dark"] .hover\:bg-stone-100:hover,
+[data-theme="dark"] .hover\:bg-stone-200:hover {
+  background-color: #33302c !important;
+}
+
